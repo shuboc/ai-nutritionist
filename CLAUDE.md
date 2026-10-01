@@ -49,8 +49,18 @@
 | `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
 | `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
 | `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
+| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分） |
+
+### `diet-agent.py` 的 future improvements
+
+- **份量不明時的處理**：目前採 B（用一般份量假設直接評分，靠 `assumptions`、`confidence`、較寬的範圍標示不確定性）。之後可改成：
+  - A. 嚴格反問：沒寫份量就回 `need_more_info`，需要 multi-turn 接回對話
+  - C. 混合：只有份量對結果影響大時才問（例如飯量），其餘用預設值；需在 prompt 定義「影響大」的標準
+- `single_meal` 模式：Python 端需跳過赤字計算與 BMR 上限（目前只有全日邏輯）
 
 ### 可能的下一步（供參考，由我決定）
+
+- `diet-agent.py`：一致性 eval（同一份三餐跑多次，看總分標準差是否在 ±0.5 內）、接上查詢食物熱量的 tool（網路或資料庫）
 
 - 完整的 tool use loop（多個 tool、多輪呼叫直到 `stop_reason != "tool_use"`）
 - 錯誤處理與 retry（rate limit、overloaded）
