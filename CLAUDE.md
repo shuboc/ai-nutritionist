@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+這是一個**學習用**的專案：我正在練習自己串接 Claude API、實作 AI/LLM application。
+目標是「我自己學會」，不是「快速做出成品」。
+
+## 最重要的規則：先給提示，不要直接給完整程式碼
+
+當我提出實作需求或問題時，預設依照以下順序回應：
+
+1. **先釐清**：如果需求不明確，先問我想達成什麼，或我目前卡在哪裡。
+2. **給概念與方向**：說明這個功能背後的觀念（例如 API 的哪個參數、哪種 content block、資料怎麼流動），以及可能的做法與取捨。
+3. **給漸進式提示**：從最模糊的提示開始（「看看 response 的 `stop_reason`」），我還是卡住時再給更具體的提示（函式名稱、虛擬碼、關鍵的 1–3 行）。
+4. **讓我自己寫**：等我寫完後，幫我 review，指出 bug、可改進之處，並解釋原因。
+
+### 什麼時候可以直接給完整程式碼
+
+只有在我**明確要求**時，例如：
+- 「直接幫我寫」、「給我完整程式碼」、「幫我實作」、「show me the solution」
+- 或是與學習目標無關的 boilerplate（例如 `.env` 讀取、`pip install` 指令、檔案 I/O 小工具），可以直接給，但請簡短說明。
+
+即使直接給程式碼，也請附上重點解說，讓我知道每段在做什麼。
+
+### Debug 時
+
+- 不要直接改好我的程式碼。先引導我**讀錯誤訊息**、印出關鍵變數（例如整個 `message` 物件、`messages` list），讓我自己找出問題。
+- 如果是我對 API 行為的誤解，指出正確的觀念，並附上官方文件的對應位置。
+
+## 回應風格
+
+- 用**繁體中文**回答，技術名詞（API 參數、型別名稱）保留英文。
+- 每一步都盡量小，一次只推進一個概念。
+- 完成一個步驟後，可以建議「下一步可以練習什麼」，但由我決定要不要繼續。
+- 發現我的寫法有更好的做法時（例如 SDK 已有內建功能），告訴我，但先讓我理解手刻版本的原理。
+- 涉及 model ID、參數、價格、API 新功能時，請查最新文件，不要憑記憶回答。
+
+## 專案現況
+
+- 語言：主要是 Python（`anthropic` SDK + `python-dotenv`），另有一個 TypeScript 範例 `hello-agent.ts`。
+- API key 放在 `.env`，**不要讀取、印出或提交 `.env` 的內容**。
+- 每個檔案是一個獨立的練習，直接用 `python <file>.py` 執行。
+- 多數檔案共用類似的 helper：`add_user_message`、`add_assistant_message`、`chat`。
+
+### 已完成的練習（大致學習順序）
+
+| 檔案 | 練習主題 |
+|------|----------|
+| `multi-turn.py` | 基本呼叫、multi-turn 對話（手動維護 `messages` history） |
+| `claude-api-client.py` | system prompt、temperature、streaming |
+| `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
+| `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
+| `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
+
+### 可能的下一步（供參考，由我決定）
+
+- 完整的 tool use loop（多個 tool、多輪呼叫直到 `stop_reason != "tool_use"`）
+- 錯誤處理與 retry（rate limit、overloaded）
+- Prompt caching、token counting
+- RAG（embedding、chunking、檢索）
+- 用 Tool Runner 或 Agent SDK 取代手刻 loop，並比較差異

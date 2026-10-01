@@ -1,0 +1,44 @@
+About the job
+Job Req ID: 29069
+
+About Supermicro
+
+Supermicro® is a Top Tier provider of advanced server, storage, and networking solutions for Data Center, Cloud Computing, Enterprise IT, Hadoop/ Big Data, Hyperscale, HPC and IoT/Embedded customers worldwide. We are the #5 fastest growing company among the Silicon Valley Top 50 technology firms. Our unprecedented global expansion has provided us with the opportunity to offer a large number of new positions to the technology community. We seek talented, passionate, and committed engineers, technologists, and business leaders to join us.
+
+Job Summary
+
+Frontend Engineer with 5+ years of experience building responsive web applications using JavaScript, HTML, CSS, and React. Skilled in reusable component architecture, RESTful API integration, cross-browser compatibility, frontend performance optimization, and collaborating with UX, Design, Engineering, and QA teams.
+
+Essential Duties And Responsibilities
+
+Develop front ends for responsive web applications.
+Build solid front-end architectures that seamlessly integrate with other systems and technologies.
+Understand design patterns and write reusable, modular code.
+Collaborate closely with other disciplines such as UX, Design, Engineering, and QA teams.
+Demonstrate a strong understanding of cross-browser/platform issues and provide effective code solutions.
+Stay updated on the latest web technologies and techniques.
+
+Qualifications
+
+ 5+ years of experience as a frontend engineer 
+ Proficiency in JavaScript, HTML, and CSS 
+ Experience with Restful APIs 
+ Experience with responsive design. 
+ Technical skills in resolving cross-browser issues and frontend debugging. 
+ Excellent analytical and multitasking skills 
+ Excellent verbal communication skills 
+
+Preferred Qualifications
+
+ Proficiency in React 
+ Experience with SSR 
+ Experience with creating pattern libraries. 
+ Experience with headless CMS 
+ Skilled in front-end performance tuning 
+ Have UI/UX design professional. 
+
+Salary Range
+
+EEO Statement
+
+Supermicro is an Equal Opportunity Employer and embraces diversity in our employee population. It is the policy of Supermicro to provide equal opportunity to all qualified applicants and employees without regard to race, color, religion, sex, sexual orientation, gender identity, national origin, age, disability, protected veteran status or special disabled veteran, marital status, pregnancy, genetic information, or any other legally protected status.
