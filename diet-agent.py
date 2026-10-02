@@ -4,7 +4,9 @@ from anthropic import Anthropic
 from anthropic.types import ToolParam
 from anthropic.types import Message
 import json
-from statistics import mean
+import sys
+from collections import Counter
+from statistics import mean, stdev
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -116,7 +118,7 @@ protein_baseline_g: 數字 | null
 4. 不評論使用者的身材或外貌。
 
 # 撰寫原則
-- 所有文字欄位使用繁體中文, 語氣專業、溫和、務實, 評價的是飲食, 不是人。
+- 所有文字欄位使用繁體中文、全形標點符號, 語氣專業、溫和、務實, 評價的是飲食, 不是人。
 - 不確定的事就說不確定, 不要捏造營養數據。
 - summary 不得提及任何總分或熱量赤字分數。
 - strengths 必須具體指出是哪道菜或哪個選擇。
@@ -362,7 +364,7 @@ def postprocess(result: dict, bmr: float | None, tdee: float | None) -> dict:
 
     cal, below_bmr = None, False
     if bmr and tdee:
-        below_bmr = intake_mid < bmr
+        below_bmr = hi < bmr
         cal = calorie_score(tdee, intake_mid)
         if below_bmr:
             cal = min(cal, 2)
@@ -373,22 +375,87 @@ def postprocess(result: dict, bmr: float | None, tdee: float | None) -> dict:
     num = sum(scores[k] * w for k, w in WEIGHTS.items() if scores[k] is not None)
     den = sum(w for k, w in WEIGHTS.items() if scores[k] is not None)
     total = num / den if den else None
-    if total is not None and below_bmr:
-        total = min(total, 4)
 
     return {**r,
             "calorie_deficit_score": cal,
             "intake_below_bmr": below_bmr,
             "total": round(total, 1) if total is not None else None}
 
-messages = []
+def evaluate_once(profile: dict, meals_text: str) -> dict:
+    # 每次都用全新的 messages, 確保每次評分彼此獨立
+    messages = []
+    add_user_message(messages, build_user_message(profile, meals_text))
+    response = chat(messages, tools=[], system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }})
+    if response.stop_reason != "end_turn":
+        raise InvalidEvaluation(f"stop_reason={response.stop_reason}")
+
+    bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])
+    tdee = bmr * ACTIVITY[profile["activity"]]
+    return postprocess(json.loads(text_from_message(response)), bmr, tdee)
+
+
+SCORE_KEYS = ["calorie_deficit", "protein", "food_groups", "fiber_energy_density",
+              "food_quality", "sustainability"]
+
+def extract_metrics(result: dict) -> dict:
+    est, scores = result["estimates"], result["scores"] or {}
+    metrics = {k: scores[k]["score"] if k in scores else None for k in SCORE_KEYS}
+    metrics["calorie_deficit"] = result["calorie_deficit_score"]
+    metrics["intake_mid"] = (est["intake_kcal"]["min"] + est["intake_kcal"]["max"]) / 2 if est else None
+    metrics["total"] = result["total"]
+    return metrics
+
+def summarize(values: list) -> dict:
+    vals = [v for v in values if v is not None]
+    if not vals:
+        return {"n": 0}
+    return {
+        "n": len(vals),
+        "mean": round(mean(vals), 2),
+        "stdev": round(stdev(vals), 2) if len(vals) >= 2 else 0.0,
+        "min": min(vals),
+        "max": max(vals),
+    }
+
+def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
+                         out_path: str = "diet_eval_results.json") -> dict:
+    runs = []
+    for i in range(n):
+        try:
+            result = evaluate_once(profile, meals_text)
+            run = {"run": i + 1, "status": result["status"], **extract_metrics(result)}
+        except (InvalidEvaluation, json.JSONDecodeError) as e:
+            run = {"run": i + 1, "status": "error", "error": str(e)}
+        runs.append(run)
+        print(f"run {i + 1}/{n}: status={run['status']} total={run.get('total')}")
+
+    metric_keys = SCORE_KEYS + ["intake_mid", "total"]
+    stats = {k: summarize([r.get(k) for r in runs]) for k in metric_keys}
+    report = {
+        "model": model,
+        "profile": profile,
+        "meals_text": meals_text,
+        "status_counts": dict(Counter(r["status"] for r in runs)),
+        "stats": stats,
+        "runs": runs,
+    }
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+
+    print(f"\n{'metric':<22}{'mean':>8}{'stdev':>8}{'min':>8}{'max':>8}")
+    for k, s in stats.items():
+        if s["n"]:
+            print(f"{k:<22}{s['mean']:>8}{s['stdev']:>8}{s['min']:>8}{s['max']:>8}")
+    print(f"\n結果已寫入 {out_path}")
+    return report
+
 
 profile = {
     "sex": "male",
     "age": 37,
     "weight": 72,
     "height": 168,
-    "activity": "moderate"
+    "activity": "light"
 }
 
 meals_text = """
@@ -398,15 +465,12 @@ meals_text = """
 晚餐：炒小白菜，白飯，竹筍炒肉絲
 """
 
-add_user_message(messages, build_user_message(profile, meals_text))
-response = chat(messages, tools=[], system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }})
-print(response.stop_reason)
-print(response.content)
-response_text = text_from_message(response)
-print(response_text)
-
-bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])
-tdee = bmr * ACTIVITY[profile["activity"]]
-final_result = postprocess(json.loads(response_text), bmr, tdee)
-print(json.dumps(final_result, ensure_ascii=False, indent=2))
-# run_conversation(messages)
+if __name__ == "__main__":
+    # python diet-agent.py          -> 單次評分
+    # python diet-agent.py eval 10  -> 一致性 eval, 跑 10 次
+    if len(sys.argv) > 1 and sys.argv[1] == "eval":
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
+        run_consistency_eval(profile, meals_text, n=n)
+    else:
+        final_result = evaluate_once(profile, meals_text)
+        print(json.dumps(final_result, ensure_ascii=False, indent=2))
