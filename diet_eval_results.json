@@ -14,17 +14,17 @@
   "stats": {
     "calorie_deficit": {
       "n": 10,
-      "mean": 7.4,
-      "stdev": 0.97,
-      "min": 6,
+      "mean": 6,
+      "stdev": 0.94,
+      "min": 4,
       "max": 8
     },
     "protein": {
       "n": 10,
-      "mean": 8.8,
-      "stdev": 0.42,
-      "min": 8,
-      "max": 9
+      "mean": 10,
+      "stdev": 0.0,
+      "min": 10,
+      "max": 10
     },
     "food_groups": {
       "n": 10,
@@ -35,37 +35,51 @@
     },
     "fiber_energy_density": {
       "n": 10,
-      "mean": 7.2,
+      "mean": 7.8,
       "stdev": 0.42,
       "min": 7,
       "max": 8
     },
     "food_quality": {
       "n": 10,
-      "mean": 8.1,
-      "stdev": 0.32,
+      "mean": 8.2,
+      "stdev": 0.42,
       "min": 8,
       "max": 9
     },
     "sustainability": {
       "n": 10,
-      "mean": 8.5,
-      "stdev": 0.53,
+      "mean": 8.8,
+      "stdev": 0.42,
       "min": 8,
       "max": 9
     },
     "intake_mid": {
       "n": 10,
-      "mean": 1596.0,
-      "stdev": 54.61,
-      "min": 1500.0,
-      "max": 1675.0
+      "mean": 1488.05,
+      "stdev": 55.75,
+      "min": 1408.0,
+      "max": 1596.5
+    },
+    "protein_mid": {
+      "n": 10,
+      "mean": 99.05,
+      "stdev": 4.14,
+      "min": 93.0,
+      "max": 106.5
+    },
+    "n_foods": {
+      "n": 10,
+      "mean": 21,
+      "stdev": 0.0,
+      "min": 21,
+      "max": 21
     },
     "total": {
       "n": 10,
-      "mean": 7.93,
-      "stdev": 0.42,
-      "min": 7.2,
+      "mean": 7.87,
+      "stdev": 0.25,
+      "min": 7.3,
       "max": 8.3
     }
   },
@@ -73,122 +87,142 @@
     {
       "run": 1,
       "status": "scored",
-      "calorie_deficit": 8,
-      "protein": 9,
+      "calorie_deficit": 6,
+      "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 7,
-      "food_quality": 9,
-      "sustainability": 9,
-      "intake_mid": 1650.0,
-      "total": 8.2
+      "fiber_energy_density": 8,
+      "food_quality": 8,
+      "sustainability": 8,
+      "intake_mid": 1479.5,
+      "protein_mid": 106.5,
+      "n_foods": 21,
+      "total": 7.8
     },
     {
       "run": 2,
       "status": "scored",
-      "calorie_deficit": 8,
-      "protein": 9,
+      "calorie_deficit": 4,
+      "protein": 10,
       "food_groups": 8,
       "fiber_energy_density": 8,
       "food_quality": 8,
       "sustainability": 9,
-      "intake_mid": 1675.0,
-      "total": 8.3
+      "intake_mid": 1408.0,
+      "protein_mid": 97.5,
+      "n_foods": 21,
+      "total": 7.3
     },
     {
       "run": 3,
       "status": "scored",
-      "calorie_deficit": 8,
-      "protein": 9,
+      "calorie_deficit": 6,
+      "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 7,
+      "fiber_energy_density": 8,
       "food_quality": 8,
-      "sustainability": 8,
-      "intake_mid": 1575.0,
-      "total": 8.1
+      "sustainability": 9,
+      "intake_mid": 1518.0,
+      "protein_mid": 98.0,
+      "n_foods": 21,
+      "total": 7.9
     },
     {
       "run": 4,
       "status": "scored",
-      "calorie_deficit": 8,
-      "protein": 9,
+      "calorie_deficit": 6,
+      "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 7,
+      "fiber_energy_density": 8,
       "food_quality": 8,
-      "sustainability": 8,
-      "intake_mid": 1625.0,
-      "total": 8.1
+      "sustainability": 9,
+      "intake_mid": 1476.5,
+      "protein_mid": 98.0,
+      "n_foods": 21,
+      "total": 7.9
     },
     {
       "run": 5,
       "status": "scored",
-      "calorie_deficit": 8,
-      "protein": 9,
+      "calorie_deficit": 6,
+      "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 7,
-      "food_quality": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1595.0,
-      "total": 8.2
+      "intake_mid": 1556.5,
+      "protein_mid": 102.5,
+      "n_foods": 21,
+      "total": 8.0
     },
     {
       "run": 6,
       "status": "scored",
       "calorie_deficit": 8,
-      "protein": 9,
+      "protein": 10,
       "food_groups": 8,
       "fiber_energy_density": 7,
       "food_quality": 8,
       "sustainability": 9,
-      "intake_mid": 1590.0,
-      "total": 8.2
+      "intake_mid": 1596.5,
+      "protein_mid": 103.5,
+      "n_foods": 21,
+      "total": 8.3
     },
     {
       "run": 7,
       "status": "scored",
       "calorie_deficit": 6,
-      "protein": 9,
+      "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 7,
-      "food_quality": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 9,
       "sustainability": 8,
-      "intake_mid": 1500.0,
-      "total": 7.4
+      "intake_mid": 1441.5,
+      "protein_mid": 100.0,
+      "n_foods": 21,
+      "total": 7.9
     },
     {
       "run": 8,
       "status": "scored",
       "calorie_deficit": 6,
-      "protein": 8,
+      "protein": 10,
       "food_groups": 8,
       "fiber_energy_density": 7,
       "food_quality": 8,
-      "sustainability": 8,
-      "intake_mid": 1550.0,
-      "total": 7.2
+      "sustainability": 9,
+      "intake_mid": 1447.5,
+      "protein_mid": 93.0,
+      "n_foods": 21,
+      "total": 7.8
     },
     {
       "run": 9,
       "status": "scored",
       "calorie_deficit": 6,
-      "protein": 8,
+      "protein": 10,
       "food_groups": 8,
       "fiber_energy_density": 8,
       "food_quality": 8,
-      "sustainability": 8,
-      "intake_mid": 1550.0,
-      "total": 7.4
+      "sustainability": 9,
+      "intake_mid": 1480.5,
+      "protein_mid": 97.0,
+      "n_foods": 21,
+      "total": 7.9
     },
     {
       "run": 10,
       "status": "scored",
-      "calorie_deficit": 8,
-      "protein": 9,
+      "calorie_deficit": 6,
+      "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 7,
+      "fiber_energy_density": 8,
       "food_quality": 8,
       "sustainability": 9,
-      "intake_mid": 1650.0,
-      "total": 8.2
+      "intake_mid": 1476.0,
+      "protein_mid": 94.5,
+      "n_foods": 21,
+      "total": 7.9
     }
   ]
 }

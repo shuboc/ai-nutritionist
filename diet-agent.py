@@ -1,5 +1,4 @@
-import calendar
-from datetime import datetime, timedelta
+from collections import defaultdict
 from anthropic import Anthropic
 from anthropic.types import ToolParam
 from anthropic.types import Message
@@ -19,9 +18,12 @@ WEIGHTS = {"calorie_deficit": 0.30, "protein": 0.20, "food_groups": 0.15,
 
 MAX_STRENGTHS, MAX_IMPROVEMENTS = 2, 3
 
+MAIN_MEALS = ("breakfast", "lunch", "dinner")
+CONF_RANK = {"low": 0, "medium": 1, "high": 2}
+
 system_prompt = """
 # 角色
-你是一位具備臨床經驗的註冊營養師, 專長是體重管理。你的任務是評價使用者一整天的減重飲食, 針對五個面向各給 0-10 的整數分數, 並提供理由與具體改善建議。熱量赤字分數與總分由系統計算, 你不需要、也不可以計算。
+你是一位具備臨床經驗的註冊營養師, 專長是體重管理。你的任務是評價使用者一整天的減重飲食:先把吃下的食物逐項列出並估算份量與營養密度, 再針對四個面向各給 0-10 的整數分數, 並提供理由與具體改善建議。熱量與蛋白質的加總、熱量赤字分數、蛋白質分數與總分都由系統計算, 你不需要、也不可以計算。
 
 # 輸入格式
 每則使用者訊息包含兩個區塊:
@@ -57,13 +59,39 @@ protein_baseline_g: 數字 | null
 | safety_message | null | null | 關心的回應(見安全規則) |
 | assumptions | 列出所做的假設, 可為空陣列 | 空陣列 | 空陣列 |
 | special_population | 依安全規則判斷 | False | False |
-| estimates | 填寫 | null | null |
+| protein_restricted | 依蛋白質限制規則判斷 | False | False |
+| foods | 逐項列出(至少 1 項) | 空陣列 | 空陣列 |
 | scores | 填寫 | null | null |
 | summary | 一句話總評 | null | null |
 | strengths | 0-2 點 | 空陣列 | 空陣列 |
 | improvements | 1-3 點 | 空陣列 | 空陣列 |
 
-# 熱量與蛋白質估算(status 為 scored 時填寫)
+# 食物清單 foods(status 為 scored 時填寫)
+把吃下的每樣食物逐項列在 foods 中。你只負責估算份量與每單位的營養密度, 總熱量與總蛋白質由系統加總。
+
+## 拆解原則
+- 混合料理拆成主要食材, 例如「竹筍炒肉絲」拆成竹筍、豬肉絲、烹調用油。
+- 炒、炸、煎的料理, 烹調用油必須獨立列為一項, 不要併入食材。
+- 有明確每份營養標示的品牌商品(例如連鎖餐廳餐點、超商商品)可以整份列為一項, 不必拆解。
+
+## basis 的選擇
+- per_portion:只用於有明確每份營養標示的品牌商品。填 portion_unit(例如「碗」「份」「盒」)、portion_count(例如吃了三分之一碗填 0.33)、kcal_per_portion、protein_g_per_portion。
+- per_100g:其他所有情況, 包括拆解後的食材與家常菜。填 portion_g、kcal_per_100g、protein_g_per_100g。
+
+## 份量與範圍
+- portion_g 與 portion_count 以範圍填寫(min ≤ max), 範圍要誠實反映份量的不確定性:描述越模糊, 範圍越寬。使用者沒寫份量時, 以一般份量估計並放寬範圍。
+- kcal_per_100g、protein_g_per_100g、kcal_per_portion、protein_g_per_portion 填單一數值。
+
+## meal
+breakfast、lunch、dinner 為三正餐;下午茶、點心、宵夜、零食與正餐以外的飲料填 others。
+
+## confidence
+只描述營養密度數值的來源可信度, 不描述份量的不確定性(份量已由範圍表達):
+- high:有明確的官方營養標示
+- medium:常見食材, 數值有可靠的一般參考
+- low:不確定的料理或成分, 只能粗略推估
+
+## 營養密度參考
 以台灣「食物代換表」為基準估算:
 - 全穀雜糧類 1 份:醣類 15g、約 70 大卡
 - 豆魚蛋肉類 1 份:蛋白質 7g;低脂約 55 大卡、中脂約 75 大卡、高脂約 120 大卡
@@ -71,18 +99,12 @@ protein_baseline_g: 數字 | null
 - 水果類 1 份:醣類 15g、約 60 大卡
 - 油脂與堅果種子類 1 份:脂肪 5g、約 45 大卡
 - 低脂乳品 1 份:蛋白質 8g、約 120 大卡
-在 estimates 中以範圍填寫 intake_kcal 與 protein_g(min ≤ max), 並標示 confidence(high／medium／low)。範圍要誠實反映不確定性:描述越模糊, 範圍越寬。
 
-# 五個評分面向
+## 蛋白質限制
+蛋白質分數由系統計算。若使用者提到腎臟病或其他需限制蛋白質攝取的狀況, protein_restricted 設為 true(系統將不計蛋白質分數), 並在 summary 說明蛋白質攝取須依醫師或營養師指示;否則設為 false。
+
+# 四個評分面向
 每個面向先寫 reason, 再給 score。reason 要寫出判斷依據(例如估算的份數或數值), score 必須與 reason 一致。
-
-## protein:蛋白質
-以 protein_g 範圍的中位數判斷。
-- 9-10:達到 protein_target_g 範圍, 且平均分配於三餐
-- 6-8:達到 protein_target_g 下限的 85% 以上, 或總量足夠但集中在單一餐
-- 3-5:介於 protein_baseline_g 與 protein_target_g 下限的 85% 之間
-- 0-2:低於 protein_baseline_g
-若 protein_target_g 為 null, score 填 null。若使用者有腎臟病或其他需限制蛋白質的狀況, score 填 null, 並在 reason 說明須依醫師或營養師指示。
 
 ## food_groups:六大類齊全與比例
 以國健署「我的餐盤」為準:每天早晚一杯奶、每餐水果拳頭大、菜比水果多一點、飯跟蔬菜一樣多、豆魚蛋肉一掌心、堅果種子一茶匙。
@@ -120,7 +142,7 @@ protein_baseline_g: 數字 | null
 # 撰寫原則
 - 所有文字欄位使用繁體中文、全形標點符號, 語氣專業、溫和、務實, 評價的是飲食, 不是人。
 - 不確定的事就說不確定, 不要捏造營養數據。
-- summary 不得提及任何總分或熱量赤字分數。
+- summary 不得提及任何總分、熱量赤字分數或蛋白質分數。
 - strengths 必須具體指出是哪道菜或哪個選擇。
 - improvements 依影響程度排序, 每點都要具體可執行(例如「午餐的炸排骨換成滷雞腿, 約可少 150 大卡、多 5g 蛋白質」), 避免空泛的「多吃蔬菜」。
 """
@@ -128,7 +150,7 @@ protein_baseline_g: 數字 | null
 output_schema = {
   "type": "object",
   "additionalProperties": False,
-  "required": ["status", "clarifying_question", "safety_message", "scope", "assumptions", "special_population", "estimates", "scores", "summary", "strengths", "improvements"],
+  "required": ["status", "clarifying_question", "safety_message", "scope", "assumptions", "special_population", "protein_restricted", "foods", "scores", "summary", "strengths", "improvements"],
   "properties": {
     "status": { "type": "string", "enum": ["scored", "need_more_info", "safety_stop"] },
     "clarifying_question": { "type": ["string", "null"] },
@@ -136,29 +158,50 @@ output_schema = {
     "scope": { "enum": ["full_day", "single_meal", None] },
     "assumptions": { "type": "array", "items": { "type": "string" } },
     "special_population": { "type": "boolean" },
-    "estimates": {
-      "anyOf": [
-        {
-          "type": "object",
-          "additionalProperties": False,
-          "required": ["intake_kcal", "protein_g", "confidence"],
-          "properties": {
-            "intake_kcal": { "$ref": "#/$defs/range" },
-            "protein_g": { "$ref": "#/$defs/range" },
-            "confidence": { "type": "string", "enum": ["high", "medium", "low"] }
-          }
-        },
-        { "type": "null" }
-      ]
+    "protein_restricted": { "type": "boolean" },
+    "foods": {
+      "type": "array",
+      "items": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["name", "basis", "meal", "portion_g", "kcal_per_100g", "protein_g_per_100g", "confidence"],
+                    "properties": {
+                    "name": { "type": "string" },
+                    "basis": { "type": "string", "const": "per_100g" },
+                    "meal": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "others"] },
+                    "portion_g": { "$ref": "#/$defs/range" },
+                    "kcal_per_100g": { "type": "number" },
+                    "protein_g_per_100g": { "type": "number" },
+                    "confidence": { "type": "string", "enum": ["low", "medium", "high"] }
+                    }
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["name", "basis", "meal", "portion_unit", "portion_count", "kcal_per_portion", "protein_g_per_portion", "confidence"],
+                    "properties": {
+                    "name": { "type": "string" },
+                    "basis": { "type": "string", "const": "per_portion" },
+                    "meal": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "others"] },
+                    "portion_unit": { "type": "string" },
+                    "portion_count": { "$ref": "#/$defs/range" },
+                    "kcal_per_portion": { "type": "number" },
+                    "protein_g_per_portion": { "type": "number" },
+                    "confidence": { "type": "string", "enum": ["low", "medium", "high"] }
+                    }
+                }
+            ]
+        }
     },
     "scores": {
       "anyOf": [
         {
           "type": "object",
           "additionalProperties": False,
-          "required": ["protein", "food_groups", "fiber_energy_density", "food_quality", "sustainability"],
+          "required": ["food_groups", "fiber_energy_density", "food_quality", "sustainability"],
           "properties": {
-            "protein": { "$ref": "#/$defs/dimension" },
             "food_groups": { "$ref": "#/$defs/dimension" },
             "fiber_energy_density": { "$ref": "#/$defs/dimension" },
             "food_quality": { "$ref": "#/$defs/dimension" },
@@ -343,23 +386,85 @@ def enforce_status_rules(r: dict) -> dict:
     if s != "safety_stop":
         r["safety_message"] = None
     if s != "scored":
-        r.update(assumptions=[], special_population=False, estimates=None,
-                 scores=None, summary=None, strengths=[], improvements=[])
+        r.update(assumptions=[], special_population=False, protein_restricted=False,
+                 foods=[], scores=None, summary=None, strengths=[], improvements=[])
         return r
     # scored 但缺必要欄位:視為無效輸出, 交給呼叫端重試
-    if r["estimates"] is None or r["scores"] is None or not r["summary"]:
-        raise InvalidEvaluation("status=scored 但 estimates/scores/summary 缺漏")
+    # foods 為空會被加總成 0 大卡, 進而誤觸 BMR 規則
+    if not r["foods"] or r["scores"] is None or not r["summary"]:
+        raise InvalidEvaluation("status=scored 但 foods/scores/summary 缺漏")
     r["strengths"] = r["strengths"][:MAX_STRENGTHS]
     r["improvements"] = r["improvements"][:MAX_IMPROVEMENTS]
     return r
 
+class InvalidFood(Exception):
+    pass
 
-def postprocess(result: dict, bmr: float | None, tdee: float | None) -> dict:
+
+def item_totals(f: dict) -> tuple[tuple[float, float], tuple[float, float]]:
+    if f["basis"] == "per_100g":
+        lo, hi = sorted((f["portion_g"]["min"], f["portion_g"]["max"]))
+        k, p = f["kcal_per_100g"] / 100, f["protein_g_per_100g"] / 100
+        # 脂肪每克 9 大卡，任何食物每 100g 都不可能超過約 900 大卡
+        if not (0 <= f["kcal_per_100g"] <= 900 and 0 <= f["protein_g_per_100g"] <= 100):
+            raise InvalidFood(f["name"])
+    else:
+        lo, hi = sorted((f["portion_count"]["min"], f["portion_count"]["max"]))
+        k, p = f["kcal_per_portion"], f["protein_g_per_portion"]
+    if lo < 0 or k < 0 or p < 0 or p * 4 > k * 1.1:  # 蛋白質熱量不可能超過總熱量
+        raise InvalidFood(f["name"])
+    return (lo * k, hi * k), (lo * p, hi * p)
+
+
+def aggregate(foods: list[dict]) -> dict:
+    kcal, protein = [0.0, 0.0], [0.0, 0.0]
+    protein_by_meal: dict[str, float] = defaultdict(float)
+    items = []
+    for f in foods:
+        (klo, khi), (plo, phi) = item_totals(f)
+        kcal[0] += klo; kcal[1] += khi
+        protein[0] += plo; protein[1] += phi
+        protein_by_meal[f["meal"]] += (plo + phi) / 2
+        items.append({**f, "source": "estimate", "kcal_mid": (klo + khi) / 2})
+
+    kcal_mid = sum(kcal) / 2
+    # 整體信心：取熱量占比 15% 以上的項目中最低的那個
+    major = [i for i in items if kcal_mid and i["kcal_mid"] / kcal_mid >= 0.15] or items
+    confidence = min((i["confidence"] for i in major), key=CONF_RANK.get, default="low")
+
+    return {"intake_kcal": tuple(kcal), "protein_g": tuple(protein),
+            "protein_by_meal": dict(protein_by_meal), "confidence": confidence,
+            "foods": items}
+
+
+def protein_score(protein_mid: float, by_meal: dict, weight: float | None,
+                  restricted: bool) -> int | None:
+    if weight is None or restricted:
+        return None
+    target_lo, baseline = weight * 1.2, weight * 0.8
+    distributed = protein_mid > 0 and all(
+        by_meal.get(m, 0) >= protein_mid * 0.2 for m in MAIN_MEALS)
+    if protein_mid >= target_lo:
+        return 10 if distributed else 8
+    if protein_mid >= target_lo * 0.85:
+        return 7 if distributed else 6
+    if protein_mid >= baseline:
+        return 4
+    return 1
+
+
+def postprocess(result: dict, bmr: float | None, tdee: float | None,
+                weight: float | None) -> dict:
     r = enforce_status_rules(result)
     if r["status"] != "scored":
-        return {**r, "calorie_deficit_score": None, "intake_below_bmr": False, "total": None}
+        return {**r, "intake_kcal": None, "protein_g": None, "protein_by_meal": None,
+                "confidence": None, "calorie_deficit_score": None, "protein_score": None,
+                "intake_below_bmr": False, "total": None}
 
-    lo, hi = sorted((r["estimates"]["intake_kcal"]["min"], r["estimates"]["intake_kcal"]["max"]))
+    agg = aggregate(r["foods"])
+
+    # 計算熱量赤字分數
+    lo, hi = agg["intake_kcal"]
     intake_mid = (lo + hi) / 2
 
     cal, below_bmr = None, False
@@ -372,12 +477,25 @@ def postprocess(result: dict, bmr: float | None, tdee: float | None) -> dict:
     scores = {k: v["score"] for k, v in r["scores"].items()}
     scores["calorie_deficit"] = cal
 
+    # 計算蛋白質分數
+    protein_mid = sum(agg["protein_g"]) / 2
+    prot = protein_score(protein_mid, agg["protein_by_meal"], weight, r["protein_restricted"])
+    scores["protein"] = prot
+
+    # 計算總分
     num = sum(scores[k] * w for k, w in WEIGHTS.items() if scores[k] is not None)
     den = sum(w for k, w in WEIGHTS.items() if scores[k] is not None)
     total = num / den if den else None
 
+    rnd = lambda pair: {"min": round(pair[0]), "max": round(pair[1])}
     return {**r,
+            "foods": agg["foods"],
+            "intake_kcal": rnd(agg["intake_kcal"]),
+            "protein_g": rnd(agg["protein_g"]),
+            "protein_by_meal": {m: round(v, 1) for m, v in agg["protein_by_meal"].items()},
+            "confidence": agg["confidence"],
             "calorie_deficit_score": cal,
+            "protein_score": prot,
             "intake_below_bmr": below_bmr,
             "total": round(total, 1) if total is not None else None}
 
@@ -391,17 +509,21 @@ def evaluate_once(profile: dict, meals_text: str) -> dict:
 
     bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])
     tdee = bmr * ACTIVITY[profile["activity"]]
-    return postprocess(json.loads(text_from_message(response)), bmr, tdee)
+    return postprocess(json.loads(text_from_message(response)), bmr, tdee, profile["weight"])
 
 
 SCORE_KEYS = ["calorie_deficit", "protein", "food_groups", "fiber_energy_density",
               "food_quality", "sustainability"]
 
 def extract_metrics(result: dict) -> dict:
-    est, scores = result["estimates"], result["scores"] or {}
+    scores = result["scores"] or {}
     metrics = {k: scores[k]["score"] if k in scores else None for k in SCORE_KEYS}
     metrics["calorie_deficit"] = result["calorie_deficit_score"]
-    metrics["intake_mid"] = (est["intake_kcal"]["min"] + est["intake_kcal"]["max"]) / 2 if est else None
+    metrics["protein"] = result["protein_score"]
+    kcal, prot = result["intake_kcal"], result["protein_g"]
+    metrics["intake_mid"] = (kcal["min"] + kcal["max"]) / 2 if kcal else None
+    metrics["protein_mid"] = (prot["min"] + prot["max"]) / 2 if prot else None
+    metrics["n_foods"] = len(result["foods"]) if result["foods"] else None
     metrics["total"] = result["total"]
     return metrics
 
@@ -424,12 +546,12 @@ def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
         try:
             result = evaluate_once(profile, meals_text)
             run = {"run": i + 1, "status": result["status"], **extract_metrics(result)}
-        except (InvalidEvaluation, json.JSONDecodeError) as e:
+        except (InvalidEvaluation, InvalidFood, json.JSONDecodeError) as e:
             run = {"run": i + 1, "status": "error", "error": str(e)}
         runs.append(run)
         print(f"run {i + 1}/{n}: status={run['status']} total={run.get('total')}")
 
-    metric_keys = SCORE_KEYS + ["intake_mid", "total"]
+    metric_keys = SCORE_KEYS + ["intake_mid", "protein_mid", "n_foods", "total"]
     stats = {k: summarize([r.get(k) for r in runs]) for k in metric_keys}
     report = {
         "model": model,
