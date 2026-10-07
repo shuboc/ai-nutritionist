@@ -417,22 +417,30 @@ def item_totals(f: dict) -> tuple[tuple[float, float], tuple[float, float]]:
 
 
 def aggregate(foods: list[dict]) -> dict:
-    kcal, protein = [0.0, 0.0], [0.0, 0.0]
+    # 範圍以「中心 ± 半寬」合併:中心直接相加, 半寬用平方和開根號(RSS)。
+    # 假設各項誤差獨立、會部分抵消;直接相加 min/max 會讓範圍隨項數線性變寬。
+    kcal_center, kcal_sq = 0.0, 0.0  # 各項中心的總和、各項半寬平方的總和
+    protein_center, protein_sq = 0.0, 0.0
     protein_by_meal: dict[str, float] = defaultdict(float)
     items = []
     for f in foods:
         (klo, khi), (plo, phi) = item_totals(f)
-        kcal[0] += klo; kcal[1] += khi
-        protein[0] += plo; protein[1] += phi
+        kcal_center += (klo + khi) / 2
+        kcal_sq += ((khi - klo) / 2) ** 2
+        protein_center += (plo + phi) / 2
+        protein_sq += ((phi - plo) / 2) ** 2
         protein_by_meal[f["meal"]] += (plo + phi) / 2
         items.append({**f, "source": "estimate", "kcal_mid": (klo + khi) / 2})
 
-    kcal_mid = sum(kcal) / 2
+    kcal_half = kcal_sq ** 0.5
+    protein_half = protein_sq ** 0.5
+
     # 整體信心：取熱量占比 15% 以上的項目中最低的那個
-    major = [i for i in items if kcal_mid and i["kcal_mid"] / kcal_mid >= 0.15] or items
+    major = [i for i in items if kcal_center and i["kcal_mid"] / kcal_center >= 0.15] or items
     confidence = min((i["confidence"] for i in major), key=CONF_RANK.get, default="low")
 
-    return {"intake_kcal": tuple(kcal), "protein_g": tuple(protein),
+    return {"intake_kcal": (kcal_center - kcal_half, kcal_center + kcal_half),
+            "protein_g": (protein_center - protein_half, protein_center + protein_half),
             "protein_by_meal": dict(protein_by_meal), "confidence": confidence,
             "foods": items}
 
