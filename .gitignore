@@ -5,3 +5,6 @@ node_modules/
 *.log
 __pycache__/
 .claude/settings.local.json
+
+# 食藥署原始資料集(63MB, 可重新下載);前處理後的 food_db.json 另行決定
+20_2.csv

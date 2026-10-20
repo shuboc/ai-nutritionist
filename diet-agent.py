@@ -1,4 +1,5 @@
 from collections import defaultdict
+import traceback
 from anthropic import Anthropic
 from anthropic.types import ToolParam
 from anthropic.types import Message
@@ -300,23 +301,28 @@ def chat(messages, system=None, stop_sequences=None, tools=None, output_config=N
     message = client.messages.create(**params)
     return message
 
-def run_tool(tool_name, tool_input):
-    pass  # Implement the logic to run the specified tool with the given input
+def run_tool(tool_name, tool_input, returned_ids):
+    if tool_name == "search_food":
+        # Call the search_food_database function with tool_input
+        return handle_search_food(tool_input, returned_ids)
 
-def run_tools(message):
+    # Add more tools as needed
+
+def run_tools(message: Message, returned_ids: set[str]) -> list[dict]:
     tool_requests = [block for block in message.content if block.type == "tool_use"]
     tool_result_blocks = []
 
     for tool_request in tool_requests:
         try:
-            tool_output = run_tool(tool_request.name, tool_request.input)
+            tool_output = run_tool(tool_request.name, tool_request.input, returned_ids)
             tool_result_block = {
                 "type": "tool_result",
                 "tool_use_id": tool_request.id,
-                "content": json.dumps(tool_output),
+                "content": json.dumps(tool_output, ensure_ascii=False),
                 "is_error": False
             }
         except Exception as e:
+            traceback.print_exc()
             tool_result_block = {
                 "type": "tool_result",
                 "tool_use_id": tool_request.id,
@@ -580,6 +586,129 @@ def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
     return report
 
 
+# 食物資料格式範例
+# {
+#   "id": "J0200201",
+#   "name": "雙髻鯊",
+#   "aliases": [
+#    "丫髻鯊(鮫)",
+#    "犛頭沙",
+#    "雙髻鯊",
+#    "雙過仔"
+#   ],
+#   "category": "魚貝類",
+#   "state": "生",
+#   "description": "樣品狀態:生; 前處理描述:去鱗,含皮,去頭尾,去內臟及骨刺,混合均勻打碎",
+#   "kcal_per_100g": 117.0,
+#   "protein_g_per_100g": 27.4
+#  }
+def search_food(food_database: list[dict], query: str, limit: int = 5) -> list[dict]:
+    if (query := query.strip()) and limit > 0:
+        # 搜尋 name 或 aliases 中包含 query 的食物，並限制結果數量為 limit。模糊比對，只要字串中有包含關鍵字都算
+        # 加上 matched_status 欄位，說明是 name 或 aliases 哪個欄位符合 ("name_full"、"name_partial"、"alias_full"、"alias_partial")
+        results = []
+        for food in food_database:
+            matched_status = None
+            if query == food["name"]:
+                matched_status = "name_full"
+            elif any(query == alias for alias in food.get("aliases", [])):
+                matched_status = "alias_full"
+            elif query in food["name"]:
+                matched_status = "name_partial"
+            elif any(query in alias for alias in food.get("aliases", [])):
+                matched_status = "alias_partial"
+
+            if matched_status:
+                results.append({**food, "matched_status": matched_status})
+
+        # 排序：按照 matched_status 的優先順序, 只留 limit 筆結果
+        # 在排序的 key 加上第二個條件，例如 (優先順序, 名稱長度)
+        status_order = ["name_full", "alias_full", "name_partial", "alias_partial"]
+        results.sort(key=lambda x: (status_order.index(x["matched_status"]), len(x["name"])))
+        results = results[:limit]
+
+        # 不要回傳 description，節省 token
+        return [ { k: v for k, v in food.items() if k != "description" } for food in results ]
+
+    return []
+
+
+MAX_QUERIES = 15
+LIMIT_OPTIONS = list(range(1, 11))  # 1–10
+
+SEARCH_FOOD_TOOL = {
+    "name": "search_food",
+    "strict": True,
+    "description": """查詢台灣食藥署「食品營養成分資料集」，取得食物每 100 公克的熱量（kcal_per_100g，單位 kcal）與蛋白質（protein_g_per_100g，單位 g）。
+
+## 查詢方式
+- 一次呼叫可傳入多個查詢詞。請把所有要查的食物放在同一次呼叫的 queries 中，最多 15 個，超過的部分會被忽略。
+- limit 是「每個查詢詞」最多回傳的筆數，一般 3–5 筆即可。
+- 系統以字串包含的方式比對 name 與 aliases 欄位，不做語意搜尋，所以關鍵字的寫法會直接影響結果。
+
+## 下關鍵字的原則
+- 用簡短、通用的名稱，例如「白飯」「甘藍」「茶葉蛋」。
+- 肉類用部位名稱，例如「豬後腿」「雞胸」，不要用料理名稱（例如「滷雞腿」「炸排骨」）。
+- 組合菜色（例如便當、炒飯）先拆成食材再查。
+
+## 回傳格式
+一個 list，順序與 queries 相同：第 i 個元素是第 i 個查詢詞的結果 list，查不到時為空 list。
+每筆結果包含 id、name、aliases、category、state、prep、kcal_per_100g、protein_g_per_100g、matched_status。
+
+matched_status 表示這筆資料是怎麼比對到的：
+- name_full：查詢詞與 name 完全相同
+- alias_full：查詢詞與 aliases 其中一項完全相同
+- name_partial：查詢詞被包含在 name 中
+- alias_partial：查詢詞被包含在 aliases 其中一項中
+結果依 name_full、alias_full、name_partial、alias_partial 的順序排列，同一級中名稱越短排越前面。
+
+protein_g_per_100g 為 null 代表資料庫缺值，不是 0，請自行估算蛋白質。
+
+## 使用結果時
+- 先檢查 state。資料庫的數值可能是生重或熟重，若與使用者實際吃的狀態不同（例如資料是生肉、使用者吃的是煮熟的肉），請自行換算份量，因為烹調會改變食物的水分與重量。state 為空代表資料未標示，請自行判斷。
+- matched_status 為 partial 時，要確認 name 真的是使用者吃的食物，而不是名稱中剛好含有這個字。例如查「排骨」只會找到「高湯塊(排骨)」和「排骨醬」，都不是排骨肉本身。
+- 查不到，或候選都明顯不對時：換更短、更常用的關鍵字或別名再查一次。還是不行，就自行估算，不要勉強套用不相符的資料。""",
+    "input_schema": {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["queries", "limit"],
+        "properties": {
+            "queries": {
+                "type": "array",
+                "description": "查詢詞清單，每個查詢詞是一種食物的簡短通用名稱，最多 15 個。例如 ['白飯', '雞胸', '甘藍']",
+                "items": {"type": "string"},
+            },
+            "limit": {
+                "description": "每個查詢詞最多回傳幾筆結果（1–10），一般建議 3–5",
+                "enum": LIMIT_OPTIONS,
+            },
+        },
+    },
+}
+
+
+def handle_search_food(tool_input: dict, returned_ids: set[str]) -> list[dict]:
+    """執行 tool call，回傳 tool_result 的內容字串，以及這次回傳過的 id（用來驗證模型之後填的 food_id）。"""
+    queries = tool_input["queries"][:MAX_QUERIES]
+    limit = min(max(int(tool_input["limit"]), 1), 10)  # strict 已保證範圍，這裡是第二道防線
+    results = [search_food(food_database, q, limit) for q in queries]
+
+    # Add query to the results for clarity
+    results_with_queries = []
+    for query, hits in zip(queries, results):
+        results_with_queries.append({
+            "query": query,
+            "results": hits
+        })
+
+    # Add the returned ids to the set of returned_ids
+    for hits in results:
+        for item in hits:
+            returned_ids.add(item["id"])
+
+    return results_with_queries
+
+
 profile = {
     "sex": "male",
     "age": 37,
@@ -595,12 +724,43 @@ meals_text = """
 晚餐：炒小白菜，白飯，竹筍炒肉絲
 """
 
+# load food database from food_db.json
+with open("food_db.json", "r", encoding="utf-8") as f:
+    food_database = json.load(f)
+
 if __name__ == "__main__":
     # python diet-agent.py          -> 單次評分
     # python diet-agent.py eval 10  -> 一致性 eval, 跑 10 次
+    # python diet-agent.py search_food "雞胸肉" 5 -> 搜尋食物
+    # python diet-agent.py run_search_food_tool "雞胸肉,白飯" 3 -> 搜尋多個食物
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)
+    elif len(sys.argv) > 1 and sys.argv[1] == "search_food":
+        query = sys.argv[2] if len(sys.argv) > 2 else ""
+        limit = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+        results = search_food(food_database, query, limit=limit)
+        print(json.dumps(results, ensure_ascii=False, indent=2))
+    elif len(sys.argv) > 1 and sys.argv[1] == "run_search_food_tool":
+        # 建立一個假的 tool_use block，丟進 run_tools，確認 content 是一段乾淨的 JSON 字串、is_error 是 false，而且 id 有被正確收集。
+        queries = sys.argv[2].split(",") if len(sys.argv) > 2 else []
+        limit = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+        tool_input = {"queries": queries, "limit": limit}
+
+        returned_ids = set()  # 用來驗證模型之後填的 food_id 是否在這次 tool call 回傳過
+
+        tool_use_block = {
+            "type": "tool_use",
+            "id": "test_tool_use",
+            "name": "search_food",
+            "input": tool_input
+        }
+
+        message = Message(content=[tool_use_block], id="test_message", stop_reason="tool_use", model=model, role="assistant", type="message", usage={ "input_tokens": 0, "output_tokens": 0, "total_tokens": 0 })
+        tool_results = run_tools(message, returned_ids)
+        print(tool_results)
+        print(f"Returned IDs: {returned_ids}")
+
     else:
         final_result = evaluate_once(profile, meals_text)
         print(json.dumps(final_result, ensure_ascii=False, indent=2))
