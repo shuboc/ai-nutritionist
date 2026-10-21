@@ -283,13 +283,14 @@ def add_assistant_message(messages, message):
     }
     messages.append(assistant_message)
 
-def chat(messages, system=None, stop_sequences=None, tools=None, output_config=None):
+def chat(messages, system=None, stop_sequences=None, tools=None, tool_choice=None, output_config=None):
     params = {
         "model": model,
         "max_tokens": 10000,
         "messages": messages,
         "stop_sequences": stop_sequences,
         "output_config": output_config,
+        "tool_choice": tool_choice
     }
 
     if tools:
@@ -333,20 +334,6 @@ def run_tools(message: Message, returned_ids: set[str]) -> list[dict]:
         tool_result_blocks.append(tool_result_block)
 
     return tool_result_blocks
-
-# def run_conversation(messages):
-#     while True:
-#         response = chat(messages, tools=[])
-#         add_assistant_message(messages, response)
-#         print(text_from_message(response))
-
-#         if response.stop_reason != "tool_use":
-#             break
-
-#         tool_results = run_tools(response)
-#         add_user_message(messages, tool_results)
-
-#     return messages
 
 def calc_bmr(sex: str, weight: float, height: float, age: int) -> float:
     base = 10 * weight + 6.25 * height - 5 * age
@@ -516,14 +503,26 @@ def postprocess(result: dict, bmr: float | None, tdee: float | None,
 def evaluate_once(profile: dict, meals_text: str) -> dict:
     # 每次都用全新的 messages, 確保每次評分彼此獨立
     messages = []
+    returned_ids = set()  # 用來驗證模型之後填的 food_id 是否在這次 tool call 回傳過
     add_user_message(messages, build_user_message(profile, meals_text))
-    response = chat(messages, tools=[], system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }})
-    if response.stop_reason != "end_turn":
-        raise InvalidEvaluation(f"stop_reason={response.stop_reason}")
 
-    bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])
-    tdee = bmr * ACTIVITY[profile["activity"]]
-    return postprocess(json.loads(text_from_message(response)), bmr, tdee, profile["weight"])
+    counter = 0
+    MAX_API_CALLS = 5
+    while counter < MAX_API_CALLS:
+        response = chat(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto" if counter < MAX_API_CALLS - 1 else "none"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }})
+        add_assistant_message(messages, response)
+        if response.stop_reason == "tool_use":
+            tool_results = run_tools(response, returned_ids)
+            add_user_message(messages, tool_results)
+        elif response.stop_reason == "end_turn":
+            bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])
+            tdee = bmr * ACTIVITY[profile["activity"]]
+            return postprocess(json.loads(text_from_message(response)), bmr, tdee, profile["weight"])
+        else:
+            raise InvalidEvaluation(f"stop_reason={response.stop_reason}")
+        counter += 1
+
+    raise InvalidEvaluation(f"超過 {MAX_API_CALLS} 次 API 調用仍無法得到有效輸出")
 
 
 SCORE_KEYS = ["calorie_deficit", "protein", "food_groups", "fiber_energy_density",
@@ -691,6 +690,8 @@ def handle_search_food(tool_input: dict, returned_ids: set[str]) -> list[dict]:
     """執行 tool call，回傳 tool_result 的內容字串，以及這次回傳過的 id（用來驗證模型之後填的 food_id）。"""
     queries = tool_input["queries"][:MAX_QUERIES]
     limit = min(max(int(tool_input["limit"]), 1), 10)  # strict 已保證範圍，這裡是第二道防線
+    print(f"handle_search_food: queries={queries}, limit={limit}")
+
     results = [search_food(food_database, q, limit) for q in queries]
 
     # Add query to the results for clarity
@@ -705,6 +706,8 @@ def handle_search_food(tool_input: dict, returned_ids: set[str]) -> list[dict]:
     for hits in results:
         for item in hits:
             returned_ids.add(item["id"])
+
+    print(f"handle_search_food: results_with_queries={results_with_queries}")
 
     return results_with_queries
 
@@ -760,7 +763,6 @@ if __name__ == "__main__":
         tool_results = run_tools(message, returned_ids)
         print(tool_results)
         print(f"Returned IDs: {returned_ids}")
-
     else:
         final_result = evaluate_once(profile, meals_text)
         print(json.dumps(final_result, ensure_ascii=False, indent=2))
