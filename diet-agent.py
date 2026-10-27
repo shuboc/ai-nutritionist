@@ -75,6 +75,21 @@ protein_baseline_g: 數字 | null
 - 炒、炸、煎的料理, 烹調用油必須獨立列為一項, 不要併入食材。
 - 有明確每份營養標示的品牌商品(例如連鎖餐廳餐點、超商商品)可以整份列為一項, 不必拆解。
 
+## source:營養數值的來源
+- db:熱量與蛋白質來自 search_food 查到的食藥署資料。填 food_db_id(工具回傳結果中該筆的 id)與 portion_g,不必填熱量、蛋白質,系統會依 food_db_id 從資料庫取值。
+- estimate:熱量與蛋白質由你自行估算。依下方 basis 的規則填寫。
+
+使用 db 的規則:
+- food_db_id 只能填 search_food 實際回傳過的 id,不可自行編造。
+- portion_g 要以該筆資料的 state 為準。資料是生重、使用者吃的是熟食(或相反)時,保留資料庫的數值,把份量換算成資料庫 state 的重量,並在 assumptions 寫明換算,例如「雞胸肉熟重約 X g,換算為生重約 Y g」。換算過的項目 source 仍填 db。
+- 資料庫的數值可能不含烹調用油,除非該筆資料的 name 或 prep 已標示含油（例如『加油』『油煎』），否則炒、炸、煎的料理要另列一項烹調用油(source 填 estimate)。
+- 有明確每份營養標示的品牌商品不必查資料庫,直接用 per_portion 估算。
+
+例如 search_food 回傳:
+{"query": "優格", "results": [{"id": "L0322101", "name": "全脂凝態發酵乳", "aliases": ["優格"], "category": "乳品類", "state": "全脂(3.0-3.8%)凝態發酵乳(生乳,乳酸菌等)", "prep": "混合均質", "kcal_per_100g": 97.0, "protein_g_per_100g": 3.1, "matched_status": "alias_full"}]}
+使用者吃了一盒約 100–150g 的原味優格,則填:
+{"name": "原味優格", "source": "db", "food_db_id": "L0322101", "meal": "breakfast", "portion_g": {"min": 100, "max": 150}}
+
 ## basis 的選擇
 - per_portion:只用於有明確每份營養標示的品牌商品。填 portion_unit(例如「碗」「份」「盒」)、portion_count(例如吃了三分之一碗填 0.33)、kcal_per_portion、protein_g_per_portion。
 - per_100g:其他所有情況, 包括拆解後的食材與家常菜。填 portion_g、kcal_per_100g、protein_g_per_100g。
@@ -87,10 +102,20 @@ protein_baseline_g: 數字 | null
 breakfast、lunch、dinner 為三正餐;下午茶、點心、宵夜、零食與正餐以外的飲料填 others。
 
 ## confidence
-只描述營養密度數值的來源可信度, 不描述份量的不確定性(份量已由範圍表達):
+描述這筆營養密度數值能代表使用者實際吃的食物的程度。份量的不確定性已由範圍表達,不要在這裡重複計入;生熟換算也屬於份量,不影響 confidence。
+
+source 為 db 時:
+- high:資料庫項目就是使用者吃的食物,種類、部位都相符(例如「高麗菜」對應到「甘藍」)
+- medium:同一種食物,但部位、品種或加工方式不確定(例如「豬肉絲」不確定是哪個部位,選了後腿肉)
+- low:資料庫沒有相同的食物,用同類的相近項目代替
+confidence 不是 high 時,在 assumptions 寫明選用的項目與原因,例如「豬肉絲未說明部位,以豬後腿肉計算」。
+
+source 為 estimate 時:
 - high:有明確的官方營養標示
-- medium:常見食材, 數值有可靠的一般參考
-- low:不確定的料理或成分, 只能粗略推估
+- medium:常見食材,數值有可靠的一般參考
+- low:不確定的料理或成分,只能粗略推估
+
+若資料庫只找得到營養成分可能差很多的替代品(例如找不到同類食材,只能用加工方式完全不同的項目),不要使用資料庫,改用 estimate。
 
 ## 營養密度參考
 以台灣「食物代換表」為基準估算:
@@ -148,6 +173,9 @@ breakfast、lunch、dinner 為三正餐;下午茶、點心、宵夜、零食與�
 - improvements 依影響程度排序, 每點都要具體可執行(例如「午餐的炸排骨換成滷雞腿, 約可少 150 大卡、多 5g 蛋白質」), 避免空泛的「多吃蔬菜」。
 """
 
+MEAL = {"type": "string", "enum": ["breakfast", "lunch", "dinner", "others"]}
+CONFIDENCE = {"type": "string", "enum": ["low", "medium", "high"]}
+
 output_schema = {
   "type": "object",
   "additionalProperties": False,
@@ -164,35 +192,53 @@ output_schema = {
       "type": "array",
       "items": {
             "anyOf": [
-                {
+                {   # 查資料庫得到的食材：密度由 Python 依 food_db_id 填入
                     "type": "object",
                     "additionalProperties": False,
-                    "required": ["name", "basis", "meal", "portion_g", "kcal_per_100g", "protein_g_per_100g", "confidence"],
+                    "required": ["name", "source", "basis", "food_db_id", "meal", "portion_g", "confidence"],
                     "properties": {
-                    "name": { "type": "string" },
-                    "basis": { "type": "string", "const": "per_100g" },
-                    "meal": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "others"] },
-                    "portion_g": { "$ref": "#/$defs/range" },
-                    "kcal_per_100g": { "type": "number" },
-                    "protein_g_per_100g": { "type": "number" },
-                    "confidence": { "type": "string", "enum": ["low", "medium", "high"] }
-                    }
+                        "name": {"type": "string"},
+                        "source": {"type": "string", "const": "db"},
+                        "basis": {"type": "string", "const": "per_100g"},
+                        "food_db_id": {"type": "string"},
+                        "meal": MEAL,
+                        "portion_g": {"$ref": "#/$defs/range"},
+                        "confidence": CONFIDENCE,
+                    },
                 },
-                {
+                {   # 自行估算，每 100g
                     "type": "object",
                     "additionalProperties": False,
-                    "required": ["name", "basis", "meal", "portion_unit", "portion_count", "kcal_per_portion", "protein_g_per_portion", "confidence"],
+                    "required": ["name", "source", "basis", "meal", "portion_g",
+                                "kcal_per_100g", "protein_g_per_100g", "confidence"],
                     "properties": {
-                    "name": { "type": "string" },
-                    "basis": { "type": "string", "const": "per_portion" },
-                    "meal": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "others"] },
-                    "portion_unit": { "type": "string" },
-                    "portion_count": { "$ref": "#/$defs/range" },
-                    "kcal_per_portion": { "type": "number" },
-                    "protein_g_per_portion": { "type": "number" },
-                    "confidence": { "type": "string", "enum": ["low", "medium", "high"] }
-                    }
-                }
+                        "name": {"type": "string"},
+                        "source": {"type": "string", "const": "estimate"},
+                        "basis": {"type": "string", "const": "per_100g"},
+                        "meal": MEAL,
+                        "portion_g": {"$ref": "#/$defs/range"},
+                        "kcal_per_100g": {"type": "number"},
+                        "protein_g_per_100g": {"type": "number"},
+                        "confidence": CONFIDENCE,
+                    },
+                },
+                {   # 自行估算，每份（品牌商品）
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["name", "source", "basis", "meal", "portion_unit", "portion_count",
+                                "kcal_per_portion", "protein_g_per_portion", "confidence"],
+                    "properties": {
+                        "name": {"type": "string"},
+                        "source": {"type": "string", "const": "estimate"},
+                        "basis": {"type": "string", "const": "per_portion"},
+                        "meal": MEAL,
+                        "portion_unit": {"type": "string"},
+                        "portion_count": {"$ref": "#/$defs/range"},
+                        "kcal_per_portion": {"type": "number"},
+                        "protein_g_per_portion": {"type": "number"},
+                        "confidence": CONFIDENCE,
+                    },
+                },
             ]
         }
     },
@@ -290,11 +336,13 @@ def chat(messages, system=None, stop_sequences=None, tools=None, tool_choice=Non
         "messages": messages,
         "stop_sequences": stop_sequences,
         "output_config": output_config,
-        "tool_choice": tool_choice
     }
 
     if tools:
         params["tools"] = tools
+
+    if tool_choice:
+        params["tool_choice"] = tool_choice
 
     if system:
         params["system"] = system
@@ -394,12 +442,27 @@ class InvalidFood(Exception):
     pass
 
 
-def item_totals(f: dict) -> tuple[tuple[float, float], tuple[float, float]]:
+def item_totals(f: dict, returned_ids: set) -> tuple[tuple[float, float], tuple[float, float]]:
     if f["basis"] == "per_100g":
         lo, hi = sorted((f["portion_g"]["min"], f["portion_g"]["max"]))
-        k, p = f["kcal_per_100g"] / 100, f["protein_g_per_100g"] / 100
+
+        if f["source"] == "db":
+            item = food_db_by_id.get(f["food_db_id"])
+            if item is None or f["food_db_id"] not in returned_ids:
+                raise InvalidFood(f["name"])
+
+            if item["kcal_per_100g"] is None or item["protein_g_per_100g"] is None:
+                raise InvalidFood(f["name"])
+
+            k, p = item["kcal_per_100g"] / 100, item["protein_g_per_100g"] / 100
+            f.update(
+                kcal_per_100g=item["kcal_per_100g"],
+                protein_g_per_100g=item["protein_g_per_100g"])
+        else:
+            k, p = f["kcal_per_100g"] / 100, f["protein_g_per_100g"] / 100
+
         # 脂肪每克 9 大卡，任何食物每 100g 都不可能超過約 900 大卡
-        if not (0 <= f["kcal_per_100g"] <= 900 and 0 <= f["protein_g_per_100g"] <= 100):
+        if not (0 <= k * 100 <= 900 and 0 <= p * 100 <= 100):
             raise InvalidFood(f["name"])
     else:
         lo, hi = sorted((f["portion_count"]["min"], f["portion_count"]["max"]))
@@ -409,7 +472,7 @@ def item_totals(f: dict) -> tuple[tuple[float, float], tuple[float, float]]:
     return (lo * k, hi * k), (lo * p, hi * p)
 
 
-def aggregate(foods: list[dict]) -> dict:
+def aggregate(foods: list[dict], returned_ids: set) -> dict:
     # 範圍以「中心 ± 半寬」合併:中心直接相加, 半寬用平方和開根號(RSS)。
     # 假設各項誤差獨立、會部分抵消;直接相加 min/max 會讓範圍隨項數線性變寬。
     kcal_center, kcal_sq = 0.0, 0.0  # 各項中心的總和、各項半寬平方的總和
@@ -417,13 +480,13 @@ def aggregate(foods: list[dict]) -> dict:
     protein_by_meal: dict[str, float] = defaultdict(float)
     items = []
     for f in foods:
-        (klo, khi), (plo, phi) = item_totals(f)
+        (klo, khi), (plo, phi) = item_totals(f, returned_ids)
         kcal_center += (klo + khi) / 2
         kcal_sq += ((khi - klo) / 2) ** 2
         protein_center += (plo + phi) / 2
         protein_sq += ((phi - plo) / 2) ** 2
         protein_by_meal[f["meal"]] += (plo + phi) / 2
-        items.append({**f, "source": "estimate", "kcal_mid": (klo + khi) / 2})
+        items.append({**f, "kcal_mid": (klo + khi) / 2})
 
     kcal_half = kcal_sq ** 0.5
     protein_half = protein_sq ** 0.5
@@ -455,14 +518,14 @@ def protein_score(protein_mid: float, by_meal: dict, weight: float | None,
 
 
 def postprocess(result: dict, bmr: float | None, tdee: float | None,
-                weight: float | None) -> dict:
+                weight: float | None, returned_ids: set) -> dict:
     r = enforce_status_rules(result)
     if r["status"] != "scored":
         return {**r, "intake_kcal": None, "protein_g": None, "protein_by_meal": None,
                 "confidence": None, "calorie_deficit_score": None, "protein_score": None,
                 "intake_below_bmr": False, "total": None}
 
-    agg = aggregate(r["foods"])
+    agg = aggregate(r["foods"], returned_ids)
 
     # 計算熱量赤字分數
     lo, hi = agg["intake_kcal"]
@@ -517,7 +580,7 @@ def evaluate_once(profile: dict, meals_text: str) -> dict:
         elif response.stop_reason == "end_turn":
             bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])
             tdee = bmr * ACTIVITY[profile["activity"]]
-            return postprocess(json.loads(text_from_message(response)), bmr, tdee, profile["weight"])
+            return postprocess(json.loads(text_from_message(response)), bmr, tdee, profile["weight"], returned_ids)
         else:
             raise InvalidEvaluation(f"stop_reason={response.stop_reason}")
         counter += 1
@@ -707,8 +770,6 @@ def handle_search_food(tool_input: dict, returned_ids: set[str]) -> list[dict]:
         for item in hits:
             returned_ids.add(item["id"])
 
-    print(f"handle_search_food: results_with_queries={results_with_queries}")
-
     return results_with_queries
 
 
@@ -730,12 +791,14 @@ meals_text = """
 # load food database from food_db.json
 with open("food_db.json", "r", encoding="utf-8") as f:
     food_database = json.load(f)
+    food_db_by_id = {d["id"]: d for d in food_database}
 
 if __name__ == "__main__":
     # python diet-agent.py          -> 單次評分
     # python diet-agent.py eval 10  -> 一致性 eval, 跑 10 次
     # python diet-agent.py search_food "雞胸肉" 5 -> 搜尋食物
     # python diet-agent.py run_search_food_tool "雞胸肉,白飯" 3 -> 搜尋多個食物
+    # python diet-agent.py postprocess valid|invalid -> 用假資料測試，包含一筆 db 項目、一筆 estimate 項目和一筆不存在的 id
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)
@@ -763,6 +826,14 @@ if __name__ == "__main__":
         tool_results = run_tools(message, returned_ids)
         print(tool_results)
         print(f"Returned IDs: {returned_ids}")
+    elif len(sys.argv) > 1 and sys.argv[1] == "postprocess":
+        from postprocess_fixtures import make_result, VALID_FOODS, RETURNED_IDS, EDGE_CASES, EXPECTED_VALID
+        if sys.argv[2] == "valid":
+            r = postprocess(make_result(VALID_FOODS), 1576, 2442.8, 71, RETURNED_IDS)
+            assert (r["intake_kcal"]["min"], r["intake_kcal"]["max"]) == EXPECTED_VALID["intake_kcal"]
+        elif sys.argv[2] == "invalid":
+            r = postprocess(make_result(VALID_FOODS + [EDGE_CASES["id_not_in_db"]]), 1576, 2442.8, 71, RETURNED_IDS)
+
     else:
         final_result = evaluate_once(profile, meals_text)
         print(json.dumps(final_result, ensure_ascii=False, indent=2))
