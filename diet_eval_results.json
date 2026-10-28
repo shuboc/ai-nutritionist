@@ -14,16 +14,16 @@
   "stats": {
     "calorie_deficit": {
       "n": 10,
-      "mean": 6,
-      "stdev": 0.94,
-      "min": 4,
+      "mean": 6.8,
+      "stdev": 1.03,
+      "min": 6,
       "max": 8
     },
     "protein": {
       "n": 10,
-      "mean": 10,
-      "stdev": 0.0,
-      "min": 10,
+      "mean": 9.8,
+      "stdev": 0.63,
+      "min": 8,
       "max": 10
     },
     "food_groups": {
@@ -35,14 +35,14 @@
     },
     "fiber_energy_density": {
       "n": 10,
-      "mean": 7.8,
-      "stdev": 0.42,
-      "min": 7,
-      "max": 8
+      "mean": 8.5,
+      "stdev": 0.53,
+      "min": 8,
+      "max": 9
     },
     "food_quality": {
       "n": 10,
-      "mean": 8.2,
+      "mean": 8.8,
       "stdev": 0.42,
       "min": 8,
       "max": 9
@@ -56,31 +56,45 @@
     },
     "intake_mid": {
       "n": 10,
-      "mean": 1488.05,
-      "stdev": 55.75,
-      "min": 1408.0,
-      "max": 1596.5
+      "mean": 1526.8,
+      "stdev": 62.38,
+      "min": 1442.0,
+      "max": 1604.5
+    },
+    "intake_hi": {
+      "n": 10,
+      "mean": 1635.1,
+      "stdev": 68.95,
+      "min": 1544,
+      "max": 1720
+    },
+    "intake_below_bmr": {
+      "n": 10,
+      "mean": 0.4,
+      "stdev": 0.52,
+      "min": false,
+      "max": true
     },
     "protein_mid": {
       "n": 10,
-      "mean": 99.05,
-      "stdev": 4.14,
+      "mean": 97.9,
+      "stdev": 3.33,
       "min": 93.0,
-      "max": 106.5
+      "max": 103.5
     },
     "n_foods": {
       "n": 10,
-      "mean": 21,
-      "stdev": 0.0,
-      "min": 21,
+      "mean": 20.8,
+      "stdev": 0.42,
+      "min": 20,
       "max": 21
     },
     "total": {
       "n": 10,
-      "mean": 7.87,
-      "stdev": 0.25,
-      "min": 7.3,
-      "max": 8.3
+      "mean": 8.26,
+      "stdev": 0.28,
+      "min": 8.0,
+      "max": 8.8
     }
   },
   "runs": [
@@ -90,41 +104,47 @@
       "calorie_deficit": 6,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 8,
-      "food_quality": 8,
-      "sustainability": 8,
-      "intake_mid": 1479.5,
-      "protein_mid": 106.5,
+      "fiber_energy_density": 9,
+      "food_quality": 9,
+      "sustainability": 9,
+      "intake_mid": 1560.5,
+      "intake_hi": 1665,
+      "intake_below_bmr": false,
+      "protein_mid": 100.5,
       "n_foods": 21,
-      "total": 7.8
+      "total": 8.2
     },
     {
       "run": 2,
       "status": "scored",
-      "calorie_deficit": 4,
+      "calorie_deficit": 6,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 8,
-      "food_quality": 8,
+      "fiber_energy_density": 9,
+      "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1408.0,
+      "intake_mid": 1485.0,
+      "intake_hi": 1578,
+      "intake_below_bmr": true,
       "protein_mid": 97.5,
       "n_foods": 21,
-      "total": 7.3
+      "total": 8.2
     },
     {
       "run": 3,
       "status": "scored",
-      "calorie_deficit": 6,
-      "protein": 10,
+      "calorie_deficit": 8,
+      "protein": 8,
       "food_groups": 8,
       "fiber_energy_density": 8,
       "food_quality": 8,
-      "sustainability": 9,
-      "intake_mid": 1518.0,
-      "protein_mid": 98.0,
+      "sustainability": 8,
+      "intake_mid": 1579.0,
+      "intake_hi": 1703,
+      "intake_below_bmr": false,
+      "protein_mid": 103.5,
       "n_foods": 21,
-      "total": 7.9
+      "total": 8.0
     },
     {
       "run": 4,
@@ -133,12 +153,14 @@
       "protein": 10,
       "food_groups": 8,
       "fiber_energy_density": 8,
-      "food_quality": 8,
+      "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1476.5,
-      "protein_mid": 98.0,
+      "intake_mid": 1547.0,
+      "intake_hi": 1657,
+      "intake_below_bmr": false,
+      "protein_mid": 93.0,
       "n_foods": 21,
-      "total": 7.9
+      "total": 8.0
     },
     {
       "run": 5,
@@ -146,13 +168,15 @@
       "calorie_deficit": 6,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 8,
+      "fiber_energy_density": 9,
       "food_quality": 9,
-      "sustainability": 9,
-      "intake_mid": 1556.5,
-      "protein_mid": 102.5,
-      "n_foods": 21,
-      "total": 8.0
+      "sustainability": 8,
+      "intake_mid": 1453.5,
+      "intake_hi": 1561,
+      "intake_below_bmr": true,
+      "protein_mid": 96.5,
+      "n_foods": 20,
+      "total": 8.1
     },
     {
       "run": 6,
@@ -160,13 +184,15 @@
       "calorie_deficit": 8,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 7,
+      "fiber_energy_density": 8,
       "food_quality": 8,
       "sustainability": 9,
-      "intake_mid": 1596.5,
-      "protein_mid": 103.5,
+      "intake_mid": 1583.0,
+      "intake_hi": 1698,
+      "intake_below_bmr": false,
+      "protein_mid": 100.5,
       "n_foods": 21,
-      "total": 8.3
+      "total": 8.5
     },
     {
       "run": 7,
@@ -174,27 +200,31 @@
       "calorie_deficit": 6,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 8,
+      "fiber_energy_density": 9,
       "food_quality": 9,
-      "sustainability": 8,
-      "intake_mid": 1441.5,
-      "protein_mid": 100.0,
+      "sustainability": 9,
+      "intake_mid": 1450.0,
+      "intake_hi": 1544,
+      "intake_below_bmr": true,
+      "protein_mid": 96.5,
       "n_foods": 21,
-      "total": 7.9
+      "total": 8.2
     },
     {
       "run": 8,
       "status": "scored",
-      "calorie_deficit": 6,
+      "calorie_deficit": 8,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 7,
-      "food_quality": 8,
+      "fiber_energy_density": 9,
+      "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1447.5,
-      "protein_mid": 93.0,
+      "intake_mid": 1563.5,
+      "intake_hi": 1674,
+      "intake_below_bmr": false,
+      "protein_mid": 95.5,
       "n_foods": 21,
-      "total": 7.8
+      "total": 8.8
     },
     {
       "run": 9,
@@ -203,26 +233,30 @@
       "protein": 10,
       "food_groups": 8,
       "fiber_energy_density": 8,
-      "food_quality": 8,
+      "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1480.5,
-      "protein_mid": 97.0,
-      "n_foods": 21,
-      "total": 7.9
+      "intake_mid": 1442.0,
+      "intake_hi": 1551,
+      "intake_below_bmr": true,
+      "protein_mid": 94.5,
+      "n_foods": 20,
+      "total": 8.0
     },
     {
       "run": 10,
       "status": "scored",
-      "calorie_deficit": 6,
+      "calorie_deficit": 8,
       "protein": 10,
       "food_groups": 8,
       "fiber_energy_density": 8,
-      "food_quality": 8,
+      "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1476.0,
-      "protein_mid": 94.5,
+      "intake_mid": 1604.5,
+      "intake_hi": 1720,
+      "intake_below_bmr": false,
+      "protein_mid": 101.0,
       "n_foods": 21,
-      "total": 7.9
+      "total": 8.6
     }
   ]
 }

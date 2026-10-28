@@ -449,10 +449,10 @@ def item_totals(f: dict, returned_ids: set) -> tuple[tuple[float, float], tuple[
         if f["source"] == "db":
             item = food_db_by_id.get(f["food_db_id"])
             if item is None or f["food_db_id"] not in returned_ids:
-                raise InvalidFood(f["name"])
+                raise InvalidFood(f"{f['name']}: id {f['food_db_id']} 未經 search_food 回傳")
 
             if item["kcal_per_100g"] is None or item["protein_g_per_100g"] is None:
-                raise InvalidFood(f["name"])
+                raise InvalidFood(f"{f['name']}: 資料庫的熱量或蛋白質缺值")
 
             k, p = item["kcal_per_100g"] / 100, item["protein_g_per_100g"] / 100
             f.update(
@@ -463,12 +463,12 @@ def item_totals(f: dict, returned_ids: set) -> tuple[tuple[float, float], tuple[
 
         # 脂肪每克 9 大卡，任何食物每 100g 都不可能超過約 900 大卡
         if not (0 <= k * 100 <= 900 and 0 <= p * 100 <= 100):
-            raise InvalidFood(f["name"])
+            raise InvalidFood(f"{f['name']}: 熱量或蛋白質數值異常")
     else:
         lo, hi = sorted((f["portion_count"]["min"], f["portion_count"]["max"]))
         k, p = f["kcal_per_portion"], f["protein_g_per_portion"]
     if lo < 0 or k < 0 or p < 0 or p * 4 > k * 1.1:  # 蛋白質熱量不可能超過總熱量
-        raise InvalidFood(f["name"])
+        raise InvalidFood(f"{f['name']}: 熱量或蛋白質數值異常")
     return (lo * k, hi * k), (lo * p, hi * p)
 
 
@@ -535,8 +535,6 @@ def postprocess(result: dict, bmr: float | None, tdee: float | None,
     if bmr and tdee:
         below_bmr = hi < bmr
         cal = calorie_score(tdee, intake_mid)
-        if below_bmr:
-            cal = min(cal, 2)
 
     scores = {k: v["score"] for k, v in r["scores"].items()}
     scores["calorie_deficit"] = cal
@@ -598,6 +596,8 @@ def extract_metrics(result: dict) -> dict:
     metrics["protein"] = result["protein_score"]
     kcal, prot = result["intake_kcal"], result["protein_g"]
     metrics["intake_mid"] = (kcal["min"] + kcal["max"]) / 2 if kcal else None
+    metrics["intake_hi"] = kcal["max"] if kcal else None  # BMR 規則實際比較的值
+    metrics["intake_below_bmr"] = result["intake_below_bmr"]
     metrics["protein_mid"] = (prot["min"] + prot["max"]) / 2 if prot else None
     metrics["n_foods"] = len(result["foods"]) if result["foods"] else None
     metrics["total"] = result["total"]
@@ -627,7 +627,9 @@ def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
         runs.append(run)
         print(f"run {i + 1}/{n}: status={run['status']} total={run.get('total')}")
 
-    metric_keys = SCORE_KEYS + ["intake_mid", "protein_mid", "n_foods", "total"]
+    # intake_below_bmr 是 bool, summarize 的 mean 即為觸發比例
+    metric_keys = SCORE_KEYS + ["intake_mid", "intake_hi", "intake_below_bmr",
+                                "protein_mid", "n_foods", "total"]
     stats = {k: summarize([r.get(k) for r in runs]) for k in metric_keys}
     report = {
         "model": model,
