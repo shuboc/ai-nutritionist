@@ -1,0 +1,228 @@
+{
+  "model": "claude-sonnet-5-5",
+  "profile": {
+    "sex": "male",
+    "age": 37,
+    "weight": 72,
+    "height": 168,
+    "activity": "light"
+  },
+  "meals_text": "\n早餐：無糖希臘式優格，藍莓，無糖豆漿，荷包蛋\n午餐：Poke(雞胸肉，半碗糙米飯，半碗生菜，毛豆仁，玉米粒，木耳，櫛瓜，南瓜，醬油）\n下午茶：拳頭大小的火龍果\n晚餐：炒小白菜，白飯，竹筍炒肉絲\n",
+  "status_counts": {
+    "scored": 10
+  },
+  "stats": {
+    "calorie_deficit": {
+      "n": 10,
+      "mean": 5.6,
+      "stdev": 2.63,
+      "min": 2,
+      "max": 8
+    },
+    "protein": {
+      "n": 10,
+      "mean": 9.8,
+      "stdev": 0.63,
+      "min": 8,
+      "max": 10
+    },
+    "food_groups": {
+      "n": 10,
+      "mean": 8,
+      "stdev": 0.0,
+      "min": 8,
+      "max": 8
+    },
+    "fiber_energy_density": {
+      "n": 10,
+      "mean": 8.1,
+      "stdev": 0.32,
+      "min": 8,
+      "max": 9
+    },
+    "food_quality": {
+      "n": 10,
+      "mean": 8.8,
+      "stdev": 0.42,
+      "min": 8,
+      "max": 9
+    },
+    "sustainability": {
+      "n": 10,
+      "mean": 8.8,
+      "stdev": 0.42,
+      "min": 8,
+      "max": 9
+    },
+    "intake_mid": {
+      "n": 10,
+      "mean": 1525.6,
+      "stdev": 70.46,
+      "min": 1397.5,
+      "max": 1636.0
+    },
+    "protein_mid": {
+      "n": 10,
+      "mean": 97.85,
+      "stdev": 2.19,
+      "min": 95.0,
+      "max": 101.0
+    },
+    "n_foods": {
+      "n": 10,
+      "mean": 20.6,
+      "stdev": 0.52,
+      "min": 20,
+      "max": 21
+    },
+    "total": {
+      "n": 10,
+      "mean": 7.82,
+      "stdev": 0.88,
+      "min": 6.3,
+      "max": 8.6
+    }
+  },
+  "runs": [
+    {
+      "run": 1,
+      "status": "scored",
+      "calorie_deficit": 8,
+      "protein": 10,
+      "food_groups": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 9,
+      "sustainability": 9,
+      "intake_mid": 1578.0,
+      "protein_mid": 98.0,
+      "n_foods": 21,
+      "total": 8.6
+    },
+    {
+      "run": 2,
+      "status": "scored",
+      "calorie_deficit": 2,
+      "protein": 10,
+      "food_groups": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 9,
+      "sustainability": 9,
+      "intake_mid": 1457.0,
+      "protein_mid": 96.5,
+      "n_foods": 20,
+      "total": 6.8
+    },
+    {
+      "run": 3,
+      "status": "scored",
+      "calorie_deficit": 8,
+      "protein": 10,
+      "food_groups": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 9,
+      "sustainability": 9,
+      "intake_mid": 1563.5,
+      "protein_mid": 100.5,
+      "n_foods": 21,
+      "total": 8.6
+    },
+    {
+      "run": 4,
+      "status": "scored",
+      "calorie_deficit": 6,
+      "protein": 10,
+      "food_groups": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 9,
+      "sustainability": 9,
+      "intake_mid": 1555.5,
+      "protein_mid": 95.5,
+      "n_foods": 21,
+      "total": 8.0
+    },
+    {
+      "run": 5,
+      "status": "scored",
+      "calorie_deficit": 2,
+      "protein": 10,
+      "food_groups": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 8,
+      "sustainability": 9,
+      "intake_mid": 1397.5,
+      "protein_mid": 95.0,
+      "n_foods": 20,
+      "total": 6.7
+    },
+    {
+      "run": 6,
+      "status": "scored",
+      "calorie_deficit": 6,
+      "protein": 10,
+      "food_groups": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 9,
+      "sustainability": 9,
+      "intake_mid": 1547.5,
+      "protein_mid": 96.0,
+      "n_foods": 21,
+      "total": 8.0
+    },
+    {
+      "run": 7,
+      "status": "scored",
+      "calorie_deficit": 8,
+      "protein": 10,
+      "food_groups": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 9,
+      "sustainability": 9,
+      "intake_mid": 1561.5,
+      "protein_mid": 100.5,
+      "n_foods": 20,
+      "total": 8.6
+    },
+    {
+      "run": 8,
+      "status": "scored",
+      "calorie_deficit": 2,
+      "protein": 8,
+      "food_groups": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 9,
+      "sustainability": 8,
+      "intake_mid": 1467.0,
+      "protein_mid": 98.0,
+      "n_foods": 21,
+      "total": 6.3
+    },
+    {
+      "run": 9,
+      "status": "scored",
+      "calorie_deficit": 8,
+      "protein": 10,
+      "food_groups": 8,
+      "fiber_energy_density": 8,
+      "food_quality": 8,
+      "sustainability": 9,
+      "intake_mid": 1636.0,
+      "protein_mid": 101.0,
+      "n_foods": 21,
+      "total": 8.5
+    },
+    {
+      "run": 10,
+      "status": "scored",
+      "calorie_deficit": 6,
+      "protein": 10,
+      "food_groups": 8,
+      "fiber_energy_density": 9,
+      "food_quality": 9,
+      "sustainability": 8,
+      "intake_mid": 1492.5,
+      "protein_mid": 97.5,
+      "n_foods": 20,
+      "total": 8.1
+    }
+  ]
+}
