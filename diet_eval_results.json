@@ -14,59 +14,59 @@
   "stats": {
     "calorie_deficit": {
       "n": 10,
-      "mean": 6.8,
-      "stdev": 1.03,
+      "mean": 6.6,
+      "stdev": 0.97,
       "min": 6,
       "max": 8
     },
     "protein": {
       "n": 10,
-      "mean": 9.8,
-      "stdev": 0.63,
-      "min": 8,
+      "mean": 10,
+      "stdev": 0.0,
+      "min": 10,
       "max": 10
     },
     "food_groups": {
       "n": 10,
-      "mean": 8,
-      "stdev": 0.0,
+      "mean": 8.1,
+      "stdev": 0.32,
       "min": 8,
-      "max": 8
+      "max": 9
     },
     "fiber_energy_density": {
       "n": 10,
-      "mean": 8.5,
-      "stdev": 0.53,
+      "mean": 8.4,
+      "stdev": 0.52,
       "min": 8,
       "max": 9
     },
     "food_quality": {
       "n": 10,
-      "mean": 8.8,
-      "stdev": 0.42,
-      "min": 8,
+      "mean": 9,
+      "stdev": 0.0,
+      "min": 9,
       "max": 9
     },
     "sustainability": {
       "n": 10,
-      "mean": 8.8,
-      "stdev": 0.42,
-      "min": 8,
+      "mean": 9,
+      "stdev": 0.0,
+      "min": 9,
       "max": 9
     },
     "intake_mid": {
       "n": 10,
-      "mean": 1526.8,
-      "stdev": 62.38,
-      "min": 1442.0,
-      "max": 1604.5
+      "mean": 1523.15,
+      "stdev": 47.8,
+      "min": 1453.5,
+      "max": 1584.0
     },
     "intake_hi": {
       "n": 10,
-      "mean": 1635.1,
-      "stdev": 68.95,
-      "min": 1544,
-      "max": 1720
+      "mean": 1634.7,
+      "stdev": 62.32,
+      "min": 1551,
+      "max": 1709
     },
     "intake_below_bmr": {
       "n": 10,
@@ -77,42 +77,170 @@
     },
     "protein_mid": {
       "n": 10,
-      "mean": 97.9,
-      "stdev": 3.33,
-      "min": 93.0,
-      "max": 103.5
+      "mean": 97.35,
+      "stdev": 2.97,
+      "min": 92.5,
+      "max": 101.5
     },
     "n_foods": {
       "n": 10,
-      "mean": 20.8,
-      "stdev": 0.42,
-      "min": 20,
+      "mean": 20.5,
+      "stdev": 0.71,
+      "min": 19,
       "max": 21
     },
     "total": {
       "n": 10,
-      "mean": 8.26,
-      "stdev": 0.28,
+      "mean": 8.27,
+      "stdev": 0.36,
       "min": 8.0,
-      "max": 8.8
+      "max": 8.9
     }
   },
   "runs": [
     {
       "run": 1,
       "status": "scored",
-      "calorie_deficit": 6,
+      "calorie_deficit": 8,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 9,
+      "fiber_energy_density": 8,
       "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1560.5,
-      "intake_hi": 1665,
+      "intake_mid": 1580.0,
+      "intake_hi": 1704,
       "intake_below_bmr": false,
-      "protein_mid": 100.5,
+      "protein_mid": 100.0,
       "n_foods": 21,
-      "total": 8.2
+      "total": 8.6,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "db",
+          "food_db_id": "K0100201",
+          "db_name": "土雞蛋"
+        },
+        {
+          "name": "煎蛋用油",
+          "source": "db",
+          "food_db_id": "M1100101",
+          "db_name": "大豆油"
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100301",
+          "db_name": "冷凍毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "db",
+          "food_db_id": "R1600101",
+          "db_name": "玉米粒罐頭"
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300103",
+          "db_name": "栗子南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "db",
+          "food_db_id": "P0700101",
+          "db_name": "醬油"
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700201",
+          "db_name": "紅龍果(紅肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200601",
+          "db_name": "小白菜(土植)(1月取樣)"
+        },
+        {
+          "name": "炒青菜用油",
+          "source": "db",
+          "food_db_id": "M1100101",
+          "db_name": "大豆油"
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302201",
+          "db_name": "豬後腿肉"
+        },
+        {
+          "name": "炒肉絲用油",
+          "source": "db",
+          "food_db_id": "M1100101",
+          "db_name": "大豆油"
+        }
+      ]
     },
     {
       "run": 2,
@@ -120,31 +248,281 @@
       "calorie_deficit": 6,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 9,
+      "fiber_energy_density": 8,
       "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1485.0,
-      "intake_hi": 1578,
+      "intake_mid": 1483.5,
+      "intake_hi": 1575,
       "intake_below_bmr": true,
-      "protein_mid": 97.5,
-      "n_foods": 21,
-      "total": 8.2
+      "protein_mid": 95.0,
+      "n_foods": 20,
+      "total": 8.0,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "db",
+          "food_db_id": "K0100201",
+          "db_name": "土雞蛋"
+        },
+        {
+          "name": "煎蛋用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100301",
+          "db_name": "冷凍毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "db",
+          "food_db_id": "R1600101",
+          "db_name": "玉米粒罐頭"
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300103",
+          "db_name": "栗子南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "db",
+          "food_db_id": "P0700101",
+          "db_name": "醬油"
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700201",
+          "db_name": "紅龍果(紅肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200701",
+          "db_name": "小白菜(水耕)(1月取樣)"
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302301",
+          "db_name": "豬後腿瘦肉"
+        },
+        {
+          "name": "烹調用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        }
+      ]
     },
     {
       "run": 3,
       "status": "scored",
-      "calorie_deficit": 8,
-      "protein": 8,
+      "calorie_deficit": 6,
+      "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 8,
-      "food_quality": 8,
-      "sustainability": 8,
-      "intake_mid": 1579.0,
-      "intake_hi": 1703,
-      "intake_below_bmr": false,
-      "protein_mid": 103.5,
+      "fiber_energy_density": 9,
+      "food_quality": 9,
+      "sustainability": 9,
+      "intake_mid": 1502.0,
+      "intake_hi": 1589,
+      "intake_below_bmr": true,
+      "protein_mid": 95.0,
       "n_foods": 21,
-      "total": 8.0
+      "total": 8.2,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "db",
+          "food_db_id": "K0100201",
+          "db_name": "土雞蛋"
+        },
+        {
+          "name": "煎蛋用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100301",
+          "db_name": "冷凍毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "db",
+          "food_db_id": "A0400601",
+          "db_name": "冷凍玉米粒"
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300103",
+          "db_name": "栗子南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "db",
+          "food_db_id": "P0700101",
+          "db_name": "醬油"
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700201",
+          "db_name": "紅龍果(紅肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200602",
+          "db_name": "小白菜(土植)(3月取樣)"
+        },
+        {
+          "name": "炒青菜用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302201",
+          "db_name": "豬後腿肉"
+        },
+        {
+          "name": "炒肉絲用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        }
+      ]
     },
     {
       "run": 4,
@@ -155,12 +533,140 @@
       "fiber_energy_density": 8,
       "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1547.0,
-      "intake_hi": 1657,
+      "intake_mid": 1513.5,
+      "intake_hi": 1639,
       "intake_below_bmr": false,
-      "protein_mid": 93.0,
+      "protein_mid": 101.5,
       "n_foods": 21,
-      "total": 8.0
+      "total": 8.0,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "db",
+          "food_db_id": "K0100201",
+          "db_name": "土雞蛋"
+        },
+        {
+          "name": "烹調用油（荷包蛋）",
+          "source": "db",
+          "food_db_id": "M1100101",
+          "db_name": "大豆油"
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100301",
+          "db_name": "冷凍毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "db",
+          "food_db_id": "R1600101",
+          "db_name": "玉米粒罐頭"
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300103",
+          "db_name": "栗子南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "db",
+          "food_db_id": "P0700101",
+          "db_name": "醬油"
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700201",
+          "db_name": "紅龍果(紅肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200602",
+          "db_name": "小白菜(土植)(3月取樣)"
+        },
+        {
+          "name": "烹調用油（炒小白菜）",
+          "source": "db",
+          "food_db_id": "M1100101",
+          "db_name": "大豆油"
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302201",
+          "db_name": "豬後腿肉"
+        },
+        {
+          "name": "烹調用油（竹筍炒肉絲）",
+          "source": "db",
+          "food_db_id": "M1100101",
+          "db_name": "大豆油"
+        }
+      ]
     },
     {
       "run": 5,
@@ -168,31 +674,275 @@
       "calorie_deficit": 6,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 9,
+      "fiber_energy_density": 8,
       "food_quality": 9,
-      "sustainability": 8,
-      "intake_mid": 1453.5,
-      "intake_hi": 1561,
-      "intake_below_bmr": true,
-      "protein_mid": 96.5,
+      "sustainability": 9,
+      "intake_mid": 1549.0,
+      "intake_hi": 1676,
+      "intake_below_bmr": false,
+      "protein_mid": 99.0,
       "n_foods": 20,
-      "total": 8.1
+      "total": 8.0,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "db",
+          "food_db_id": "K0100201",
+          "db_name": "土雞蛋"
+        },
+        {
+          "name": "煎蛋用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100301",
+          "db_name": "冷凍毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "db",
+          "food_db_id": "A0400601",
+          "db_name": "冷凍玉米粒"
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300102",
+          "db_name": "台灣南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700201",
+          "db_name": "紅龍果(紅肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200601",
+          "db_name": "小白菜(土植)(1月取樣)"
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302301",
+          "db_name": "豬後腿瘦肉"
+        },
+        {
+          "name": "炒菜用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        }
+      ]
     },
     {
       "run": 6,
       "status": "scored",
       "calorie_deficit": 8,
       "protein": 10,
-      "food_groups": 8,
-      "fiber_energy_density": 8,
-      "food_quality": 8,
+      "food_groups": 9,
+      "fiber_energy_density": 9,
+      "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1583.0,
-      "intake_hi": 1698,
+      "intake_mid": 1572.0,
+      "intake_hi": 1696,
       "intake_below_bmr": false,
-      "protein_mid": 100.5,
-      "n_foods": 21,
-      "total": 8.5
+      "protein_mid": 99.0,
+      "n_foods": 20,
+      "total": 8.9,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "煎蛋用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100101",
+          "db_name": "毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "db",
+          "food_db_id": "A0400601",
+          "db_name": "冷凍玉米粒"
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300103",
+          "db_name": "栗子南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "db",
+          "food_db_id": "P0700101",
+          "db_name": "醬油"
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700201",
+          "db_name": "紅龍果(紅肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200602",
+          "db_name": "小白菜(土植)(3月取樣)"
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "綠竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302301",
+          "db_name": "豬後腿瘦肉"
+        },
+        {
+          "name": "炒菜用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        }
+      ]
     },
     {
       "run": 7,
@@ -200,15 +950,143 @@
       "calorie_deficit": 6,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 9,
+      "fiber_energy_density": 8,
       "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1450.0,
-      "intake_hi": 1544,
-      "intake_below_bmr": true,
-      "protein_mid": 96.5,
+      "intake_mid": 1530.5,
+      "intake_hi": 1652,
+      "intake_below_bmr": false,
+      "protein_mid": 97.0,
       "n_foods": 21,
-      "total": 8.2
+      "total": 8.0,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "db",
+          "food_db_id": "K0100201",
+          "db_name": "土雞蛋"
+        },
+        {
+          "name": "煎蛋用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100101",
+          "db_name": "毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "db",
+          "food_db_id": "A0400601",
+          "db_name": "冷凍玉米粒"
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300103",
+          "db_name": "栗子南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700101",
+          "db_name": "紅龍果(白肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200601",
+          "db_name": "小白菜(土植)(1月取樣)"
+        },
+        {
+          "name": "炒青菜用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302201",
+          "db_name": "豬後腿肉"
+        },
+        {
+          "name": "炒肉絲用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        }
+      ]
     },
     {
       "run": 8,
@@ -219,12 +1097,140 @@
       "fiber_energy_density": 9,
       "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1563.5,
-      "intake_hi": 1674,
+      "intake_mid": 1584.0,
+      "intake_hi": 1709,
       "intake_below_bmr": false,
-      "protein_mid": 95.5,
+      "protein_mid": 100.0,
       "n_foods": 21,
-      "total": 8.8
+      "total": 8.8,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "db",
+          "food_db_id": "K0100201",
+          "db_name": "土雞蛋"
+        },
+        {
+          "name": "煎蛋用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100101",
+          "db_name": "毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "綠櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300103",
+          "db_name": "栗子南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "db",
+          "food_db_id": "P0700101",
+          "db_name": "醬油"
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700201",
+          "db_name": "紅龍果(紅肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200602",
+          "db_name": "小白菜(土植)(3月取樣)"
+        },
+        {
+          "name": "炒青菜用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302301",
+          "db_name": "豬後腿瘦肉"
+        },
+        {
+          "name": "炒肉絲用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        }
+      ]
     },
     {
       "run": 9,
@@ -232,31 +1238,275 @@
       "calorie_deficit": 6,
       "protein": 10,
       "food_groups": 8,
-      "fiber_energy_density": 8,
+      "fiber_energy_density": 9,
       "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1442.0,
-      "intake_hi": 1551,
+      "intake_mid": 1463.5,
+      "intake_hi": 1556,
       "intake_below_bmr": true,
-      "protein_mid": 94.5,
-      "n_foods": 20,
-      "total": 8.0
+      "protein_mid": 92.5,
+      "n_foods": 21,
+      "total": 8.2,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "db",
+          "food_db_id": "K0100201",
+          "db_name": "土雞蛋"
+        },
+        {
+          "name": "煎蛋用油",
+          "source": "db",
+          "food_db_id": "M1100101",
+          "db_name": "大豆油"
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100301",
+          "db_name": "冷凍毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "db",
+          "food_db_id": "A0400601",
+          "db_name": "冷凍玉米粒"
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300102",
+          "db_name": "台灣南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "db",
+          "food_db_id": "P0700101",
+          "db_name": "醬油"
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700201",
+          "db_name": "紅龍果(紅肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200601",
+          "db_name": "小白菜(土植)(1月取樣)"
+        },
+        {
+          "name": "炒青菜用油",
+          "source": "db",
+          "food_db_id": "M1100101",
+          "db_name": "大豆油"
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "綠竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302201",
+          "db_name": "豬後腿肉"
+        },
+        {
+          "name": "炒筍絲肉絲用油",
+          "source": "db",
+          "food_db_id": "M1100101",
+          "db_name": "大豆油"
+        }
+      ]
     },
     {
       "run": 10,
       "status": "scored",
-      "calorie_deficit": 8,
+      "calorie_deficit": 6,
       "protein": 10,
       "food_groups": 8,
       "fiber_energy_density": 8,
       "food_quality": 9,
       "sustainability": 9,
-      "intake_mid": 1604.5,
-      "intake_hi": 1720,
-      "intake_below_bmr": false,
-      "protein_mid": 101.0,
-      "n_foods": 21,
-      "total": 8.6
+      "intake_mid": 1453.5,
+      "intake_hi": 1551,
+      "intake_below_bmr": true,
+      "protein_mid": 94.5,
+      "n_foods": 19,
+      "total": 8.0,
+      "foods": [
+        {
+          "name": "無糖希臘式優格",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "藍莓",
+          "source": "db",
+          "food_db_id": "D5000101",
+          "db_name": "藍莓(台灣)"
+        },
+        {
+          "name": "無糖豆漿",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "荷包蛋",
+          "source": "db",
+          "food_db_id": "K0123201",
+          "db_name": "荷包蛋(加油1小匙)"
+        },
+        {
+          "name": "雞胸肉",
+          "source": "db",
+          "food_db_id": "I0402402",
+          "db_name": "去皮清肉(肉雞)"
+        },
+        {
+          "name": "糙米飯",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        },
+        {
+          "name": "生菜",
+          "source": "db",
+          "food_db_id": "E5300601",
+          "db_name": "結球萵苣"
+        },
+        {
+          "name": "毛豆仁",
+          "source": "db",
+          "food_db_id": "H1100301",
+          "db_name": "冷凍毛豆仁"
+        },
+        {
+          "name": "玉米粒",
+          "source": "db",
+          "food_db_id": "R1600101",
+          "db_name": "玉米粒罐頭"
+        },
+        {
+          "name": "木耳",
+          "source": "db",
+          "food_db_id": "G0100101",
+          "db_name": "木耳"
+        },
+        {
+          "name": "櫛瓜",
+          "source": "db",
+          "food_db_id": "E7100201",
+          "db_name": "綠櫛瓜"
+        },
+        {
+          "name": "南瓜",
+          "source": "db",
+          "food_db_id": "E6300102",
+          "db_name": "台灣南瓜"
+        },
+        {
+          "name": "醬油",
+          "source": "db",
+          "food_db_id": "P0700101",
+          "db_name": "醬油"
+        },
+        {
+          "name": "火龍果",
+          "source": "db",
+          "food_db_id": "D0700201",
+          "db_name": "紅龍果(紅肉)"
+        },
+        {
+          "name": "小白菜",
+          "source": "db",
+          "food_db_id": "E3200601",
+          "db_name": "小白菜(土植)(1月取樣)"
+        },
+        {
+          "name": "白飯",
+          "source": "db",
+          "food_db_id": "A0550601",
+          "db_name": "白飯"
+        },
+        {
+          "name": "竹筍",
+          "source": "db",
+          "food_db_id": "E1500101",
+          "db_name": "綠竹筍"
+        },
+        {
+          "name": "豬肉絲",
+          "source": "db",
+          "food_db_id": "I0302201",
+          "db_name": "豬後腿肉"
+        },
+        {
+          "name": "烹調用油",
+          "source": "estimate",
+          "food_db_id": null,
+          "db_name": null
+        }
+      ]
     }
   ]
 }

@@ -75,6 +75,9 @@ protein_baseline_g: 數字 | null
 - 炒、炸、煎的料理, 烹調用油必須獨立列為一項, 不要併入食材。
 - 有明確每份營養標示的品牌商品(例如連鎖餐廳餐點、超商商品)可以整份列為一項, 不必拆解。
 
+## name:食物名稱
+- name 只寫食物本身，不要加上餐點名稱或括號說明
+
 ## source:營養數值的來源
 - db:熱量與蛋白質來自 search_food 查到的食藥署資料。填 food_db_id(工具回傳結果中該筆的 id)與 portion_g,不必填熱量、蛋白質,系統會依 food_db_id 從資料庫取值。
 - estimate:熱量與蛋白質由你自行估算。依下方 basis 的規則填寫。
@@ -601,6 +604,12 @@ def extract_metrics(result: dict) -> dict:
     metrics["protein_mid"] = (prot["min"] + prot["max"]) / 2 if prot else None
     metrics["n_foods"] = len(result["foods"]) if result["foods"] else None
     metrics["total"] = result["total"]
+    # 每項食物對應到哪一筆資料庫資料(估算的為 None), 用來檢查 Claude 有沒有選對
+    metrics["foods"] = [
+        {"name": f["name"], "source": f["source"], "food_db_id": f.get("food_db_id"),
+         "db_name": food_db_by_id[f["food_db_id"]]["name"] if f.get("food_db_id") else None}
+        for f in result["foods"] or []
+    ]
     return metrics
 
 def summarize(values: list) -> dict:
@@ -731,7 +740,9 @@ protein_g_per_100g 為 null 代表資料庫缺值，不是 0，請自行估算�
 ## 使用結果時
 - 先檢查 state。資料庫的數值可能是生重或熟重，若與使用者實際吃的狀態不同（例如資料是生肉、使用者吃的是煮熟的肉），請自行換算份量，因為烹調會改變食物的水分與重量。state 為空代表資料未標示，請自行判斷。
 - matched_status 為 partial 時，要確認 name 真的是使用者吃的食物，而不是名稱中剛好含有這個字。例如查「排骨」只會找到「高湯塊(排骨)」和「排骨醬」，都不是排骨肉本身。
-- 查不到，或候選都明顯不對時：換更短、更常用的關鍵字或別名再查一次。還是不行，就自行估算，不要勉強套用不相符的資料。""",
+- 有歧義時，選一般最常見的部位，並寫進 assumptions。
+- 查不到，或候選都明顯不對時：換更短、更常用的關鍵字或別名再查一次。去掉修飾詞或物種前綴，例如：雞腿排 → 雞腿，黑豬五花 → 五花。還是不行，就自行估算，不要勉強套用不相符的資料。
+- 使用者有提到修飾詞（例如無糖、去皮、低脂）時，選到的資料必須符合，不符合就估算。""",
     "input_schema": {
         "type": "object",
         "additionalProperties": False,
