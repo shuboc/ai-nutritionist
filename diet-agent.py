@@ -4,6 +4,7 @@ from anthropic import Anthropic
 from anthropic.types import ToolParam
 from anthropic.types import Message
 import json
+import os
 import sys
 from collections import Counter
 from statistics import mean, stdev
@@ -22,7 +23,17 @@ MAX_STRENGTHS, MAX_IMPROVEMENTS = 2, 3
 MAIN_MEALS = ("breakfast", "lunch", "dinner")
 CONF_RANK = {"low": 0, "medium": 1, "high": 2}
 
-system_prompt = """
+# DEBUG=1 python diet-agent.py ... 時印出每次 API 呼叫的 usage
+DEBUG = bool(os.environ.get("DEBUG"))
+
+# claude-sonnet-5-5 價格(USD / 百萬 token), 見 https://platform.claude.com/docs/en/about-claude/pricing
+# 只用 5 分鐘 TTL 的快取, 所以快取寫入一律用 5m 價格; thinking token 已含在 output_tokens 裡
+PRICE_PER_MTOK = {"input_tokens": 2.00, "cache_creation_input_tokens": 2.50,
+                  "cache_read_input_tokens": 0.10, "output_tokens": 10.00}
+
+system_prompt = [{
+    "type": "text",
+    "text": """
 # 角色
 你是一位具備臨床經驗的註冊營養師, 專長是體重管理。你的任務是評價使用者一整天的減重飲食:先把吃下的食物逐項列出並估算份量與營養密度, 再針對四個面向各給 0-10 的整數分數, 並提供理由與具體改善建議。熱量與蛋白質的加總、熱量赤字分數、蛋白質分數與總分都由系統計算, 你不需要、也不可以計算。
 
@@ -174,7 +185,9 @@ source 為 estimate 時:
 - summary 不得提及任何總分、熱量赤字分數或蛋白質分數。
 - strengths 必須具體指出是哪道菜或哪個選擇。
 - improvements 依影響程度排序, 每點都要具體可執行(例如「午餐的炸排骨換成滷雞腿, 約可少 150 大卡、多 5g 蛋白質」), 避免空泛的「多吃蔬菜」。
-"""
+""",
+    "cache_control": {"type": "ephemeral"}
+}]
 
 MEAL = {"type": "string", "enum": ["breakfast", "lunch", "dinner", "others"]}
 CONFIDENCE = {"type": "string", "enum": ["low", "medium", "high"]}
@@ -332,14 +345,19 @@ def add_assistant_message(messages, message):
     }
     messages.append(assistant_message)
 
-def chat(messages, system=None, stop_sequences=None, tools=None, tool_choice=None, output_config=None):
+def chat(messages, system=None, stop_sequences=None, tools=None, tool_choice=None, output_config=None, cache_control=None):
     params = {
         "model": model,
         "max_tokens": 10000,
         "messages": messages,
         "stop_sequences": stop_sequences,
-        "output_config": output_config,
     }
+
+    if output_config:
+        params["output_config"] = output_config
+
+    if cache_control:
+        params["cache_control"] = cache_control
 
     if tools:
         params["tools"] = tools
@@ -352,6 +370,27 @@ def chat(messages, system=None, stop_sequences=None, tools=None, tool_choice=Non
 
     message = client.messages.create(**params)
     return message
+
+def count_tokens(messages, system=None, stop_sequences=None, tools=None, tool_choice=None, output_config=None):
+    params = {
+        "model": model,
+        "messages": messages,
+    }
+
+    if output_config:
+        params["output_config"] = output_config
+
+    if tools:
+        params["tools"] = tools
+
+    if tool_choice:
+        params["tool_choice"] = tool_choice
+
+    if system:
+        params["system"] = system
+
+    token_count = client.messages.count_tokens(**params)
+    return token_count
 
 def run_tool(tool_name, tool_input, returned_ids):
     if tool_name == "search_food":
@@ -570,10 +609,17 @@ def evaluate_once(profile: dict, meals_text: str) -> dict:
     returned_ids = set()  # 用來驗證模型之後填的 food_id 是否在這次 tool call 回傳過
     add_user_message(messages, build_user_message(profile, meals_text))
 
+    # 累加這次評分所有 API 呼叫的 token 用量, 用來算成本與快取效果
+    usage = {k: 0 for k in PRICE_PER_MTOK}
+
     counter = 0
     MAX_API_CALLS = 5
     while counter < MAX_API_CALLS:
-        response = chat(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto" if counter < MAX_API_CALLS - 1 else "none"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }})
+        response = chat(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto" if counter < MAX_API_CALLS - 1 else "none"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }}, cache_control={"type": "ephemeral"})
+        for k in usage:
+            usage[k] += getattr(response.usage, k) or 0
+        if DEBUG:
+            print(response.usage)
         add_assistant_message(messages, response)
         if response.stop_reason == "tool_use":
             tool_results = run_tools(response, returned_ids)
@@ -581,13 +627,20 @@ def evaluate_once(profile: dict, meals_text: str) -> dict:
         elif response.stop_reason == "end_turn":
             bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])
             tdee = bmr * ACTIVITY[profile["activity"]]
-            return postprocess(json.loads(text_from_message(response)), bmr, tdee, profile["weight"], returned_ids)
+            result = postprocess(json.loads(text_from_message(response)), bmr, tdee, profile["weight"], returned_ids)
+            usage["api_calls"] = counter + 1
+            # 用美分記錄: summarize 只取到小數點後 2 位, 用美元會被四捨五入成 0.06 這種看不出差異的數字
+            usage["cost_cents"] = round(sum(usage[k] * p for k, p in PRICE_PER_MTOK.items()) / 10_000, 2)
+            result["usage"] = usage
+            return result
         else:
             raise InvalidEvaluation(f"stop_reason={response.stop_reason}")
         counter += 1
 
     raise InvalidEvaluation(f"超過 {MAX_API_CALLS} 次 API 調用仍無法得到有效輸出")
 
+
+USAGE_KEYS = list(PRICE_PER_MTOK) + ["api_calls", "cost_cents"]
 
 SCORE_KEYS = ["calorie_deficit", "protein", "food_groups", "fiber_energy_density",
               "food_quality", "sustainability"]
@@ -604,6 +657,8 @@ def extract_metrics(result: dict) -> dict:
     metrics["protein_mid"] = (prot["min"] + prot["max"]) / 2 if prot else None
     metrics["n_foods"] = len(result["foods"]) if result["foods"] else None
     metrics["total"] = result["total"]
+    # token 用量與成本(evaluate_once 加上的; 測試假資料沒有這個欄位)
+    metrics.update(result.get("usage", {}))
     # 每項食物對應到哪一筆資料庫資料(估算的為 None), 用來檢查 Claude 有沒有選對
     metrics["foods"] = [
         {"name": f["name"], "source": f["source"], "food_db_id": f.get("food_db_id"),
@@ -638,7 +693,7 @@ def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
 
     # intake_below_bmr 是 bool, summarize 的 mean 即為觸發比例
     metric_keys = SCORE_KEYS + ["intake_mid", "intake_hi", "intake_below_bmr",
-                                "protein_mid", "n_foods", "total"]
+                                "protein_mid", "n_foods", "total"] + USAGE_KEYS
     stats = {k: summarize([r.get(k) for r in runs]) for k in metric_keys}
     report = {
         "model": model,
@@ -651,11 +706,13 @@ def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    print(f"\n{'metric':<22}{'mean':>8}{'stdev':>8}{'min':>8}{'max':>8}")
+    print(f"\n{'metric':<30}{'mean':>8}{'stdev':>8}{'min':>8}{'max':>8}")
     for k, s in stats.items():
         if s["n"]:
-            print(f"{k:<22}{s['mean']:>8}{s['stdev']:>8}{s['min']:>8}{s['max']:>8}")
-    print(f"\n結果已寫入 {out_path}")
+            print(f"{k:<30}{s['mean']:>8}{s['stdev']:>8}{s['min']:>8}{s['max']:>8}")
+    total_cents = sum(r.get("cost_cents", 0) for r in runs)
+    print(f"\n這次 eval 成功的評分共花費約 {total_cents:.1f} 美分(失敗的評分沒有記錄 usage)")
+    print(f"結果已寫入 {out_path}")
     return report
 
 
@@ -794,11 +851,18 @@ profile = {
     "activity": "light"
 }
 
+# meals_text = """
+# 早餐：無糖希臘式優格，藍莓，無糖豆漿，荷包蛋
+# 午餐：Poke(雞胸肉，半碗糙米飯，半碗生菜，毛豆仁，玉米粒，木耳，櫛瓜，南瓜，醬油）
+# 下午茶：拳頭大小的火龍果
+# 晚餐：炒小白菜，白飯，竹筍炒肉絲
+# """
+
 meals_text = """
-早餐：無糖希臘式優格，藍莓，無糖豆漿，荷包蛋
+早餐：無糖希臘式優格，藍莓，牛奶、溏心蛋
 午餐：Poke(雞胸肉，半碗糙米飯，半碗生菜，毛豆仁，玉米粒，木耳，櫛瓜，南瓜，醬油）
-下午茶：拳頭大小的火龍果
-晚餐：炒小白菜，白飯，竹筍炒肉絲
+下午茶：拳頭大小的紅火龍果
+晚餐：炒小白菜，白飯，煎雞腿排
 """
 
 # load food database from food_db.json
@@ -812,6 +876,7 @@ if __name__ == "__main__":
     # python diet-agent.py search_food "雞胸肉" 5 -> 搜尋食物
     # python diet-agent.py run_search_food_tool "雞胸肉,白飯" 3 -> 搜尋多個食物
     # python diet-agent.py postprocess valid|invalid -> 用假資料測試，包含一筆 db 項目、一筆 estimate 項目和一筆不存在的 id
+    # python diet-agent.py count_tokens -> 測試 tools + system 有多少 tokens
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)
@@ -846,6 +911,12 @@ if __name__ == "__main__":
             assert (r["intake_kcal"]["min"], r["intake_kcal"]["max"]) == EXPECTED_VALID["intake_kcal"]
         elif sys.argv[2] == "invalid":
             r = postprocess(make_result(VALID_FOODS + [EDGE_CASES["id_not_in_db"]]), 1576, 2442.8, 71, RETURNED_IDS)
+
+    elif len(sys.argv) > 1 and sys.argv[1] == "count_tokens":
+        messages = []
+        add_user_message(messages, build_user_message(profile, "hi"))
+        token_count = count_tokens(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }})
+        print(token_count)
 
     else:
         final_result = evaluate_once(profile, meals_text)

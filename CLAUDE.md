@@ -49,7 +49,7 @@
 | `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
 | `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
 | `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
-| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分） |
+| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取） |
 
 ### `diet-agent.py` 的 future improvements
 
@@ -77,6 +77,12 @@
 - **`search_food` 的子字串比對限制**：查詢必須是名稱或別名的子字串，`無糖豆漿` 查不到 `豆漿(無糖)`；查 `豆漿` 時 `豆漿(無糖)` 名稱較長，會被 `limit` 截掉。目前靠 tool description 規定「修飾詞（無糖、去皮等）不符就自行估算」，避免選到加糖豆漿這類錯誤資料，代價是有資料卻沒用到
   - 「查詢的每個字都要出現在名稱裡」可以解決詞序問題，但查詢長時會很難找到符合的資料
   - 可能做法：比對前去掉括號等符號；改成依字元重疊程度排序而非全有全無；或之後改用 embedding 做語意檢索
+- **Prompt caching 之後，output 成為成本大宗**（Sonnet 5.5：input $2、5m 快取寫入 $2.50、快取讀取 $0.10、output $10 / 百萬 token）
+  - 每次評分 output 約 4,000–5,500 token（其中 thinking 800–2,300），約 4–5.5 美分，快取完全無法降低
+  - 可能做法：調低 `output_config.effort` 或限制 thinking（需先用 eval 確認分數一致性不變差）；精簡 schema 中的文字欄位（`reason`、`assumptions`、`summary` 的長度）
+- **`search_food` 的 tool result 太大**：每次評分的查詢結果約 6,500–8,300 token，和整個 system prompt 一樣大
+  - 快取對它幫助有限：查詢結果在同一次評分內通常只會被讀一次，寫入快取反而要付 1.25 倍
+  - 可能做法：只回傳 Claude 判斷需要的欄位（例如去掉 `category`、精簡 `aliases`）、預設 `limit` 調小、用更緊湊的格式（例如每筆一行）而非 JSON 物件；需用 eval 確認選擇正確率不下降
 
 ### 可能的下一步（供參考，由我決定）
 
@@ -84,6 +90,5 @@
 
 - 完整的 tool use loop（多個 tool、多輪呼叫直到 `stop_reason != "tool_use"`）
 - 錯誤處理與 retry（rate limit、overloaded）
-- Prompt caching、token counting
 - RAG（embedding、chunking、檢索）
 - 用 Tool Runner 或 Agent SDK 取代手刻 loop，並比較差異
