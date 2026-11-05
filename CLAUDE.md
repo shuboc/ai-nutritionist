@@ -49,7 +49,7 @@
 | `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
 | `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
 | `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
-| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取） |
+| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取）、錯誤處理與 retry（手刻 `chat_with_retry`：只重試暫時性錯誤、exponential backoff + jitter + 上限、429 優先用 `retry-after`；SDK 內建重試設為 `max_retries=0` 避免兩層疊加） |
 
 ### `diet-agent.py` 的 future improvements
 
@@ -83,12 +83,16 @@
 - **`search_food` 的 tool result 太大**：每次評分的查詢結果約 6,500–8,300 token，和整個 system prompt 一樣大
   - 快取對它幫助有限：查詢結果在同一次評分內通常只會被讀一次，寫入快取反而要付 1.25 倍
   - 可能做法：只回傳 Claude 判斷需要的欄位（例如去掉 `category`、精簡 `aliases`）、預設 `limit` 調小、用更緊湊的格式（例如每筆一行）而非 JSON 物件；需用 eval 確認選擇正確率不下降
+- **錯誤處理的後續改進**：
+  - 失敗 run 的 usage 沒有記錄：tool loop 第 3 輪才失敗時，前 2 次呼叫已經付費，但 `usage` 隨例外一起丟掉，eval 的總成本會低估。可自訂例外類別帶著 `usage` 往外拋
+  - eval 結果只在全部跑完後才寫檔：暫時性 API 錯誤已會跳過該 run，但 Ctrl+C 或其他未接住的例外仍會遺失前面所有 run。可改成每跑完一個 run 就寫入
+  - 可重試的例外 tuple 在 `chat_with_retry` 與 `run_consistency_eval` 各寫一次，可抽成 `RETRYABLE_ERRORS` 常數共用
+  - 目前只用 `127.0.0.1:9` 測過連線錯誤；429（有/無 `retry-after`）、529、400 交錯的情境需用假的 `chat` 做 fault injection（`unittest.mock.patch` 換掉 `chat` 與 `sleep`）
 
 ### 可能的下一步（供參考，由我決定）
 
 - `diet-agent.py`：一致性 eval（同一份三餐跑多次，看總分標準差是否在 ±0.5 內）、接上查詢食物熱量的 tool（網路或資料庫）
 
 - 完整的 tool use loop（多個 tool、多輪呼叫直到 `stop_reason != "tool_use"`）
-- 錯誤處理與 retry（rate limit、overloaded）
 - RAG（embedding、chunking、檢索）
 - 用 Tool Runner 或 Agent SDK 取代手刻 loop，並比較差異
