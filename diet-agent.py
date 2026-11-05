@@ -1,8 +1,11 @@
 from collections import defaultdict
+from random import random
+from time import sleep
 import traceback
 from anthropic import Anthropic
 from anthropic.types import ToolParam
 from anthropic.types import Message
+from anthropic import RateLimitError, InternalServerError, APIConnectionError, APITimeoutError
 import json
 import os
 import sys
@@ -323,7 +326,7 @@ output_schema = {
   }
 }
 
-client = Anthropic()
+client = Anthropic(max_retries=0)
 model = "claude-sonnet-5-5"
 
 def text_from_message(message):
@@ -370,6 +373,37 @@ def chat(messages, system=None, stop_sequences=None, tools=None, tool_choice=Non
 
     message = client.messages.create(**params)
     return message
+
+def chat_with_retry(*args, max_retries=5, **kwargs):
+    delay = 1.0  # initial delay in seconds
+    for attempt in range(max_retries + 1):
+        try:
+            return chat(*args, **kwargs)
+
+        except (RateLimitError, InternalServerError, APIConnectionError, APITimeoutError) as e:
+            if attempt == max_retries:
+                print(f"API 呼叫失敗({e}), 已達最大重試次數 {max_retries}, 不再重試")
+                raise
+
+            wait = None
+
+            # 429 use Retry-After header if available, else use exponential backoff
+            if isinstance(e, RateLimitError) and e.response is not None:
+                retry_after = e.response.headers.get('Retry-After')
+                if retry_after:
+                    try:
+                        wait = int(retry_after)
+                    except ValueError:
+                        pass  # Ignore invalid Retry-After header
+
+            if wait is not None:
+                print(f"API 呼叫失敗({e}), 429 Too Many Requests, 等待 {wait} 秒後重試...")
+            else:
+                # wait delay + jitter 秒後重試, 並加倍 delay
+                wait = min(delay, 8.0) * (1 - 0.25 * random())
+                print(f"API 呼叫失敗({e}), 等待 {wait} 秒後重試...")
+            sleep(wait)
+            delay *= 2
 
 def count_tokens(messages, system=None, stop_sequences=None, tools=None, tool_choice=None, output_config=None):
     params = {
@@ -615,7 +649,7 @@ def evaluate_once(profile: dict, meals_text: str) -> dict:
     counter = 0
     MAX_API_CALLS = 5
     while counter < MAX_API_CALLS:
-        response = chat(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto" if counter < MAX_API_CALLS - 1 else "none"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }}, cache_control={"type": "ephemeral"})
+        response = chat_with_retry(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto" if counter < MAX_API_CALLS - 1 else "none"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }}, cache_control={"type": "ephemeral"})
         for k in usage:
             usage[k] += getattr(response.usage, k) or 0
         if DEBUG:
@@ -688,6 +722,8 @@ def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
             run = {"run": i + 1, "status": result["status"], **extract_metrics(result)}
         except (InvalidEvaluation, InvalidFood, json.JSONDecodeError) as e:
             run = {"run": i + 1, "status": "error", "error": str(e)}
+        except (RateLimitError, InternalServerError, APIConnectionError, APITimeoutError) as e:
+            run = {"run": i + 1, "status": "api_error", "error": str(e)}
         runs.append(run)
         print(f"run {i + 1}/{n}: status={run['status']} total={run.get('total')}")
 
@@ -851,18 +887,11 @@ profile = {
     "activity": "light"
 }
 
-# meals_text = """
-# 早餐：無糖希臘式優格，藍莓，無糖豆漿，荷包蛋
-# 午餐：Poke(雞胸肉，半碗糙米飯，半碗生菜，毛豆仁，玉米粒，木耳，櫛瓜，南瓜，醬油）
-# 下午茶：拳頭大小的火龍果
-# 晚餐：炒小白菜，白飯，竹筍炒肉絲
-# """
-
 meals_text = """
-早餐：無糖希臘式優格，藍莓，牛奶、溏心蛋
+早餐：無糖希臘式優格，藍莓，無糖豆漿，荷包蛋
 午餐：Poke(雞胸肉，半碗糙米飯，半碗生菜，毛豆仁，玉米粒，木耳，櫛瓜，南瓜，醬油）
-下午茶：拳頭大小的紅火龍果
-晚餐：炒小白菜，白飯，煎雞腿排
+下午茶：拳頭大小的火龍果
+晚餐：炒小白菜，白飯，竹筍炒肉絲
 """
 
 # load food database from food_db.json
@@ -911,13 +940,19 @@ if __name__ == "__main__":
             assert (r["intake_kcal"]["min"], r["intake_kcal"]["max"]) == EXPECTED_VALID["intake_kcal"]
         elif sys.argv[2] == "invalid":
             r = postprocess(make_result(VALID_FOODS + [EDGE_CASES["id_not_in_db"]]), 1576, 2442.8, 71, RETURNED_IDS)
-
     elif len(sys.argv) > 1 and sys.argv[1] == "count_tokens":
         messages = []
         add_user_message(messages, build_user_message(profile, "hi"))
         token_count = count_tokens(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }})
         print(token_count)
-
+    elif len(sys.argv) > 1 and sys.argv[1] == "retry_test":
+        try:
+            client = Anthropic(base_url="http://127.0.0.1:9", max_retries=0)
+            messages = []
+            add_user_message(messages, build_user_message(profile, meals_text))
+            response = chat_with_retry(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }}, cache_control={"type": "ephemeral"})
+        except Exception as e:
+            traceback.print_exc()
     else:
         final_result = evaluate_once(profile, meals_text)
         print(json.dumps(final_result, ensure_ascii=False, indent=2))
