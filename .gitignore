@@ -5,6 +5,10 @@ node_modules/
 *.log
 __pycache__/
 .claude/settings.local.json
+.vscode/
 
 # 食藥署原始資料集(63MB, 可重新下載);前處理後的 food_db.json 另行決定
 20_2.csv
+
+# build_food_index.py 產生的 embedding 索引(可由 food_db.json 重新產生)
+food_db_embds.npz
