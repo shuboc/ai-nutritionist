@@ -17,7 +17,7 @@ def text_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 def to_text(food :dict) -> str:
-    return f"{food['name']} {' '.join(food['aliases'])} {food['description']}"
+    return f"{food['name']} {' '.join(food['aliases'])}"
 
 def save_embeddings(ids: list[str], texts: list[str], embds: list[list[float]]) -> None:
     assert len(ids) == len(texts) == len(embds), "ids、texts、embds 筆數不一致"

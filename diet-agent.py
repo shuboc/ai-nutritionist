@@ -13,6 +13,11 @@ from collections import Counter
 from statistics import mean, stdev
 
 from dotenv import load_dotenv
+import voyageai
+import numpy as np
+
+from build_food_index import MODEL, load_embeddings, to_text
+
 load_dotenv()
 
 ACTIVITY = {"sedentary": 1.2, "light": 1.375, "moderate": 1.55,
@@ -328,6 +333,7 @@ output_schema = {
 
 client = Anthropic(max_retries=0)
 model = "claude-sonnet-5-5"
+vo = voyageai.Client()
 
 def text_from_message(message):
     return "\n".join(
@@ -752,6 +758,35 @@ def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
     return report
 
 
+def semantic_search_food(food_database: list[dict], doc_embds: np.ndarray,
+                         queries: list[str], limit: int = 5) -> list[dict]:
+    # 每個查詢詞先給空結果，順序與輸入一致
+    output = [{"query": q, "results": []} for q in queries]
+
+    # 只處理非空的查詢詞，記住它們在 queries 中的位置
+    positions = [n for n, q in enumerate(queries) if q.strip()]
+    if not positions or limit <= 0:
+        return output
+
+    cleaned = [queries[n].strip() for n in positions]
+    query_embds = vo.embed(cleaned, model=MODEL, input_type="query").embeddings
+
+    # (Q, D) @ (D, N) -> (Q, N)：第 q 列是第 q 個查詢詞對所有食物的相似度
+    similarities = np.asarray(query_embds, dtype=np.float32) @ doc_embds.T
+
+    # 每一列各自由高到低排序，取前 limit 筆
+    top_idx = np.argsort(-similarities, axis=1)[:, :limit]
+
+    for n, row_idx, row_sim in zip(positions, top_idx, similarities):
+        output[n]["results"] = [
+            {**{k: v for k,v in food_database[i].items() if k != "description"},
+            "similarity": round(float(row_sim[i]), 4)}
+            for i in row_idx
+        ]
+
+    return output
+
+
 # 食物資料格式範例
 # {
 #   "id": "J0200201",
@@ -906,6 +941,10 @@ if __name__ == "__main__":
     # python diet-agent.py run_search_food_tool "雞胸肉,白飯" 3 -> 搜尋多個食物
     # python diet-agent.py postprocess valid|invalid -> 用假資料測試，包含一筆 db 項目、一筆 estimate 項目和一筆不存在的 id
     # python diet-agent.py count_tokens -> 測試 tools + system 有多少 tokens
+    # python diet-agent.py retry_test -> 測試 max_retries=0 的情況
+    # python diet-agent.py semantic_search_food "雞胸肉" 5 -> 語意搜尋食物
+    # python diet-agent.py semantic_search_food "雞胸肉,白飯" 3 -> 語意搜尋多個食物
+    # python diet-agent.py compare "雞胸肉,白飯" 3 -> 比較 search_food 與 semantic_search_food 的結果
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)
@@ -953,6 +992,37 @@ if __name__ == "__main__":
             response = chat_with_retry(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }}, cache_control={"type": "ephemeral"})
         except Exception as e:
             traceback.print_exc()
+    elif len(sys.argv) > 1 and sys.argv[1] == "semantic_search_food":
+        query = sys.argv[2].split(",") if len(sys.argv) > 2 else []
+        limit = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+
+        doc_embds = load_embeddings(food_database, to_text)
+        print(f"Loaded {len(doc_embds)} embeddings.")
+        print(f"Embedding dimension: {len(doc_embds[0])}")
+
+        results = semantic_search_food(food_database, doc_embds, query, limit=limit)
+        print(json.dumps(results, ensure_ascii=False, indent=2))
+
+    elif len(sys.argv) > 1 and sys.argv[1] == "compare":
+        queries = sys.argv[2].split(",") if len(sys.argv) > 2 else []
+        limit = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+
+        doc_embds = load_embeddings(food_database, to_text)
+        print(f"Loaded {len(doc_embds)} embeddings.")
+        print(f"Embedding dimension: {len(doc_embds[0])}")
+
+        search_results = [search_food(food_database, query, limit=limit) for query in queries]
+        semantic_results = semantic_search_food(food_database, doc_embds, queries, limit=limit)
+
+        comparison = []
+        for q, s_res, sem_res in zip(queries, search_results, semantic_results):
+            comparison.append({
+                "query": q,
+                "search_food_results": s_res,
+                "semantic_search_food_results": sem_res["results"]
+            })
+
+        print(json.dumps(comparison, ensure_ascii=False, indent=2))
     else:
         final_result = evaluate_once(profile, meals_text)
         print(json.dumps(final_result, ensure_ascii=False, indent=2))
