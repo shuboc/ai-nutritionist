@@ -787,6 +787,42 @@ def semantic_search_food(food_database: list[dict], doc_embds: np.ndarray,
     return output
 
 
+def rrf_merge(ranked_lists: list[list[dict]], k: int = 60, limit: int = 5) -> list[dict]:
+    """ranked_lists 的每個列表都已經排好序；用 id 辨識同一筆食物，回傳融合後的前 limit 筆"""
+    scores = defaultdict(float)
+    items = defaultdict(dict)
+    for ranked in ranked_lists:
+        for rank, item in enumerate(ranked, start=1):
+            scores[item["id"]] += 1 / (k + rank)
+            if item["id"] not in items:
+                # Copy instead of reference to avoid modifying the original item
+                items[item["id"]] = item.copy()
+            if "matched_status" in item and "matched_status" not in items[item["id"]]:
+                items[item["id"]]["matched_status"] = item["matched_status"]
+            if "similarity" in item and "similarity" not in items[item["id"]]:
+                items[item["id"]]["similarity"] = item["similarity"]
+
+    # 依分數高低排序，取前 limit 筆
+    merged = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:limit]
+    return [
+        {**items[id],
+        "rrf_score": round(rrf_score, 4)}
+        for id, rrf_score in merged
+    ]
+
+
+def hybrid_search_food(food_database: list[dict], doc_embds: np.ndarray, queries: list[str], limit: int = 5) -> list[dict]:
+    window = max(20, limit)
+    search_results = [search_food(food_database, query, limit=window) for query in queries]
+    semantic_results = semantic_search_food(food_database, doc_embds, queries, limit=window)
+    rrf_results = []
+    for q, s_res, sem_res in zip(queries, search_results, semantic_results):
+        ranked_lists = [s_res, sem_res["results"]]
+        combined = rrf_merge(ranked_lists, limit=limit)
+        rrf_results.append({"query": q, "results": combined})
+    return rrf_results
+
+
 # 食物資料格式範例
 # {
 #   "id": "J0200201",
@@ -944,7 +980,8 @@ if __name__ == "__main__":
     # python diet-agent.py retry_test -> 測試 max_retries=0 的情況
     # python diet-agent.py semantic_search_food "雞胸肉" 5 -> 語意搜尋食物
     # python diet-agent.py semantic_search_food "雞胸肉,白飯" 3 -> 語意搜尋多個食物
-    # python diet-agent.py compare "雞胸肉,白飯" 3 -> 比較 search_food 與 semantic_search_food 的結果
+    # python diet-agent.py rrf "雞胸肉,白飯" 3 -> 用 RRF 結合 search_food 與 semantic_search_food 的結果
+    # python diet-agent.py compare "雞胸肉,白飯" 3 -> 比較各種搜尋方法的結果
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)
@@ -1002,7 +1039,16 @@ if __name__ == "__main__":
 
         results = semantic_search_food(food_database, doc_embds, query, limit=limit)
         print(json.dumps(results, ensure_ascii=False, indent=2))
+    elif len(sys.argv) > 1 and sys.argv[1] == "rrf":
+        queries = sys.argv[2].split(",") if len(sys.argv) > 2 else []
+        limit = int(sys.argv[3]) if len(sys.argv) > 3 else 5
 
+        doc_embds = load_embeddings(food_database, to_text)
+        print(f"Loaded {len(doc_embds)} embeddings.")
+        print(f"Embedding dimension: {len(doc_embds[0])}")
+
+        rrf_results = hybrid_search_food(food_database, doc_embds, queries, limit=limit)
+        print(json.dumps(rrf_results, ensure_ascii=False, indent=2))
     elif len(sys.argv) > 1 and sys.argv[1] == "compare":
         queries = sys.argv[2].split(",") if len(sys.argv) > 2 else []
         limit = int(sys.argv[3]) if len(sys.argv) > 3 else 5
@@ -1013,15 +1059,16 @@ if __name__ == "__main__":
 
         search_results = [search_food(food_database, query, limit=limit) for query in queries]
         semantic_results = semantic_search_food(food_database, doc_embds, queries, limit=limit)
+        rrf_results = hybrid_search_food(food_database, doc_embds, queries, limit=limit)
 
         comparison = []
-        for q, s_res, sem_res in zip(queries, search_results, semantic_results):
+        for q, s_res, sem_res, rrf_res in zip(queries, search_results, semantic_results, rrf_results):
             comparison.append({
                 "query": q,
                 "search_food_results": s_res,
-                "semantic_search_food_results": sem_res["results"]
+                "semantic_search_food_results": sem_res["results"],
+                "rrf_results": rrf_res["results"]
             })
-
         print(json.dumps(comparison, ensure_ascii=False, indent=2))
     else:
         final_result = evaluate_once(profile, meals_text)
