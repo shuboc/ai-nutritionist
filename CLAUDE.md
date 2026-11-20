@@ -49,7 +49,7 @@
 | `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
 | `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
 | `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
-| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取）、錯誤處理與 retry（手刻 `chat_with_retry`：只重試暫時性錯誤、exponential backoff + jitter + 上限、429 優先用 `retry-after`；SDK 內建重試設為 `max_retries=0` 避免兩層疊加） |
+| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取）、錯誤處理與 retry（手刻 `chat_with_retry`：只重試暫時性錯誤、exponential backoff + jitter + 上限、429 優先用 `retry-after`；SDK 內建重試設為 `max_retries=0` 避免兩層疊加）、RAG 檢索（`build_food_index.py` 用 Voyage `voyage-4` 建 embedding 索引，`.npz` 存 id／hash／model 做增量重建與過期檢查；`search_food` 的 tool 改用 hybrid search：關鍵字比對與語意搜尋各取前 20 筆，用 RRF 融合） |
 
 ### `diet-agent.py` 的 future improvements
 
@@ -73,10 +73,13 @@
   - 南瓜：栗子南瓜 79 kcal（7 次）vs 台灣南瓜 46 kcal（3 次）
   - 毛豆仁（冷凍 vs 生）、小白菜（取樣月份、水耕 vs 土植）、豬肉絲（後腿肉 vs 後腿瘦肉）差異小，影響不大
   - 影響：以 Poke 的份量估算每項約差 20–35 kcal，只占 `intake_mid` stdev（約 50）的一部分，主要變異仍來自份量估計
+  - 改用 hybrid search 後（10 次 eval）：玉米粒變成冷凍 7／罐頭 1／自行估算 2；南瓜變成台灣南瓜 8／`南瓜平均值` 2（語意搜尋找到的，對有歧義的情況是合理的預設）。正確的候選已經查得到，問題是「該選哪一個」，檢索本身解決不了
+  - 自行估算的 2 次玉米，候選裡應該有冷凍玉米粒，原因不明；eval 的 `foods` 沒有記錄 Claude 選擇或不選的理由，之後可以加上
   - 可能做法：在 `food_db.json` 為常見食物指定預設項目（例如加上 `default_for` 欄位或常用 alias）；或在 tool description 列出幾個常見食物的預設選擇；或把「有歧義」本身寫進 `assumptions`、放寬該項的範圍
-- **`search_food` 的子字串比對限制**：查詢必須是名稱或別名的子字串，`無糖豆漿` 查不到 `豆漿(無糖)`；查 `豆漿` 時 `豆漿(無糖)` 名稱較長，會被 `limit` 截掉。目前靠 tool description 規定「修飾詞（無糖、去皮等）不符就自行估算」，避免選到加糖豆漿這類錯誤資料，代價是有資料卻沒用到
-  - 「查詢的每個字都要出現在名稱裡」可以解決詞序問題，但查詢長時會很難找到符合的資料
-  - 可能做法：比對前去掉括號等符號；改成依字元重疊程度排序而非全有全無；或之後改用 embedding 做語意檢索
+- **`search_food` 的子字串比對限制（已用 hybrid search 解決）**：原本查詢必須是名稱或別名的子字串，`無糖豆漿` 查不到 `豆漿(無糖)`，10 次 eval 全部自行估算；改用關鍵字 + 語意搜尋的 RRF 融合後，10 次都選到 `豆漿(無糖)`。總分 8.27 ± 0.36 → 8.12 ± 0.30（n=10，且前後還有其他改動，不足以斷定是檢索的功勞）
+  - 只用語意搜尋時，`玉米粒罐頭` 會被擠出前 5 名，RRF 融合後回到前 3 名；兩種方法互補
+  - 語意搜尋一定會回傳結果，即使資料庫裡沒有這種食物，所以「有結果」不再代表「查到了」，tool description 已要求 Claude 逐筆確認
+  - 剩下的限制：RRF 的 `k=60` 會把名次差距壓平（查「里肌」時前 5 名分數相同），完全符合的 `name_full` 不保證排在前面；文件表示法（`to_text`）只用 name + aliases，去掉 `description` 是因為「取玉米粒」這類前處理文字會誤導檢索
 - **Prompt caching 之後，output 成為成本大宗**（Sonnet 5.5：input $2、5m 快取寫入 $2.50、快取讀取 $0.10、output $10 / 百萬 token）
   - 每次評分 output 約 4,000–5,500 token（其中 thinking 800–2,300），約 4–5.5 美分，快取完全無法降低
   - 可能做法：調低 `output_config.effort` 或限制 thinking（需先用 eval 確認分數一致性不變差）；精簡 schema 中的文字欄位（`reason`、`assumptions`、`summary` 的長度）
@@ -94,5 +97,5 @@
 - `diet-agent.py`：一致性 eval（同一份三餐跑多次，看總分標準差是否在 ±0.5 內）、接上查詢食物熱量的 tool（網路或資料庫）
 
 - 完整的 tool use loop（多個 tool、多輪呼叫直到 `stop_reason != "tool_use"`）
-- RAG（embedding、chunking、檢索）
+- RAG 進階：chunking 長文件（例如營養指南）、reranker、用有標準答案的查詢集量測檢索品質（recall@k）
 - 用 Tool Runner 或 Agent SDK 取代手刻 loop，並比較差異

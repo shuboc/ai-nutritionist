@@ -805,9 +805,9 @@ def rrf_merge(ranked_lists: list[list[dict]], k: int = 60, limit: int = 5) -> li
     # 依分數高低排序，取前 limit 筆
     merged = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:limit]
     return [
-        {**items[id],
+        {**items[food_id],
         "rrf_score": round(rrf_score, 4)}
-        for id, rrf_score in merged
+        for food_id, rrf_score in merged
     ]
 
 
@@ -881,7 +881,6 @@ SEARCH_FOOD_TOOL = {
 ## 查詢方式
 - 一次呼叫可傳入多個查詢詞。請把所有要查的食物放在同一次呼叫的 queries 中，最多 15 個，超過的部分會被忽略。
 - limit 是「每個查詢詞」最多回傳的筆數，一般 3–5 筆即可。
-- 系統以字串包含的方式比對 name 與 aliases 欄位，不做語意搜尋，所以關鍵字的寫法會直接影響結果。
 
 ## 下關鍵字的原則
 - 用簡短、通用的名稱，例如「白飯」「甘藍」「茶葉蛋」。
@@ -889,24 +888,26 @@ SEARCH_FOOD_TOOL = {
 - 組合菜色（例如便當、炒飯）先拆成食材再查。
 
 ## 回傳格式
-一個 list，順序與 queries 相同：第 i 個元素是第 i 個查詢詞的結果 list，查不到時為空 list。
-每筆結果包含 id、name、aliases、category、state、prep、kcal_per_100g、protein_g_per_100g、matched_status。
+`[{"query": "食物名稱", "results": [...]}]`。query 是查詢詞，results 是此查詢詞的候選結果 list。查詢詞為空字串時，results 為空 list。
+每筆結果包含 id、name、aliases、category、state（樣品狀態，例如生、熟）、prep（樣品的前處理方式）、kcal_per_100g、protein_g_per_100g，以及關鍵字有命中時才有的 matched_status。
 
-matched_status 表示這筆資料是怎麼比對到的：
+結果是由關鍵字比對與語意搜尋融合而成，依相關程度排序，排在前面的較可能相關。注意：語意搜尋一定會回傳最接近的幾筆資料，即使資料庫裡根本沒有這種食物也一樣，所以有結果不代表查到了，每一筆都要自行確認是否就是使用者吃的食物。
+
+matched_status 表示這筆資料是怎麼經由關鍵字比對到的：
 - name_full：查詢詞與 name 完全相同
 - alias_full：查詢詞與 aliases 其中一項完全相同
 - name_partial：查詢詞被包含在 name 中
 - alias_partial：查詢詞被包含在 aliases 其中一項中
-結果依 name_full、alias_full、name_partial、alias_partial 的順序排列，同一級中名稱越短排越前面。
+沒有 matched_status 欄位，代表這筆資料只由語意搜尋找到，關鍵字沒有命中。
 
 protein_g_per_100g 為 null 代表資料庫缺值，不是 0，請自行估算蛋白質。
 
 ## 使用結果時
 - 先檢查 state。資料庫的數值可能是生重或熟重，若與使用者實際吃的狀態不同（例如資料是生肉、使用者吃的是煮熟的肉），請自行換算份量，因為烹調會改變食物的水分與重量。state 為空代表資料未標示，請自行判斷。
-- matched_status 為 partial 時，要確認 name 真的是使用者吃的食物，而不是名稱中剛好含有這個字。例如查「排骨」只會找到「高湯塊(排骨)」和「排骨醬」，都不是排骨肉本身。
+- matched_status 為 partial，或沒有 matched_status 時，要特別確認 name 真的是使用者吃的食物，而不是名稱剛好含有這個字，或只是語意上相近的另一種食物。
 - 有歧義時，選一般最常見的部位，並寫進 assumptions。
-- 查不到，或候選都明顯不對時：換更短、更常用的關鍵字或別名再查一次。去掉修飾詞或物種前綴，例如：雞腿排 → 雞腿，黑豬五花 → 五花。還是不行，就自行估算，不要勉強套用不相符的資料。
-- 使用者有提到修飾詞（例如無糖、去皮、低脂）時，選到的資料必須符合，不符合就估算。""",
+- 候選都明顯不對時，視為查不到：換更短、更常用的關鍵字或別名再查一次。查詢時可以去掉修飾詞或物種前綴，例如：雞腿排 → 雞腿，黑豬五花 → 五花。還是不行，就自行估算，不要勉強套用不相符的資料。
+- 查詢時去掉的修飾詞，挑選結果時仍要符合：使用者有提到無糖、去皮、低脂等修飾詞時，選到的資料必須符合，不符合就自行估算。""",
     "input_schema": {
         "type": "object",
         "additionalProperties": False,
@@ -932,22 +933,24 @@ def handle_search_food(tool_input: dict, returned_ids: set[str]) -> list[dict]:
     limit = min(max(int(tool_input["limit"]), 1), 10)  # strict 已保證範圍，這裡是第二道防線
     print(f"handle_search_food: queries={queries}, limit={limit}")
 
-    results = [search_food(food_database, q, limit) for q in queries]
-
-    # Add query to the results for clarity
-    results_with_queries = []
-    for query, hits in zip(queries, results):
-        results_with_queries.append({
-            "query": query,
-            "results": hits
-        })
+    # results = [search_food(food_database, q, limit) for q in queries]
+    results = hybrid_search_food(food_database, doc_embds, queries, limit=limit)
 
     # Add the returned ids to the set of returned_ids
-    for hits in results:
-        for item in hits:
+    for res in results:
+        for item in res["results"]:
             returned_ids.add(item["id"])
 
-    return results_with_queries
+    # Return results without similarity and rrf_score from results to avoid confusion
+    results_cleaned = [
+        {"query": res["query"], "results": [
+            {k: v for k, v in item.items() if k not in ["similarity", "rrf_score"]}
+            for item in res["results"]
+        ]}
+        for res in results
+    ]
+
+    return results_cleaned
 
 
 profile = {
@@ -969,6 +972,9 @@ meals_text = """
 with open("food_db.json", "r", encoding="utf-8") as f:
     food_database = json.load(f)
     food_db_by_id = {d["id"]: d for d in food_database}
+
+# load embeddings
+doc_embds = load_embeddings(food_database, to_text)
 
 if __name__ == "__main__":
     # python diet-agent.py          -> 單次評分
