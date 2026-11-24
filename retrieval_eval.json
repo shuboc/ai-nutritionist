@@ -1,0 +1,389 @@
+[
+  {
+    "case_id": "A01",
+    "category": "A",
+    "category_name": "基準題：關鍵字應該就能找到",
+    "query": "白飯",
+    "expected": "白飯",
+    "reason": "名稱完全相同，而且是熟重，最單純的情況",
+    "answer_ids": ["A0550601"]
+  },
+  {
+    "case_id": "A02",
+    "category": "A",
+    "category_name": "基準題：關鍵字應該就能找到",
+    "query": "油條",
+    "expected": "油條",
+    "reason": "名稱完全相同的加工食品",
+    "answer_ids": ["R3000101"]
+  },
+  {
+    "case_id": "A03",
+    "category": "A",
+    "category_name": "基準題：關鍵字應該就能找到",
+    "query": "橄欖油",
+    "expected": "橄欖油",
+    "reason": "名稱完全相同，烹調用油會很常查",
+    "answer_ids": ["M2700101"]
+  },
+  {
+    "case_id": "A04",
+    "category": "A",
+    "category_name": "基準題：關鍵字應該就能找到",
+    "query": "小籠包",
+    "expected": "小籠包",
+    "reason": "名稱完全相同的外食項目",
+    "answer_ids": ["R2301101"]
+  },
+  {
+    "case_id": "A05",
+    "category": "A",
+    "category_name": "基準題：關鍵字應該就能找到",
+    "query": "馬鈴薯",
+    "expected": "馬鈴薯",
+    "reason": "名稱完全相同，但還有紅馬鈴薯、馬鈴薯粉、冷凍薯條等相似項目，測排序",
+    "answer_ids": ["B0700201", "B0700202", "B0700101", "B0700301"]
+  },
+  {
+    "case_id": "A06",
+    "category": "A",
+    "category_name": "基準題：關鍵字應該就能找到",
+    "query": "茶葉蛋",
+    "expected": "茶葉蛋(市售)",
+    "reason": "沒有名稱完全相同的項目，最接近的是「茶葉蛋(市售)」，還有茶葉蛋白、茶葉蛋黃等干擾項",
+    "answer_ids": ["K0112101", "K0112102", "K01121"]
+  },
+  {
+    "case_id": "B01",
+    "category": "B",
+    "category_name": "日常用語和資料庫名稱不同，靠俗名找到",
+    "query": "高麗菜",
+    "expected": "甘藍(圓球形)",
+    "reason": "正式名稱是甘藍，靠俗名命中；「高麗菜水餃」也會出現",
+    "answer_ids": ["E3000104", "E3000103", "E3000102", "E3000401", "E3000101", "E30001"]
+  },
+  {
+    "case_id": "B02",
+    "category": "B",
+    "category_name": "日常用語和資料庫名稱不同，靠俗名找到",
+    "query": "地瓜",
+    "expected": "甘藷（黃肉、紅肉等）",
+    "reason": "名稱完全不同，只有俗名有「地瓜」，還有甘藷粉干擾",
+    "answer_ids": ["B0400401", "B0400301", "B0400601", "B0400101", "B0400501", "B0400201"]
+  },
+  {
+    "case_id": "B03",
+    "category": "B",
+    "category_name": "日常用語和資料庫名稱不同，靠俗名找到",
+    "query": "空心菜",
+    "expected": "蕹菜",
+    "reason": "正式名稱是很少見的字",
+    "answer_ids": ["E5600203", "E5600101", "E5600201", "E5600102", "E5600104", "E5600204", "E5600301", "E5600103", "E5600202", "E5600302"]
+  },
+  {
+    "case_id": "B04",
+    "category": "B",
+    "category_name": "日常用語和資料庫名稱不同，靠俗名找到",
+    "query": "地瓜葉",
+    "expected": "甘藷葉",
+    "reason": "只有 1 筆，靠俗名",
+    "answer_ids": ["E3100101"]
+  },
+  {
+    "case_id": "B05",
+    "category": "B",
+    "category_name": "日常用語和資料庫名稱不同，靠俗名找到",
+    "query": "秋葵",
+    "expected": "黃秋葵",
+    "reason": "俗名完全相同",
+    "answer_ids": ["E7600101"]
+  },
+  {
+    "case_id": "B06",
+    "category": "B",
+    "category_name": "日常用語和資料庫名稱不同，靠俗名找到",
+    "query": "沙拉油",
+    "expected": "大豆油",
+    "reason": "日常說法和正式名稱完全不同",
+    "answer_ids": ["M1100101", "M1100301", "M1100201"]
+  },
+  {
+    "case_id": "B07",
+    "category": "B",
+    "category_name": "日常用語和資料庫名稱不同，靠俗名找到",
+    "query": "優格",
+    "expected": "全脂凝態發酵乳",
+    "reason": "沒有任何名稱含「優格」，只有俗名有；而且有多種口味和脂肪含量",
+    "answer_ids": ["L0322101"]
+  },
+  {
+    "case_id": "B08",
+    "category": "B",
+    "category_name": "日常用語和資料庫名稱不同，靠俗名找到",
+    "query": "香蕉",
+    "expected": "北蕉",
+    "reason": "名稱中沒有「香蕉」，只有俗名有，而且有 14 筆不同品種、熟度",
+    "answer_ids": ["D0800602", "D0800802", "D0800501", "D0800301", "D0800401", "D0800103", "D0800101", "D0800104", "D0800801", "D0800201", "D0800701", "D0800601", "D0800102", "D08001"]
+  },
+  {
+    "case_id": "C01",
+    "category": "C",
+    "category_name": "寫法不同，關鍵字完全找不到",
+    "query": "吐司",
+    "expected": "土司",
+    "reason": "資料庫寫「土司」，字不同，關鍵字比對 0 筆",
+    "answer_ids": ["Q1000101"]
+  },
+  {
+    "case_id": "C02",
+    "category": "C",
+    "category_name": "寫法不同，關鍵字完全找不到",
+    "query": "無糖豆漿",
+    "expected": "豆漿(無糖)",
+    "reason": "字的順序不同，關鍵字比對 0 筆；一般的「豆漿」是含糖的，選錯會影響熱量",
+    "answer_ids": ["H1150201"]
+  },
+  {
+    "case_id": "C05",
+    "category": "C",
+    "category_name": "寫法不同，關鍵字完全找不到",
+    "query": "青花椰",
+    "expected": "青花菜",
+    "reason": "只會比對到俗名有「青花椰苗」的青花菜芽，是錯的",
+    "answer_ids": ["E5800402", "E5800401", "E5800501"]
+  },
+  {
+    "case_id": "D01",
+    "category": "D",
+    "category_name": "肉類部位",
+    "query": "雞胸肉",
+    "expected": "去皮清肉(肉雞)",
+    "reason": "正式名稱完全看不出是雞胸，只有俗名「去皮雞胸肉」",
+    "answer_ids": ["I0402201", "I0402401", "I0402402", "I04024"]
+  },
+  {
+    "case_id": "D02",
+    "category": "D",
+    "category_name": "肉類部位",
+    "query": "雞腿",
+    "expected": "棒棒腿 / 去皮去骨雞腿",
+    "reason": "「雞腿菇」（一種菇）也會被比對到",
+    "answer_ids": ["I0404302", "I0404201", "I0404301", "I0404102", "I0404101", "I0404202", "I0404501", "I04041", "I04042", "I04043"]
+  },
+  {
+    "case_id": "D03",
+    "category": "D",
+    "category_name": "肉類部位",
+    "query": "豬後腿",
+    "expected": "豬後腿肉",
+    "reason": "有後腿肉、後腿瘦肉、外腱肉等多筆，測挑選",
+    "answer_ids": ["I0302101", "I0302301", "I0302201", "I0302202"]
+  },
+  {
+    "case_id": "D04",
+    "category": "D",
+    "category_name": "肉類部位",
+    "query": "五花肉",
+    "expected": "豬去皮腹脇肉",
+    "reason": "名稱會先比對到「牛五花肉火鍋片」「臘肉(五花肉)」，正確答案只在俗名",
+    "answer_ids": ["I0308201", "I0308101"]
+  },
+  {
+    "case_id": "D05",
+    "category": "D",
+    "category_name": "肉類部位",
+    "query": "梅花肉",
+    "expected": "豬上肩肉",
+    "reason": "「牛梅花肉火鍋片」也會被比對到",
+    "answer_ids": ["I0300301"]
+  },
+  {
+    "case_id": "D06",
+    "category": "D",
+    "category_name": "肉類部位",
+    "query": "里肌肉",
+    "expected": "豬大里肌",
+    "reason": "有歧義：豬大里肌的俗名是里肌肉，但雞的「里肌肉(肉雞)」名稱也符合",
+    "answer_ids": ["I0304101"]
+  },
+  {
+    "case_id": "D07",
+    "category": "D",
+    "category_name": "肉類部位",
+    "query": "牛腱",
+    "expected": "牛後腿腱子心",
+    "reason": "只有俗名",
+    "answer_ids": ["I0108302", "I0108301"]
+  },
+  {
+    "case_id": "E01",
+    "category": "E",
+    "category_name": "帶修飾詞",
+    "query": "低脂鮮乳",
+    "expected": "低脂鮮乳",
+    "reason": "名稱完全相同；和全脂鮮乳、低脂調味乳混在一起",
+    "answer_ids": ["L0106101"]
+  },
+  {
+    "case_id": "E02",
+    "category": "E",
+    "category_name": "帶修飾詞",
+    "query": "去皮雞腿",
+    "expected": "去皮去骨雞腿(肉雞)",
+    "reason": "修飾詞在名稱中",
+    "answer_ids": ["I0404501"]
+  },
+  {
+    "case_id": "E03",
+    "category": "E",
+    "category_name": "帶修飾詞",
+    "query": "無糖豆花",
+    "expected": "傳統豆花(未加糖)",
+    "reason": "資料庫用「未加糖」，不是「無糖」",
+    "answer_ids": ["Q2104201"]
+  },
+  {
+    "case_id": "E04",
+    "category": "E",
+    "category_name": "帶修飾詞",
+    "query": "珍珠奶茶半糖",
+    "expected": "珍珠奶茶(去冰,半糖)",
+    "reason": "有全糖、半糖、微糖三筆，選錯糖度熱量差很多",
+    "answer_ids": ["O0702101"]
+  },
+  {
+    "case_id": "E05",
+    "category": "E",
+    "category_name": "帶修飾詞",
+    "query": "無糖拿鐵",
+    "expected": "拿鐵咖啡(無糖)",
+    "reason": "字的順序不同",
+    "answer_ids": ["O0700301"]
+  },
+  {
+    "case_id": "F01",
+    "category": "F",
+    "category_name": "陷阱：字面相符但是不同食物",
+    "query": "小黃瓜",
+    "expected": "花胡瓜",
+    "reason": "「小黃魚」的俗名也有「小黃瓜」，會比對到一種魚",
+    "answer_ids": ["E6400201", "E6400301"]
+  },
+  {
+    "case_id": "F02",
+    "category": "F",
+    "category_name": "陷阱：字面相符但是不同食物",
+    "query": "豆花",
+    "expected": "傳統豆花(未加糖)",
+    "reason": "「鹽酥蠶豆」的俗名有「蠶豆花」，也會被比對到",
+    "answer_ids": ["Q2104201"]
+  },
+  {
+    "case_id": "F03",
+    "category": "F",
+    "category_name": "陷阱：字面相符但是不同食物",
+    "query": "豆腐",
+    "expected": "傳統豆腐",
+    "reason": "依名稱長度排序時，「豆腐皮」會排在「傳統豆腐」前面",
+    "answer_ids": ["R4700901", "R4700902", "R4701201"]
+  },
+  {
+    "case_id": "F04",
+    "category": "F",
+    "category_name": "陷阱：字面相符但是不同食物",
+    "query": "鳳梨",
+    "expected": "鳳梨（開英種等）",
+    "reason": "依名稱長度排序時，「鳳梨酥」會排在真正的鳳梨前面",
+    "answer_ids": ["D1100204", "D1100201", "D1100101", "D1100203", "D1100202", "D11002"]
+  },
+  {
+    "case_id": "F05",
+    "category": "F",
+    "category_name": "陷阱：字面相符但是不同食物",
+    "query": "花生",
+    "expected": "原味花生仁或帶殼花生（不含花生油、花生糖、花生仁湯等）",
+    "reason": "名稱含「花生」的有 24 筆，包括花生油、花生仁湯、花生糖",
+    "answer_ids": ["C1700201", "C1710101", "C1705101", "C1705201", "C1705301", "C1700101", "C1700301"]
+  },
+  {
+    "case_id": "F06",
+    "category": "F",
+    "category_name": "陷阱：字面相符但是不同食物",
+    "query": "蕃茄",
+    "expected": "紅番茄",
+    "reason": "用「蕃」只會比對到橙蕃茄、黃金小蕃茄等少數品種，以及蕃茄醬、蕃茄汁等加工品；測加工品會不會排在新鮮番茄前面",
+    "answer_ids": ["E7400102", "E7400103", "E7400303", "E7400401", "E7400301", "E7400201", "E7400601", "E7400402", "E7400403", "E7400101", "E7400602", "E74003", "E74004", "E74001", "E74006", "E7400603", "E7400501", "E7400302"]
+  },
+  {
+    "case_id": "G01",
+    "category": "G",
+    "category_name": "生熟狀態",
+    "query": "雞排",
+    "expected": "雞排(肉雞)",
+    "reason": "資料庫的「雞排」是生的雞腿部位，不是一般說的炸雞排；檢索只看有沒有找到這筆，生熟換算是模型之後的判斷",
+    "answer_ids": ["I0404403", "I0404402", "I0404401", "I04044"]
+  },
+  {
+    "case_id": "G02",
+    "category": "G",
+    "category_name": "生熟狀態",
+    "query": "清蒸鯛魚",
+    "expected": "台灣鯛魚片(清蒸)",
+    "reason": "鯛魚有生、水煮、油煎、清蒸、微波、烤等做法，要選對",
+    "answer_ids": ["J0412107"]
+  },
+  {
+    "case_id": "G03",
+    "category": "G",
+    "category_name": "生熟狀態",
+    "query": "烤鯖魚",
+    "expected": "鯖魚(烤) 其中一筆",
+    "reason": "有多種烤溫和時間，任一筆都算對",
+    "answer_ids": ["J0414807", "J0414805", "J0414806", "J0414803", "J0414804"]
+  },
+  {
+    "case_id": "H01",
+    "category": "H",
+    "category_name": "市售加工食品",
+    "query": "三角飯糰",
+    "expected": "三角飯糰(肉鬆)",
+    "reason": "只有肉鬆口味，其他口味要當成相近的替代品",
+    "answer_ids": ["R0300101"]
+  },
+  {
+    "case_id": "H02",
+    "category": "H",
+    "category_name": "市售加工食品",
+    "query": "水餃",
+    "expected": "冷凍豬肉熟水餃",
+    "reason": "有 11 筆不同內餡",
+    "answer_ids": ["R2200601", "R2200801", "R2200901", "R2200401", "R2200501", "R2200701", "R2200301", "R2200101", "R2200201", "R2201501"]
+  },
+  {
+    "case_id": "H03",
+    "category": "H",
+    "category_name": "市售加工食品",
+    "query": "饅頭",
+    "expected": "白饅頭",
+    "reason": "有白饅頭、黑糖饅頭、芋頭饅頭等",
+    "answer_ids": ["R2400201", "R2400101"]
+  },
+  {
+    "case_id": "H04",
+    "category": "H",
+    "category_name": "市售加工食品",
+    "query": "蘿蔔糕",
+    "expected": "冷藏廣式蘿蔔糕",
+    "reason": "只有一筆，俗名是菜頭粿",
+    "answer_ids": ["Q0100401"]
+  },
+  {
+    "case_id": "H05",
+    "category": "H",
+    "category_name": "市售加工食品",
+    "query": "泡麵",
+    "expected": "泡麵(牛肉口味)",
+    "reason": "還有「零食泡麵」干擾",
+    "answer_ids": ["R2100201", "R2100301"]
+  }
+]

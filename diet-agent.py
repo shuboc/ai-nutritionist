@@ -17,6 +17,7 @@ import voyageai
 import numpy as np
 
 from build_food_index import MODEL, load_embeddings, to_text
+from retrieval_metrics import get_hit_at_k, get_rr
 
 load_dotenv()
 
@@ -988,6 +989,7 @@ if __name__ == "__main__":
     # python diet-agent.py semantic_search_food "雞胸肉,白飯" 3 -> 語意搜尋多個食物
     # python diet-agent.py rrf "雞胸肉,白飯" 3 -> 用 RRF 結合 search_food 與 semantic_search_food 的結果
     # python diet-agent.py compare "雞胸肉,白飯" 3 -> 比較各種搜尋方法的結果
+    # python diet-agent.py retrieval_eval -> 比較各種搜尋方法的檢索品質
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)
@@ -1076,6 +1078,75 @@ if __name__ == "__main__":
                 "rrf_results": rrf_res["results"]
             })
         print(json.dumps(comparison, ensure_ascii=False, indent=2))
+    elif len(sys.argv) > 1 and sys.argv[1] == "retrieval_eval":
+        with open("retrieval_eval.json", "r", encoding="utf-8") as f:
+            dataset = json.load(f)
+
+        k = 3
+        queries = [item["query"] for item in dataset]
+        search_results = [{ "query": item["query"], "results": search_food(food_database, item["query"], limit=k) } for item in dataset]
+        semantic_results = semantic_search_food(food_database, doc_embds, queries, limit=k)
+        rrf_results = hybrid_search_food(food_database, doc_embds, queries, limit=k)
+
+        METHODS = ["search", "semantic", "rrf"]
+        metrics = defaultdict(lambda: defaultdict(list))
+        for item, search_res, semantic_res, rrf_res in zip(dataset, search_results, semantic_results, rrf_results):
+            case_id = item["case_id"]
+            category = item["category"]
+            res = {
+                "search": search_res,
+                "semantic": semantic_res,
+                "rrf": rrf_res
+            }
+            for method in METHODS:
+                metrics[method][category].append({
+                    "case_id": case_id,
+                    "category": category,
+                    "method": method,
+                    "hit": get_hit_at_k(item, res[method]["results"]),
+                    "rr": get_rr(item, res[method]["results"])
+                })
+
+        res_table = defaultdict(lambda: defaultdict(dict))
+        for method in METHODS:
+            total_count = 0
+            avg_hit = 0.0
+            avg_mrr = 0.0
+            for category in metrics[method].keys():
+                metrics_by_g = metrics[method][category]
+                hit = sum(m["hit"] for m in metrics_by_g) / len(metrics_by_g)
+                mrr = sum(m["rr"] for m in metrics_by_g) / len(metrics_by_g)
+                res_table[category][method] = {
+                    "hit": hit,
+                    "mrr": mrr,
+                    "count": len(metrics_by_g)
+                }
+
+                avg_hit += sum(m["hit"] for m in metrics_by_g)
+                avg_mrr += sum(m["rr"] for m in metrics_by_g)
+                total_count += len(metrics_by_g)
+
+            avg_hit /= total_count
+            avg_mrr /= total_count
+            res_table["Total"][method] = {
+                "hit": avg_hit,
+                "mrr": avg_mrr,
+                "count": total_count
+            }
+
+        print(f"{'Category':>9}{'Count':>6}{''.join([f'{m:>12}' for m in METHODS])}")
+        subtitle = f"{'':>15}"
+        for _ in METHODS:
+            subtitle += f"{'hit':>6}{'mrr':>6}"
+        print(subtitle)
+        for category in res_table.keys():
+            count = res_table[category][METHODS[0]]["count"]
+            row = f"{category:>9}{count:>6}"
+            for method in res_table[category].keys():
+                for metric in ["hit", "mrr"]:
+                    row += f"{res_table[category][method][metric]:>6.2f}"
+            print(row)
+
     else:
         final_result = evaluate_once(profile, meals_text)
         print(json.dumps(final_result, ensure_ascii=False, indent=2))
