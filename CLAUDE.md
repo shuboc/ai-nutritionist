@@ -49,7 +49,17 @@
 | `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
 | `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
 | `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
-| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取）、錯誤處理與 retry（手刻 `chat_with_retry`：只重試暫時性錯誤、exponential backoff + jitter + 上限、429 優先用 `retry-after`；SDK 內建重試設為 `max_retries=0` 避免兩層疊加）、RAG 檢索（`build_food_index.py` 用 Voyage `voyage-4` 建 embedding 索引，`.npz` 存 id／hash／model 做增量重建與過期檢查；`search_food` 的 tool 改用 hybrid search：關鍵字比對與語意搜尋各取前 20 筆，用 RRF 融合） |
+| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取）、錯誤處理與 retry（手刻 `chat_with_retry`：只重試暫時性錯誤、exponential backoff + jitter + 上限、429 優先用 `retry-after`；SDK 內建重試設為 `max_retries=0` 避免兩層疊加）、RAG 檢索（`build_food_index.py` 用 Voyage `voyage-4` 建 embedding 索引，`.npz` 存 id／hash／model 做增量重建與過期檢查；`search_food` 的 tool 改用 hybrid search：關鍵字比對與語意搜尋各取前 20 筆，用 RRF 融合）、檢索品質量測（`retrieval_eval.json` 43 題人工標註、`retrieval_metrics.py` 的 Hit@k / reciprocal rank + `pytest` 單元測試、`python diet-agent.py retrieval_eval` 依方法 × 類別列表） |
+
+### `retrieval_eval.json` 標註規則
+
+新增或修改 `answer_ids` 時依照以下規則；**如果我的標註違反規則，請提醒我**（並指出是哪一題、違反哪一條）：
+
+- **使用者只寫出食物名稱、沒有修飾詞時，同一種食物的任何版本都算對；但會明顯改變熱量的版本不算。** 「明顯改變熱量」包括：加口味（例如草莓、蘆薈、花生）、加糖、脂肪含量不同（例如脫脂 vs 全脂）
+  - 已依此規則判定：「優格」只算 `全脂凝態發酵乳`，脫脂、口味凝態發酵乳都不算；「豆花」只算 `傳統豆花(未加糖)`，`豆花(花生)` 不算
+- 查詢詞有修飾詞時（無糖、去皮、半糖…），只有符合該修飾詞的項目算對
+- 標註時**直接查 `food_db.json`**，不要看檢索結果再決定，避免讓標準答案去配合系統；不要因為某個方法找到了某一筆，就把它加進答案
+- 每題的判斷理由寫在 `reason`，有爭議的取捨也要寫（例如為什麼某個相近項目不算）
 
 ### `diet-agent.py` 的 future improvements
 
@@ -80,6 +90,14 @@
   - 只用語意搜尋時，`玉米粒罐頭` 會被擠出前 5 名，RRF 融合後回到前 3 名；兩種方法互補
   - 語意搜尋一定會回傳結果，即使資料庫裡沒有這種食物，所以「有結果」不再代表「查到了」，tool description 已要求 Claude 逐筆確認
   - 剩下的限制：RRF 的 `k=60` 會把名次差距壓平（查「里肌」時前 5 名分數相同），完全符合的 `name_full` 不保證排在前面；文件表示法（`to_text`）只用 name + aliases，去掉 `description` 是因為「取玉米粒」這類前處理文字會誤導檢索
+- **檢索品質量測結果（`retrieval_eval`，Hit@3 / MRR）**：keyword 0.79 / 0.70、semantic 0.91 / 0.83、RRF 0.98 / 0.88。兩者弱點互補：keyword 輸在寫法不同、修飾詞、做法（C、E、G 類），semantic 輸在俗名、陷阱（B、F 類）
+  - **RRF 同分問題**：兩邊名次互換時（例如 keyword 第 1、semantic 第 2 vs. 反過來）分數完全相同，任何 `k` 都一樣。原本同分時由 dict 插入順序決定，等於隱藏的「keyword 優先」。已改成同分時比 `similarity`（沒有 similarity 的項目當 0）：豆腐、泡麵修好，但優格變差（三筆都是 `alias_full`、similarity 都約 0.35，差距只有 0.01，semantic 在這裡等於隨機）。MRR 0.88 → 0.89，只差 1–2 題，同分決勝基本上是零和，只是在「同分時信哪一邊」做出明確選擇
+  - 「沒有 similarity 當 0」的副作用：只被 keyword 找到的項目在同分時一定輸（「豆花」的 `傳統豆花(未加糖)` 與只被 semantic 找到的 `黃豆芽` 同分，排在後面）
+  - **非同分的 RRF 退步**（水餃、小黃瓜）：keyword 第 1 名是錯的（`水餃皮`、`醃漬花胡瓜`），semantic 也把它排在前面，兩邊都給分就贏過只有一邊第 1 名的正確答案。根本原因是 `search_food` 在同一 `matched_status` 內「名稱短的排前面」，會把 `水餃皮`、`豆腐皮`、`零食泡麵` 這類衍生品排到最前面；可考慮改善 keyword 的同級排序，或用加權 RRF（需注意對 43 題 overfit）
+  - semantic 對短的中文查詢很弱：「空心菜」明明是別名，前 3 名卻是 `油菜心`、`荷蘭豆菜心`（字形相近而非語意）；「優格」第 3 名是 `清腿平均值`（雞腿），similarity 和正確答案只差 0.01
+- **同音異字的別名缺漏（暫時略過，minor）**：「吐司」三種方法都找不到，資料庫只有「土司」且 aliases 為空，semantic 回傳 `豬舌`、`餐包`、`鴨舌`
+  - 做法：在 `prepare_food_db.py` 加一份補充別名對照表（不要直接改 `food_db.json`，它是由 `20_2.csv` 產生的，重新產生時會被覆蓋）；要決定用 id 精確指定，還是用規則（名稱含「土司」的都補「吐司」）
+  - 改了 aliases 後 `to_text` 的 hash 會變，需重跑 `python build_food_index.py build`（增量重建只會重算有改的幾筆）
 - **Prompt caching 之後，output 成為成本大宗**（Sonnet 5.5：input $2、5m 快取寫入 $2.50、快取讀取 $0.10、output $10 / 百萬 token）
   - 每次評分 output 約 4,000–5,500 token（其中 thinking 800–2,300），約 4–5.5 美分，快取完全無法降低
   - 可能做法：調低 `output_config.effort` 或限制 thinking（需先用 eval 確認分數一致性不變差）；精簡 schema 中的文字欄位（`reason`、`assumptions`、`summary` 的長度）

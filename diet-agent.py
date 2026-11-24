@@ -803,8 +803,8 @@ def rrf_merge(ranked_lists: list[list[dict]], k: int = 60, limit: int = 5) -> li
             if "similarity" in item and "similarity" not in items[item["id"]]:
                 items[item["id"]]["similarity"] = item["similarity"]
 
-    # 依分數高低排序，取前 limit 筆
-    merged = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:limit]
+    # 依分數高低排序(同分比較 similarity)，取前 limit 筆
+    merged = sorted(scores.items(), key=lambda x: (x[1], items[x[0]].get("similarity", 0)), reverse=True)[:limit]
     return [
         {**items[food_id],
         "rrf_score": round(rrf_score, 4)}
@@ -1099,14 +1099,27 @@ if __name__ == "__main__":
                 "rrf": rrf_res
             }
             for method in METHODS:
+                hit = get_hit_at_k(item, res[method]["results"])
+                rr = get_rr(item, res[method]["results"])
                 metrics[method][category].append({
                     "case_id": case_id,
                     "category": category,
                     "method": method,
-                    "hit": get_hit_at_k(item, res[method]["results"]),
-                    "rr": get_rr(item, res[method]["results"])
+                    "hit": hit,
+                    "rr": rr,
                 })
+                if hit == 0:
+                    print(f"Hit == 0, Method: {method}, case_id: {case_id}, category: {category}, query: {item['query']}, result: {[item['name'] for item in res[method]['results']]}\n")
 
+            rrf_rr = get_rr(item, rrf_res['results'])
+            search_rr = get_rr(item, search_res['results'])
+            semantic_rr = get_rr(item, semantic_res['results'])
+            if rrf_rr < search_rr or rrf_rr < semantic_rr:
+                print(f"RRF RR: {rrf_rr:.2f}, Search RR: {search_rr:.2f}, Semantic RR: {semantic_rr:.2f}")
+                print(f"Query: {item['query']}, case_id: {case_id}")
+                print(f"Result (Top 3):\nRRF:{json.dumps(rrf_res['results'][:3], indent=2, ensure_ascii=False)}\nSearch: {json.dumps(search_res['results'][:3], indent=2, ensure_ascii=False)}\nSemantic: {json.dumps(semantic_res['results'][:3], indent=2, ensure_ascii=False)}\n")
+
+        # Calculate metrics of each category
         res_table = defaultdict(lambda: defaultdict(dict))
         for method in METHODS:
             total_count = 0
@@ -1134,6 +1147,7 @@ if __name__ == "__main__":
                 "count": total_count
             }
 
+        # Print table
         print(f"{'Category':>9}{'Count':>6}{''.join([f'{m:>12}' for m in METHODS])}")
         subtitle = f"{'':>15}"
         for _ in METHODS:
@@ -1142,7 +1156,7 @@ if __name__ == "__main__":
         for category in res_table.keys():
             count = res_table[category][METHODS[0]]["count"]
             row = f"{category:>9}{count:>6}"
-            for method in res_table[category].keys():
+            for method in METHODS:
                 for metric in ["hit", "mrr"]:
                     row += f"{res_table[category][method][metric]:>6.2f}"
             print(row)
