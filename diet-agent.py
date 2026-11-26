@@ -17,7 +17,9 @@ import voyageai
 import numpy as np
 
 from build_food_index import MODEL, load_embeddings, to_text
+from food_search import rrf_merge
 from retrieval_metrics import get_hit_at_k, get_rr
+from scoring import InvalidFood, aggregate, calc_bmr, calorie_score, protein_score
 
 load_dotenv()
 
@@ -28,9 +30,6 @@ WEIGHTS = {"calorie_deficit": 0.30, "protein": 0.20, "food_groups": 0.15,
            "fiber_energy_density": 0.15, "food_quality": 0.10, "sustainability": 0.10}
 
 MAX_STRENGTHS, MAX_IMPROVEMENTS = 2, 3
-
-MAIN_MEALS = ("breakfast", "lunch", "dinner")
-CONF_RANK = {"low": 0, "medium": 1, "high": 2}
 
 # DEBUG=1 python diet-agent.py ... 時印出每次 API 呼叫的 usage
 DEBUG = bool(os.environ.get("DEBUG"))
@@ -466,19 +465,6 @@ def run_tools(message: Message, returned_ids: set[str]) -> list[dict]:
 
     return tool_result_blocks
 
-def calc_bmr(sex: str, weight: float, height: float, age: int) -> float:
-    base = 10 * weight + 6.25 * height - 5 * age
-    return base + 5 if sex == "male" else base - 161
-
-def calorie_score(tdee: float, intake_mid: float) -> int:
-    d = tdee - intake_mid
-    if 250 <= d <= 500: return 10
-    if 125 <= d < 250 or 500 < d <= 625: return 8
-    if 0 <= d < 125 or 625 < d <= 750: return 6
-    if -250 <= d < 0 or 750 < d <= 1000: return 4
-    if -500 <= d < -250 or d > 1000: return 2
-    return 0
-
 def build_user_message(profile: dict | None, meals_text: str) -> str:
     if profile:
         bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])
@@ -521,86 +507,8 @@ def enforce_status_rules(r: dict) -> dict:
     r["improvements"] = r["improvements"][:MAX_IMPROVEMENTS]
     return r
 
-class InvalidFood(Exception):
-    pass
 
-
-def item_totals(f: dict, returned_ids: set) -> tuple[tuple[float, float], tuple[float, float]]:
-    if f["basis"] == "per_100g":
-        lo, hi = sorted((f["portion_g"]["min"], f["portion_g"]["max"]))
-
-        if f["source"] == "db":
-            item = food_db_by_id.get(f["food_db_id"])
-            if item is None or f["food_db_id"] not in returned_ids:
-                raise InvalidFood(f"{f['name']}: id {f['food_db_id']} 未經 search_food 回傳")
-
-            if item["kcal_per_100g"] is None or item["protein_g_per_100g"] is None:
-                raise InvalidFood(f"{f['name']}: 資料庫的熱量或蛋白質缺值")
-
-            k, p = item["kcal_per_100g"] / 100, item["protein_g_per_100g"] / 100
-            f.update(
-                kcal_per_100g=item["kcal_per_100g"],
-                protein_g_per_100g=item["protein_g_per_100g"])
-        else:
-            k, p = f["kcal_per_100g"] / 100, f["protein_g_per_100g"] / 100
-
-        # 脂肪每克 9 大卡，任何食物每 100g 都不可能超過約 900 大卡
-        if not (0 <= k * 100 <= 900 and 0 <= p * 100 <= 100):
-            raise InvalidFood(f"{f['name']}: 熱量或蛋白質數值異常")
-    else:
-        lo, hi = sorted((f["portion_count"]["min"], f["portion_count"]["max"]))
-        k, p = f["kcal_per_portion"], f["protein_g_per_portion"]
-    if lo < 0 or k < 0 or p < 0 or p * 4 > k * 1.1:  # 蛋白質熱量不可能超過總熱量
-        raise InvalidFood(f"{f['name']}: 熱量或蛋白質數值異常")
-    return (lo * k, hi * k), (lo * p, hi * p)
-
-
-def aggregate(foods: list[dict], returned_ids: set) -> dict:
-    # 範圍以「中心 ± 半寬」合併:中心直接相加, 半寬用平方和開根號(RSS)。
-    # 假設各項誤差獨立、會部分抵消;直接相加 min/max 會讓範圍隨項數線性變寬。
-    kcal_center, kcal_sq = 0.0, 0.0  # 各項中心的總和、各項半寬平方的總和
-    protein_center, protein_sq = 0.0, 0.0
-    protein_by_meal: dict[str, float] = defaultdict(float)
-    items = []
-    for f in foods:
-        (klo, khi), (plo, phi) = item_totals(f, returned_ids)
-        kcal_center += (klo + khi) / 2
-        kcal_sq += ((khi - klo) / 2) ** 2
-        protein_center += (plo + phi) / 2
-        protein_sq += ((phi - plo) / 2) ** 2
-        protein_by_meal[f["meal"]] += (plo + phi) / 2
-        items.append({**f, "kcal_mid": (klo + khi) / 2})
-
-    kcal_half = kcal_sq ** 0.5
-    protein_half = protein_sq ** 0.5
-
-    # 整體信心：取熱量占比 15% 以上的項目中最低的那個
-    major = [i for i in items if kcal_center and i["kcal_mid"] / kcal_center >= 0.15] or items
-    confidence = min((i["confidence"] for i in major), key=CONF_RANK.get, default="low")
-
-    return {"intake_kcal": (kcal_center - kcal_half, kcal_center + kcal_half),
-            "protein_g": (protein_center - protein_half, protein_center + protein_half),
-            "protein_by_meal": dict(protein_by_meal), "confidence": confidence,
-            "foods": items}
-
-
-def protein_score(protein_mid: float, by_meal: dict, weight: float | None,
-                  restricted: bool) -> int | None:
-    if weight is None or restricted:
-        return None
-    target_lo, baseline = weight * 1.2, weight * 0.8
-    distributed = protein_mid > 0 and all(
-        by_meal.get(m, 0) >= protein_mid * 0.2 for m in MAIN_MEALS)
-    if protein_mid >= target_lo:
-        return 10 if distributed else 8
-    if protein_mid >= target_lo * 0.85:
-        return 7 if distributed else 6
-    if protein_mid >= baseline:
-        return 4
-    return 1
-
-
-def postprocess(result: dict, bmr: float | None, tdee: float | None,
+def postprocess(food_db_by_id: dict, result: dict, bmr: float | None, tdee: float | None,
                 weight: float | None, returned_ids: set) -> dict:
     r = enforce_status_rules(result)
     if r["status"] != "scored":
@@ -608,7 +516,7 @@ def postprocess(result: dict, bmr: float | None, tdee: float | None,
                 "confidence": None, "calorie_deficit_score": None, "protein_score": None,
                 "intake_below_bmr": False, "total": None}
 
-    agg = aggregate(r["foods"], returned_ids)
+    agg = aggregate(food_db_by_id, r["foods"], returned_ids)
 
     # 計算熱量赤字分數
     lo, hi = agg["intake_kcal"]
@@ -668,7 +576,7 @@ def evaluate_once(profile: dict, meals_text: str) -> dict:
         elif response.stop_reason == "end_turn":
             bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])
             tdee = bmr * ACTIVITY[profile["activity"]]
-            result = postprocess(json.loads(text_from_message(response)), bmr, tdee, profile["weight"], returned_ids)
+            result = postprocess(food_db_by_id, json.loads(text_from_message(response)), bmr, tdee, profile["weight"], returned_ids)
             usage["api_calls"] = counter + 1
             # 用美分記錄: summarize 只取到小數點後 2 位, 用美元會被四捨五入成 0.06 這種看不出差異的數字
             usage["cost_cents"] = round(sum(usage[k] * p for k, p in PRICE_PER_MTOK.items()) / 10_000, 2)
@@ -786,30 +694,6 @@ def semantic_search_food(food_database: list[dict], doc_embds: np.ndarray,
         ]
 
     return output
-
-
-def rrf_merge(ranked_lists: list[list[dict]], k: int = 60, limit: int = 5) -> list[dict]:
-    """ranked_lists 的每個列表都已經排好序；用 id 辨識同一筆食物，回傳融合後的前 limit 筆"""
-    scores = defaultdict(float)
-    items = defaultdict(dict)
-    for ranked in ranked_lists:
-        for rank, item in enumerate(ranked, start=1):
-            scores[item["id"]] += 1 / (k + rank)
-            if item["id"] not in items:
-                # Copy instead of reference to avoid modifying the original item
-                items[item["id"]] = item.copy()
-            if "matched_status" in item and "matched_status" not in items[item["id"]]:
-                items[item["id"]]["matched_status"] = item["matched_status"]
-            if "similarity" in item and "similarity" not in items[item["id"]]:
-                items[item["id"]]["similarity"] = item["similarity"]
-
-    # 依分數高低排序(同分比較 similarity)，取前 limit 筆
-    merged = sorted(scores.items(), key=lambda x: (x[1], items[x[0]].get("similarity", 0)), reverse=True)[:limit]
-    return [
-        {**items[food_id],
-        "rrf_score": round(rrf_score, 4)}
-        for food_id, rrf_score in merged
-    ]
 
 
 def hybrid_search_food(food_database: list[dict], doc_embds: np.ndarray, queries: list[str], limit: int = 5) -> list[dict]:
@@ -1020,10 +904,10 @@ if __name__ == "__main__":
     elif len(sys.argv) > 1 and sys.argv[1] == "postprocess":
         from postprocess_fixtures import make_result, VALID_FOODS, RETURNED_IDS, EDGE_CASES, EXPECTED_VALID
         if sys.argv[2] == "valid":
-            r = postprocess(make_result(VALID_FOODS), 1576, 2442.8, 71, RETURNED_IDS)
+            r = postprocess(food_db_by_id, make_result(VALID_FOODS), 1576, 2442.8, 71, RETURNED_IDS)
             assert (r["intake_kcal"]["min"], r["intake_kcal"]["max"]) == EXPECTED_VALID["intake_kcal"]
         elif sys.argv[2] == "invalid":
-            r = postprocess(make_result(VALID_FOODS + [EDGE_CASES["id_not_in_db"]]), 1576, 2442.8, 71, RETURNED_IDS)
+            r = postprocess(food_db_by_id, make_result(VALID_FOODS + [EDGE_CASES["id_not_in_db"]]), 1576, 2442.8, 71, RETURNED_IDS)
     elif len(sys.argv) > 1 and sys.argv[1] == "count_tokens":
         messages = []
         add_user_message(messages, build_user_message(profile, "hi"))
