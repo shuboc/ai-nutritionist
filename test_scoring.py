@@ -100,6 +100,7 @@ def test_item_totals_per_portion():
 def test_item_totals_valid_kcal():
     assert item_totals(make_food_db_by_id(kcal_per_100g=900), make_food(), make_returned_ids()) == ((90, 180), (1, 2))
     assert item_totals(make_food_db_by_id(kcal_per_100g=0, protein_g_per_100g=0), make_food(), make_returned_ids()) == ((0, 0), (0, 0))
+    assert item_totals(make_food_db_by_id(kcal_per_100g=0, protein_g_per_100g=0.1), make_food(), make_returned_ids()) == ((0, 0), pytest.approx((0.01, 0.02))) # regression: 綠茶
 
 
 def test_item_totals_invalid_kcal():
@@ -115,7 +116,7 @@ def test_item_totals_invalid_protein_g():
     with pytest.raises(InvalidFood, match=r"熱量或蛋白質數值異常"):
         item_totals(make_food_db_by_id(protein_g_per_100g=-1), make_food(), make_returned_ids())
     with pytest.raises(InvalidFood, match=r"蛋白質熱量超過總熱量"):
-        item_totals(make_food_db_by_id(kcal_per_100g=100, protein_g_per_100g=100), make_food(), make_returned_ids())
+        item_totals(make_food_db_by_id(), make_food(source="estimate", kcal_per_100g=100, protein_g_per_100g=100), make_returned_ids())
 
 
 def test_item_totals_invalid_portion():

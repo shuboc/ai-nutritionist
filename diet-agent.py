@@ -10,6 +10,7 @@ import json
 import os
 import sys
 from collections import Counter
+from datetime import datetime
 from statistics import mean, stdev
 
 from dotenv import load_dotenv
@@ -17,6 +18,7 @@ import voyageai
 import numpy as np
 
 from build_food_index import MODEL, load_embeddings, to_text
+from eval import compare_pair, summarize
 from food_search import rrf_merge
 from retrieval_metrics import get_hit_at_k, get_rr
 from scoring import InvalidFood, aggregate, calc_bmr, calorie_score, protein_score
@@ -616,17 +618,100 @@ def extract_metrics(result: dict) -> dict:
     ]
     return metrics
 
-def summarize(values: list) -> dict:
-    vals = [v for v in values if v is not None]
-    if not vals:
-        return {"n": 0}
+def evaluate_n_times(profile: dict, meals_text: str, n: int = 10) -> list[dict]:
+    runs = []
+    for i in range(n):
+        try:
+            result = evaluate_once(profile, meals_text)
+            run = {"run": i + 1, "status": result["status"], **extract_metrics(result)}
+        except (InvalidEvaluation, InvalidFood, json.JSONDecodeError) as e:
+            run = {"run": i + 1, "status": "error", "error": str(e)}
+        except (RateLimitError, InternalServerError, APIConnectionError, APITimeoutError) as e:
+            run = {"run": i + 1, "status": "api_error", "error": str(e)}
+        runs.append(run)
+        print(f"run {i + 1}/{n}: status={run['status']} total={run.get('total')}")
+    return runs
+
+def compare_pair_for_relation(compare_runs: list[dict], base_runs: list[dict], relation: dict) -> dict:
+    metric_key = relation["metric"]
+    direction = relation["direction"]
+
+    base_values = [run.get(metric_key) for run in base_runs]
+    compare_values = [run.get(metric_key) for run in compare_runs]
+
+    # Compare metrics (b compared to a)：compare_pair 的 a 是 compare，b 是 base
+    try:
+        stats = compare_pair(compare_values, base_values, direction)
+    except ValueError as e:
+        # 存成字串：例外物件無法 json.dump
+        stats = {"result": "error", "error": str(e)}
     return {
-        "n": len(vals),
-        "mean": round(mean(vals), 2),
-        "stdev": round(stdev(vals), 2) if len(vals) >= 2 else 0.0,
-        "min": min(vals),
-        "max": max(vals),
+        "relation": relation,
+        "base_values": base_values,
+        "compare_values": compare_values,
+        **stats,
     }
+
+def print_comparison_table(comparisons: list[dict]):
+    fmt = lambda v: f"{v:.2f}" if isinstance(v, (int, float)) else "-"
+    print(f"\n{'pair':<12}{'metric':<24}{'dir':<9}{'base':>9}{'compare':>9}"
+          f"{'Δ':>9}{'margin':>9}  result")
+    for c in comparisons:
+        # delta = compare - base；"less" 時 Δ 應為負
+        print(f"{c['base_id'] + '/' + c['compare_id']:<12}{c['relation']['metric']:<24}"
+              f"{c['relation']['direction']:<9}{fmt(c.get('mean_b')):>9}{fmt(c.get('mean_a')):>9}"
+              f"{fmt(c.get('delta')):>9}{fmt(c.get('margin')):>9}  {c['result']}")
+
+def run_metamorphic_testing(n: int = 3, out_path: str | None = None) -> dict:
+    with open("e2e_eval.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if out_path is None:
+        out_path = f"metamorphic_results_{datetime.now():%Y%m%d_%H%M%S}.json"
+
+    report = {"model": model, "n": n, "runs": {}, "comparisons": []}
+
+    def save():
+        # 每跑完一個 case 就覆寫一次，Ctrl+C 或中途出錯也保留已付費的結果
+        with open(out_path, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+
+    cases = [item for item in data if item["type"] == "pair"]
+    cases_by_id = {item["case_id"]: item for item in cases}
+    for compare_case in cases:
+        if "pair" not in compare_case:
+            continue
+        base_case = cases_by_id[compare_case["pair"]["with"]]
+
+        for case in (base_case, compare_case):
+            print(f"\n=== {case['case_id']} ===")
+            report["runs"][case["case_id"]] = {
+                "meals": case["meals"],
+                "runs": evaluate_n_times(case["profile"], case["meals"], n),
+            }
+            save()
+
+        base_runs = report["runs"][base_case["case_id"]]["runs"]
+        compare_runs = report["runs"][compare_case["case_id"]]["runs"]
+
+        relations = [{"metric": compare_case["pair"]["metric"],
+                      "direction": compare_case["pair"]["direction"]}]
+        relations += compare_case["pair"].get("also", [])
+        for relation in relations:
+            comparison = {"base_id": base_case["case_id"], "compare_id": compare_case["case_id"],
+                          **compare_pair_for_relation(compare_runs, base_runs, relation)}
+            report["comparisons"].append(comparison)
+            print_comparison_table([comparison])
+        save()
+
+    print("\n===== Summary =====")
+    print_comparison_table(report["comparisons"])
+    total_cents = sum(r.get("cost_cents", 0)
+                      for c in report["runs"].values() for r in c["runs"])
+    print(f"\n成功的評分共花費約 {total_cents:.1f} 美分（失敗的評分沒有記錄 usage）")
+    print(f"結果已寫入 {out_path}")
+    return report
+
 
 def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
                          out_path: str = "diet_eval_results.json") -> dict:
@@ -874,6 +959,7 @@ if __name__ == "__main__":
     # python diet-agent.py rrf "雞胸肉,白飯" 3 -> 用 RRF 結合 search_food 與 semantic_search_food 的結果
     # python diet-agent.py compare "雞胸肉,白飯" 3 -> 比較各種搜尋方法的結果
     # python diet-agent.py retrieval_eval -> 比較各種搜尋方法的檢索品質
+    # python diet-agent.py metamorphic_testing 3 -> 測試不同成對測試案例是否往想要的方向變化
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)
@@ -1044,7 +1130,9 @@ if __name__ == "__main__":
                 for metric in ["hit", "mrr"]:
                     row += f"{res_table[category][method][metric]:>6.2f}"
             print(row)
-
+    elif len(sys.argv) > 1 and sys.argv[1] == "metamorphic_testing":
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else 2
+        run_metamorphic_testing(n)
     else:
         final_result = evaluate_once(profile, meals_text)
         print(json.dumps(final_result, ensure_ascii=False, indent=2))

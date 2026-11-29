@@ -62,7 +62,7 @@ def item_totals(food_db_by_id: dict, f: dict, returned_ids: set) -> tuple[tuple[
         k, p = f["kcal_per_portion"], f["protein_g_per_portion"]
     if lo < 0 or k < 0 or p < 0:
         raise InvalidFood(f"{f['name']}: 熱量或蛋白質或份量數值小於零")
-    if p * 4 > k * 1.1:  # 蛋白質熱量不可能超過總熱量
+    if f["source"] != "db" and p * 4 > k * 1.1:  # 蛋白質熱量不可能超過總熱量，只檢查模型估算亂填（信任 db 來源）
         raise InvalidFood(f"{f['name']}: 蛋白質熱量超過總熱量")
     return (lo * k, hi * k), (lo * p, hi * p)
 

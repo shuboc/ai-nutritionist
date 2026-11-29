@@ -49,7 +49,7 @@
 | `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
 | `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
 | `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
-| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取）、錯誤處理與 retry（手刻 `chat_with_retry`：只重試暫時性錯誤、exponential backoff + jitter + 上限、429 優先用 `retry-after`；SDK 內建重試設為 `max_retries=0` 避免兩層疊加）、RAG 檢索（`build_food_index.py` 用 Voyage `voyage-4` 建 embedding 索引，`.npz` 存 id／hash／model 做增量重建與過期檢查；`search_food` 的 tool 改用 hybrid search：關鍵字比對與語意搜尋各取前 20 筆，用 RRF 融合）、檢索品質量測（`retrieval_eval.json` 43 題人工標註、`retrieval_metrics.py` 的 Hit@k / reciprocal rank + `pytest` 單元測試、`python diet-agent.py retrieval_eval` 依方法 × 類別列表） |
+| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取）、錯誤處理與 retry（手刻 `chat_with_retry`：只重試暫時性錯誤、exponential backoff + jitter + 上限、429 優先用 `retry-after`；SDK 內建重試設為 `max_retries=0` 避免兩層疊加）、RAG 檢索（`build_food_index.py` 用 Voyage `voyage-4` 建 embedding 索引，`.npz` 存 id／hash／model 做增量重建與過期檢查；`search_food` 的 tool 改用 hybrid search：關鍵字比對與語意搜尋各取前 20 筆，用 RRF 融合）、檢索品質量測（`retrieval_eval.json` 43 題人工標註、`retrieval_metrics.py` 的 Hit@k / reciprocal rank + `pytest` 單元測試、`python diet-agent.py retrieval_eval` 依方法 × 類別列表）、單元測試（純函式拆到 `scoring.py`、`food_search.py`、`eval.py`，`food_db_by_id` 改為參數注入；`pytest` 測邊界值、例外分支、RSS、RRF 同分）、端到端 metamorphic 測試（`e2e_eval.json` 的成對案例，`python diet-agent.py metamorphic_testing 3`；`compare_pair` 判定 pass／fail／inconclusive，每個 case 跑完就寫入 `metamorphic_results_*.json`） |
 
 ### `retrieval_eval.json` 標註規則
 
@@ -70,8 +70,10 @@
 - **低於 BMR 的前端警示**：BMR 已完全不影響分數，只輸出 `intake_below_bmr` flag（整個 `intake_kcal` 範圍都低於 BMR 才為 true）。待做：前端用這個 flag 顯示過度節食警示，讓「安全提醒」與「分數」脫鉤
   - 背景(BMR)：最初對總分設上限 4，eval 發現 BMR 門檻落在熱量估算的分佈內，總分在 4 與 8.3 之間跳動（stdev 1.36）。改成只把熱量面向壓到 2 分後，RSS 讓範圍變窄、規則更容易觸發，總分 stdev 仍有 0.88（見 `diet_eval_results_tool_use_bmr_cap.json`）。完全移除分數懲罰後 stdev 降到 0.28；熱量赤字分數本身已會反映赤字過大，BMR 上限等於重複扣分
 - **`calorie_score` 的級距斷崖**：目前剩下的主要變異來源。赤字 623 得 8 分、626 得 6 分；觸發 BMR 的幾次赤字落在 701–744，離 750（6→4）也很近。每階 2 分 × 權重 0.30 ≈ 總分跳 0.6。可考慮改成連續函數（例如線性內插），與 `protein_score` 的階梯問題相同
+  - metamorphic 測試的真實案例（P01）：午餐青菜沒吃，熱量 1677 → 1527，赤字變大跨過級距，`calorie_deficit` 8.7 → 6.7。**少吃青菜反而讓熱量分數變差**，照規則是對的（赤字超過理想範圍），但使用者會覺得反直覺
 - **`protein_score` 的「平均分配」定義**（為了先做出 prototype、練習 tool use，暫不處理）：
   - 分母目前是全日總蛋白質（含 `others` 點心、飲料），喝一杯高蛋白飲反而會提高正餐的 20% 門檻；可考慮改用三正餐加總當分母
+    - metamorphic 測試的真實案例（P03）：烤雞腿換成炸雞排，`protein_mid` 89.7 → 99.7 g（**變多**），`protein` 分數卻 10 → 8.7：晚餐蛋白質變多，早餐占全日比例跌破 20%，被判為未平均分配
   - 跳過一餐（例如 16:8 間歇性斷食）時一律判為未平均分配，最高 8 分，會系統性地扣這類使用者 0.4 總分
   - 分數在 `target_lo` 與 20% 門檻處是階梯式的（例如 7→10），蛋白質估算接近門檻時會跳動；先用 eval 量測 `protein` 的 stdev 再決定是否改成連續函數
 - **食物範圍的合併方式（RSS）會低估系統性偏差**：`aggregate()` 已從「直接加總 min / max」改成「中心 ± 半寬的平方和開根號（RSS）」。範例三餐（21 項）的熱量範圍從 1084–1987 縮小為 1416–1654；中心不變，所以分數不受影響
@@ -110,9 +112,26 @@
   - 可能做法：只回傳 Claude 判斷需要的欄位（例如去掉 `category`、精簡 `aliases`）、預設 `limit` 調小、用更緊湊的格式（例如每筆一行）而非 JSON 物件；需用 eval 確認選擇正確率不下降
 - **錯誤處理的後續改進**：
   - 失敗 run 的 usage 沒有記錄：tool loop 第 3 輪才失敗時，前 2 次呼叫已經付費，但 `usage` 隨例外一起丟掉，eval 的總成本會低估。可自訂例外類別帶著 `usage` 往外拋
-  - eval 結果只在全部跑完後才寫檔：暫時性 API 錯誤已會跳過該 run，但 Ctrl+C 或其他未接住的例外仍會遺失前面所有 run。可改成每跑完一個 run 就寫入
+  - eval 結果只在全部跑完後才寫檔：暫時性 API 錯誤已會跳過該 run，但 Ctrl+C 或其他未接住的例外仍會遺失前面所有 run。`metamorphic_testing` 已改成每跑完一個 case 就覆寫整份 JSON；`run_consistency_eval` 還沒改。要做到每個 run 都寫入，可改用 JSONL（一行一筆、只需 append）
   - 可重試的例外 tuple 在 `chat_with_retry` 與 `run_consistency_eval` 各寫一次，可抽成 `RETRYABLE_ERRORS` 常數共用
   - 目前只用 `127.0.0.1:9` 測過連線錯誤；429（有/無 `retry-after`）、529、400 交錯的情境需用假的 `chat` 做 fault injection（`unittest.mock.patch` 換掉 `chat` 與 `sleep`）
+- **Metamorphic 測試結果**（n=3，`metamorphic_results_20261129_122605.json`，18 次評分約 70 美分、每次約 3.9 美分）：6 個關係全部 pass，多數離 margin 很遠
+  - | pair | metric | base → compare | Δ | margin |
+    |---|---|---|---|---|
+    | P01 青菜沒吃 | fiber_energy_density | 6.33 → 4.33 | −2.00 | 0.58 |
+    | P01 | protein_mid | 76.7 → 71.7 | −5.0 | 1.95 |
+    | P02 加全糖珍奶 | food_quality | 7.00 → 5.00 | −2.00 | 0.00 |
+    | P02 | intake_mid | 1645 → 2253 | +608 | 73 |
+    | P03 烤雞腿→炸雞排 | food_quality | 7.00 → 5.67 | −1.33 | 0.29 |
+    | P03 | intake_mid | 1884 → 2001 | +117 | 75 |
+  - **P01 總分掉 1.3 不是 Claude 過度反應**：`food_quality` 7.0 → 7.0 完全沒變；扣分主要來自 Python 規則的階梯（`calorie_deficit` 8.7 → 6.7、`protein` 7 → 6，見上面兩條）。分析時要把 LLM 判斷的單項分數和 Python 規則分數分開看
+  - **P03 熱量只多 117 kcal，偏小**（參考資料預期約 +365）：3 次都自行估算炸雞排（有查 `雞胸`、`炸雞排` 但沒選用），烤雞腿用 `骨腿(肉雞)`。`extract_metrics` 的 `foods` 沒記錄每項熱量，分不出是炸雞排估太低還是烤雞腿估太高。待做：`foods` 加上 `kcal_mid`（`aggregate` 已算好）後重跑 P03
+  - P02a（加無糖綠茶）和 P01a 幾乎相同（熱量 1645 vs 1677、`food_quality` 都是 7.0），非正式地符合「不應該變」。待做：寫成正式的 invariance 關係（|Δ| < margin 才算 pass）
+  - `compare_pair` 的 margin 預設為兩邊 stdev 平均的一半，等於要求約 0.5 個標準差的效果量（類似 Cohen's d），不是顯著性檢定：用的是 stdev 而不是 standard error，門檻不會隨 n 變小。整數分數常出現 stdev 為 0，此時差 1 分就算 pass
+  - `e2e_eval.json` 的參考值（`reference_items`、`intake_kcal`）多為生成時的估計，部分 note 標示「請審核」；用 normal case 做絕對值檢查前要先人工審過，成對測試不依賴參考值
+  - 其他 20 個案例（N、M、S、SP、L：熱量範圍、旗標、狀態、關鍵食物）還沒跑
+- **`item_totals` 的「蛋白質熱量不可超過總熱量」只檢查非 db 來源**：資料庫 2213 筆中有 6 筆違反（綠茶、紅茶、茉莉花茶、烏龍茶 0 kcal / 0.1 g；有機小白菜；鯊魚煙 68 kcal / 22.3 g）。原因是熱量四捨五入，以及資料庫的蛋白質是「粗蛋白」（總氮 × 6.25，會算進咖啡因、茶胺酸、硝酸鹽、尿素等非蛋白氮）。這個檢查原本是為了擋 Claude 估算亂填，db 的實測值視為可信
+- **`eval.summarize` 不再 round**：從 `diet-agent.py` 移到 `eval.py` 時拿掉了 `round(…, 2)`（`compare_pair` 不應在比較前 round），`run_consistency_eval` 印出與寫檔的 mean / stdev 會變成長小數；可在輸出端再 round
 
 ### 可能的下一步（供參考，由我決定）
 

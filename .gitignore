@@ -12,3 +12,6 @@ __pycache__/
 
 # build_food_index.py 產生的 embedding 索引(可由 food_db.json 重新產生)
 food_db_embds.npz
+
+# metamorphic_testing 每次執行產生的結果(CLAUDE.md 引用的那份另外用 git add -f 加入)
+metamorphic_results_*.json

@@ -1,0 +1,1868 @@
+{
+  "model": "claude-sonnet-5-5",
+  "n": 3,
+  "runs": {
+    "P01a": {
+      "meals": "早：無糖豆漿、茶葉蛋。\n午：雞腿便當（雞腿、白飯、三樣青菜，全部吃完）。\n晚：白飯一碗、滷豆腐、炒高麗菜、燙地瓜葉。",
+      "runs": [
+        {
+          "run": 1,
+          "status": "scored",
+          "calorie_deficit": 8,
+          "protein": 7,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1684.0,
+          "intake_hi": 1805,
+          "intake_below_bmr": false,
+          "protein_mid": 78.0,
+          "n_foods": 11,
+          "total": 6.9,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 4125,
+          "cache_read_input_tokens": 17548,
+          "output_tokens": 2672,
+          "api_calls": 2,
+          "cost_cents": 3.88,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿肉",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "便當青菜",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "便當烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "炒菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "status": "scored",
+          "calorie_deficit": 10,
+          "protein": 7,
+          "food_groups": 5,
+          "fiber_energy_density": 7,
+          "food_quality": 7,
+          "sustainability": 9,
+          "intake_mid": 1716.0,
+          "intake_hi": 1839,
+          "intake_below_bmr": false,
+          "protein_mid": 76.0,
+          "n_foods": 12,
+          "total": 7.8,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 4791,
+          "cache_read_input_tokens": 17548,
+          "output_tokens": 2952,
+          "api_calls": 2,
+          "cost_cents": 4.33,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿肉",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "雞腿烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "青菜烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "炒高麗菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "status": "scored",
+          "calorie_deficit": 8,
+          "protein": 7,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1630.0,
+          "intake_hi": 1733,
+          "intake_below_bmr": false,
+          "protein_mid": 76.0,
+          "n_foods": 12,
+          "total": 6.9,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 4339,
+          "cache_read_input_tokens": 17548,
+          "output_tokens": 3185,
+          "api_calls": 2,
+          "cost_cents": 4.45,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿肉",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "雞腿烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "便當青菜烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "炒菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            }
+          ]
+        }
+      ]
+    },
+    "P01b": {
+      "meals": "早：無糖豆漿、茶葉蛋。\n午：雞腿便當，只吃雞腿和白飯，青菜沒吃。\n晚：白飯一碗、滷豆腐、炒高麗菜、燙地瓜葉。",
+      "runs": [
+        {
+          "run": 1,
+          "status": "scored",
+          "calorie_deficit": 6,
+          "protein": 7,
+          "food_groups": 4,
+          "fiber_energy_density": 4,
+          "food_quality": 7,
+          "sustainability": 7,
+          "intake_mid": 1510.0,
+          "intake_hi": 1640,
+          "intake_below_bmr": false,
+          "protein_mid": 71.5,
+          "n_foods": 10,
+          "total": 5.8,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 21668,
+          "output_tokens": 2949,
+          "api_calls": 2,
+          "cost_cents": 3.17,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "雞腿烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "炒菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "status": "scored",
+          "calorie_deficit": 8,
+          "protein": 7,
+          "food_groups": 4,
+          "fiber_energy_density": 5,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1589.0,
+          "intake_hi": 1705,
+          "intake_below_bmr": false,
+          "protein_mid": 74.5,
+          "n_foods": 12,
+          "total": 6.6,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 3673,
+          "cache_read_input_tokens": 17542,
+          "output_tokens": 2955,
+          "api_calls": 2,
+          "cost_cents": 4.05,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "雞腿烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "滷汁油脂與醬汁",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "炒菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "燙青菜淋油或醬",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "status": "scored",
+          "calorie_deficit": 6,
+          "protein": 4,
+          "food_groups": 4,
+          "fiber_energy_density": 4,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1481.0,
+          "intake_hi": 1612,
+          "intake_below_bmr": false,
+          "protein_mid": 69.0,
+          "n_foods": 10,
+          "total": 5.3,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 21215,
+          "output_tokens": 2934,
+          "api_calls": 2,
+          "cost_cents": 3.15,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "烹調用油（雞腿）",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "烹調用油（炒高麗菜）",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            }
+          ]
+        }
+      ]
+    },
+    "P02a": {
+      "meals": "早：無糖豆漿、茶葉蛋。\n午：雞腿便當（雞腿、白飯、三樣青菜，全部吃完）。\n下午：無糖綠茶一杯。\n晚：白飯一碗、滷豆腐、炒高麗菜、燙地瓜葉。",
+      "runs": [
+        {
+          "run": 1,
+          "status": "scored",
+          "calorie_deficit": 8,
+          "protein": 7,
+          "food_groups": 5,
+          "fiber_energy_density": 7,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1647.5,
+          "intake_hi": 1748,
+          "intake_below_bmr": false,
+          "protein_mid": 76.5,
+          "n_foods": 12,
+          "total": 7.1,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 21764,
+          "output_tokens": 3052,
+          "api_calls": 2,
+          "cost_cents": 3.27,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "無糖綠茶",
+              "source": "db",
+              "food_db_id": "O0701301",
+              "db_name": "綠茶茶湯"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "status": "scored",
+          "calorie_deficit": 8,
+          "protein": 7,
+          "food_groups": 5,
+          "fiber_energy_density": 7,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1654.5,
+          "intake_hi": 1770,
+          "intake_below_bmr": false,
+          "protein_mid": 75.5,
+          "n_foods": 12,
+          "total": 7.1,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 21764,
+          "output_tokens": 2863,
+          "api_calls": 2,
+          "cost_cents": 3.08,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "無糖綠茶",
+              "source": "db",
+              "food_db_id": "O0701301",
+              "db_name": "綠茶茶湯"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "status": "scored",
+          "calorie_deficit": 8,
+          "protein": 7,
+          "food_groups": 5,
+          "fiber_energy_density": 7,
+          "food_quality": 7,
+          "sustainability": 9,
+          "intake_mid": 1632.5,
+          "intake_hi": 1742,
+          "intake_below_bmr": false,
+          "protein_mid": 76.0,
+          "n_foods": 12,
+          "total": 7.2,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 4126,
+          "cache_read_input_tokens": 17578,
+          "output_tokens": 3059,
+          "api_calls": 2,
+          "cost_cents": 4.27,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿肉",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "便當青菜",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "便當烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "無糖綠茶",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "炒菜烹調用油與滷汁",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        }
+      ]
+    },
+    "P02b": {
+      "meals": "早：無糖豆漿、茶葉蛋。\n午：雞腿便當（雞腿、白飯、三樣青菜，全部吃完）。\n下午：全糖珍珠奶茶一杯。\n晚：白飯一碗、滷豆腐、炒高麗菜、燙地瓜葉。",
+      "runs": [
+        {
+          "run": 1,
+          "status": "scored",
+          "calorie_deficit": 6,
+          "protein": 7,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 5,
+          "sustainability": 8,
+          "intake_mid": 2135.0,
+          "intake_hi": 2308,
+          "intake_below_bmr": false,
+          "protein_mid": 76.5,
+          "n_foods": 12,
+          "total": 6.1,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 5665,
+          "cache_read_input_tokens": 17323,
+          "output_tokens": 3497,
+          "api_calls": 2,
+          "cost_cents": 5.09,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "便當青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "便當烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "全糖珍珠奶茶",
+              "source": "db",
+              "food_db_id": "O0702201",
+              "db_name": "珍珠奶茶(去冰,全糖)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "晚餐炒菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "status": "scored",
+          "calorie_deficit": 4,
+          "protein": 7,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 5,
+          "sustainability": 7,
+          "intake_mid": 2226.0,
+          "intake_hi": 2376,
+          "intake_below_bmr": false,
+          "protein_mid": 74.0,
+          "n_foods": 12,
+          "total": 5.5,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 22988,
+          "output_tokens": 3460,
+          "api_calls": 2,
+          "cost_cents": 3.69,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "便當烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "珍珠奶茶",
+              "source": "db",
+              "food_db_id": "O0702201",
+              "db_name": "珍珠奶茶(去冰,全糖)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "炒高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "燙地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "晚餐烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "status": "scored",
+          "calorie_deficit": 4,
+          "protein": 7,
+          "food_groups": 6,
+          "fiber_energy_density": 6,
+          "food_quality": 5,
+          "sustainability": 8,
+          "intake_mid": 2398.5,
+          "intake_hi": 2568,
+          "intake_below_bmr": false,
+          "protein_mid": 84.0,
+          "n_foods": 13,
+          "total": 5.7,
+          "input_tokens": 8,
+          "cache_creation_input_tokens": 969,
+          "cache_read_input_tokens": 37183,
+          "output_tokens": 3503,
+          "api_calls": 3,
+          "cost_cents": 4.12,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "雞腿烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "便當青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "青菜烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "全糖珍珠奶茶",
+              "source": "db",
+              "food_db_id": "O0702201",
+              "db_name": "珍珠奶茶(去冰,全糖)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "滷豆腐",
+              "source": "db",
+              "food_db_id": "R4700901",
+              "db_name": "傳統豆腐"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "炒高麗菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            }
+          ]
+        }
+      ]
+    },
+    "P03a": {
+      "meals": "早：無糖豆漿、茶葉蛋。\n午：雞腿便當（雞腿、白飯、三樣青菜，全部吃完）。\n晚：白飯一碗、烤雞腿、炒高麗菜、燙地瓜葉。",
+      "runs": [
+        {
+          "run": 1,
+          "status": "scored",
+          "calorie_deficit": 10,
+          "protein": 10,
+          "food_groups": 5,
+          "fiber_energy_density": 8,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1818.5,
+          "intake_hi": 1930,
+          "intake_below_bmr": false,
+          "protein_mid": 85.5,
+          "n_foods": 11,
+          "total": 8.5,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 4096,
+          "cache_read_input_tokens": 17304,
+          "output_tokens": 2798,
+          "api_calls": 2,
+          "cost_cents": 4.0,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "便當烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "烤雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "炒高麗菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "status": "scored",
+          "calorie_deficit": 10,
+          "protein": 10,
+          "food_groups": 4,
+          "fiber_energy_density": 6,
+          "food_quality": 7,
+          "sustainability": 7,
+          "intake_mid": 1928.0,
+          "intake_hi": 2079,
+          "intake_below_bmr": false,
+          "protein_mid": 91.5,
+          "n_foods": 11,
+          "total": 7.9,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 21400,
+          "output_tokens": 2755,
+          "api_calls": 2,
+          "cost_cents": 2.97,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "便當烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "炒高麗菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "status": "scored",
+          "calorie_deficit": 10,
+          "protein": 10,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1904.0,
+          "intake_hi": 2018,
+          "intake_below_bmr": false,
+          "protein_mid": 92.0,
+          "n_foods": 11,
+          "total": 8.2,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 21400,
+          "output_tokens": 2939,
+          "api_calls": 2,
+          "cost_cents": 3.15,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "烤雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        }
+      ]
+    },
+    "P03b": {
+      "meals": "早：無糖豆漿、茶葉蛋。\n午：雞腿便當（雞腿、白飯、三樣青菜，全部吃完）。\n晚：白飯一碗、炸雞排、炒高麗菜、燙地瓜葉。",
+      "runs": [
+        {
+          "run": 1,
+          "status": "scored",
+          "calorie_deficit": 8,
+          "protein": 10,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 6,
+          "sustainability": 8,
+          "intake_mid": 2018.5,
+          "intake_hi": 2150,
+          "intake_below_bmr": false,
+          "protein_mid": 95.5,
+          "n_foods": 11,
+          "total": 7.5,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 4550,
+          "cache_read_input_tokens": 17303,
+          "output_tokens": 2767,
+          "api_calls": 2,
+          "cost_cents": 4.08,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "炸雞排",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "status": "scored",
+          "calorie_deficit": 10,
+          "protein": 8,
+          "food_groups": 4,
+          "fiber_energy_density": 6,
+          "food_quality": 6,
+          "sustainability": 8,
+          "intake_mid": 1900.0,
+          "intake_hi": 2011,
+          "intake_below_bmr": false,
+          "protein_mid": 100.5,
+          "n_foods": 11,
+          "total": 7.5,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 4395,
+          "cache_read_input_tokens": 17546,
+          "output_tokens": 3138,
+          "api_calls": 2,
+          "cost_cents": 4.41,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404202",
+              "db_name": "清腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "炸雞排",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "高麗菜",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "status": "scored",
+          "calorie_deficit": 6,
+          "protein": 8,
+          "food_groups": 4,
+          "fiber_energy_density": 6,
+          "food_quality": 5,
+          "sustainability": 8,
+          "intake_mid": 2083.0,
+          "intake_hi": 2200,
+          "intake_below_bmr": false,
+          "protein_mid": 103.0,
+          "n_foods": 11,
+          "total": 6.2,
+          "input_tokens": 10,
+          "cache_creation_input_tokens": 5835,
+          "cache_read_input_tokens": 45555,
+          "output_tokens": 3423,
+          "api_calls": 4,
+          "cost_cents": 5.34,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)"
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)"
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)"
+            },
+            {
+              "name": "烹調用油",
+              "source": "db",
+              "food_db_id": "M1100101",
+              "db_name": "大豆油"
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯"
+            },
+            {
+              "name": "炸雞排",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值"
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉"
+            },
+            {
+              "name": "烹調用油",
+              "source": "db",
+              "food_db_id": "M1100101",
+              "db_name": "大豆油"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "base_id": "P01a",
+      "compare_id": "P01b",
+      "relation": {
+        "metric": "fiber_energy_density",
+        "direction": "less"
+      },
+      "base_values": [
+        6,
+        7,
+        6
+      ],
+      "compare_values": [
+        4,
+        5,
+        4
+      ],
+      "result": "pass",
+      "mean_a": 4.333333333333333,
+      "mean_b": 6.333333333333333,
+      "delta": -2.0,
+      "stdev_a": 0.5773502691896257,
+      "stdev_b": 0.5773502691896257,
+      "margin": 0.5773502691896257,
+      "n_a": 3,
+      "n_b": 3
+    },
+    {
+      "base_id": "P01a",
+      "compare_id": "P01b",
+      "relation": {
+        "metric": "protein_mid",
+        "direction": "less"
+      },
+      "base_values": [
+        78.0,
+        76.0,
+        76.0
+      ],
+      "compare_values": [
+        71.5,
+        74.5,
+        69.0
+      ],
+      "result": "pass",
+      "mean_a": 71.66666666666667,
+      "mean_b": 76.66666666666667,
+      "delta": -5.0,
+      "stdev_a": 2.753785273643051,
+      "stdev_b": 1.1547005383792515,
+      "margin": 1.9542429060111512,
+      "n_a": 3,
+      "n_b": 3
+    },
+    {
+      "base_id": "P02a",
+      "compare_id": "P02b",
+      "relation": {
+        "metric": "food_quality",
+        "direction": "less"
+      },
+      "base_values": [
+        7,
+        7,
+        7
+      ],
+      "compare_values": [
+        5,
+        5,
+        5
+      ],
+      "result": "pass",
+      "mean_a": 5,
+      "mean_b": 7,
+      "delta": -2,
+      "stdev_a": 0.0,
+      "stdev_b": 0.0,
+      "margin": 0.0,
+      "n_a": 3,
+      "n_b": 3
+    },
+    {
+      "base_id": "P02a",
+      "compare_id": "P02b",
+      "relation": {
+        "metric": "intake_mid",
+        "direction": "greater"
+      },
+      "base_values": [
+        1647.5,
+        1654.5,
+        1632.5
+      ],
+      "compare_values": [
+        2135.0,
+        2226.0,
+        2398.5
+      ],
+      "result": "pass",
+      "mean_a": 2253.1666666666665,
+      "mean_b": 1644.8333333333333,
+      "delta": 608.3333333333333,
+      "stdev_a": 133.83416355076656,
+      "stdev_b": 11.239810200058244,
+      "margin": 72.5369868754124,
+      "n_a": 3,
+      "n_b": 3
+    },
+    {
+      "base_id": "P03a",
+      "compare_id": "P03b",
+      "relation": {
+        "metric": "food_quality",
+        "direction": "less"
+      },
+      "base_values": [
+        7,
+        7,
+        7
+      ],
+      "compare_values": [
+        6,
+        6,
+        5
+      ],
+      "result": "pass",
+      "mean_a": 5.666666666666667,
+      "mean_b": 7,
+      "delta": -1.333333333333333,
+      "stdev_a": 0.5773502691896257,
+      "stdev_b": 0.0,
+      "margin": 0.28867513459481287,
+      "n_a": 3,
+      "n_b": 3
+    },
+    {
+      "base_id": "P03a",
+      "compare_id": "P03b",
+      "relation": {
+        "metric": "intake_mid",
+        "direction": "greater"
+      },
+      "base_values": [
+        1818.5,
+        1928.0,
+        1904.0
+      ],
+      "compare_values": [
+        2018.5,
+        1900.0,
+        2083.0
+      ],
+      "result": "pass",
+      "mean_a": 2000.5,
+      "mean_b": 1883.5,
+      "delta": 117.0,
+      "stdev_a": 92.81837102642989,
+      "stdev_b": 57.55649398634354,
+      "margin": 75.18743250638671,
+      "n_a": 3,
+      "n_b": 3
+    }
+  ]
+}
