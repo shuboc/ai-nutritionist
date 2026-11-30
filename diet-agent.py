@@ -627,7 +627,9 @@ def extract_metrics(result: dict) -> dict:
          "db_name": food_db_by_id[f["food_db_id"]]["name"] if f.get("food_db_id") else None,
          # 每項的熱量與份量, 用來分辨熱量差異來自哪一項、是份量還是每單位熱量
          "kcal_mid": round(f["kcal_mid"]) if f.get("kcal_mid") is not None else None,
-         "portion": f.get("portion_g") or f.get("portion_count")}
+         "portion": f.get("portion_g") or f.get("portion_count"),
+         # 資料庫蛋白質缺值、以 0 計算的項目(例如可樂), 見 scoring.item_totals
+         "protein_missing": f.get("protein_missing", False)}
         for f in result["foods"] or []
     ]
     return metrics

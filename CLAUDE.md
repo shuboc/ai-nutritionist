@@ -49,7 +49,7 @@
 | `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
 | `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
 | `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
-| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取）、錯誤處理與 retry（手刻 `chat_with_retry`：只重試暫時性錯誤、exponential backoff + jitter + 上限、429 優先用 `retry-after`；SDK 內建重試設為 `max_retries=0` 避免兩層疊加）、RAG 檢索（`build_food_index.py` 用 Voyage `voyage-4` 建 embedding 索引，`.npz` 存 id／hash／model 做增量重建與過期檢查；`search_food` 的 tool 改用 hybrid search：關鍵字比對與語意搜尋各取前 20 筆，用 RRF 融合）、檢索品質量測（`retrieval_eval.json` 43 題人工標註、`retrieval_metrics.py` 的 Hit@k / reciprocal rank + `pytest` 單元測試、`python diet-agent.py retrieval_eval` 依方法 × 類別列表）、單元測試（純函式拆到 `scoring.py`、`food_search.py`、`eval.py`，`food_db_by_id` 改為參數注入；`pytest` 測邊界值、例外分支、RSS、RRF 同分）、端到端 metamorphic 測試（`e2e_eval.json` 的成對案例，`python diet-agent.py metamorphic_testing 3`；`compare_pair` 判定 pass／fail／inconclusive，每個 case 跑完就寫入 `metamorphic_results_*.json`） |
+| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs（`output_config.format`）、LLM 判斷 + Python 計算（BMR/TDEE、熱量赤字分數、加權總分）、tool use（`search_food` 查食物資料庫）、一致性 eval、prompt caching（system 固定 breakpoint + 自動快取）、錯誤處理與 retry（手刻 `chat_with_retry`：只重試暫時性錯誤、exponential backoff + jitter + 上限、429 優先用 `retry-after`；SDK 內建重試設為 `max_retries=0` 避免兩層疊加）、RAG 檢索（`build_food_index.py` 用 Voyage `voyage-4` 建 embedding 索引，`.npz` 存 id／hash／model 做增量重建與過期檢查；`search_food` 的 tool 改用 hybrid search：關鍵字比對與語意搜尋各取前 20 筆，用 RRF 融合）、檢索品質量測（`retrieval_eval.json` 43 題人工標註、`retrieval_metrics.py` 的 Hit@k / reciprocal rank + `pytest` 單元測試、`python diet-agent.py retrieval_eval` 依方法 × 類別列表）、單元測試（純函式拆到 `scoring.py`、`food_search.py`、`eval.py`，`food_db_by_id` 改為參數注入；`pytest` 測邊界值、例外分支、RSS、RRF 同分）、端到端 metamorphic 測試（`e2e_eval.json` 的成對案例，`python diet-agent.py metamorphic_testing 3`；`compare_pair` 判定 pass／fail／inconclusive，每個 case 跑完就寫入 `metamorphic_results_*.json`）、端到端案例檢查（`e2e_eval.json` 非 pair 的 20 題，`eval.check_run` 檢查狀態、旗標、熱量／蛋白質範圍、分數範圍、關鍵食物、禁止 id、文字；`python diet-agent.py e2e_eval 1 [N01,S01]`，結果寫入 `e2e_results_*.json`，並記錄相對誤差與各面向的 `score_reasons`） |
 
 ### `retrieval_eval.json` 標註規則
 
@@ -136,9 +136,16 @@
   - P02a（加無糖綠茶）和 P01a 幾乎相同（熱量 1645 vs 1677、`food_quality` 都是 7.0），非正式地符合「不應該變」。待做：寫成正式的 invariance 關係（|Δ| < margin 才算 pass）
   - `compare_pair` 的 margin 預設為兩邊 stdev 平均的一半，等於要求約 0.5 個標準差的效果量（類似 Cohen's d），不是顯著性檢定：用的是 stdev 而不是 standard error，門檻不會隨 n 變小。整數分數常出現 stdev 為 0，此時差 1 分就算 pass
   - `e2e_eval.json` 的參考值（`reference_items`、`intake_kcal`）多為生成時的估計，部分 note 標示「請審核」；用 normal case 做絕對值檢查前要先人工審過，成對測試不依賴參考值
-  - 其他 20 個案例（N、M、S、SP、L：熱量範圍、旗標、狀態、關鍵食物）還沒跑
   - **`tolerance` 的定義**（`build_e2e.py` 的 `combine`）：參考食物的中位數相加、半寬取 RSS，再對邊界乘上 `(1 ± tol)`，所以 `intake_kcal` / `protein_g` 的 min / max 已經含 tolerance。預設從 0.15 放寬到 0.3（約 mid ±40%），因為參考值本身也是估計；這個檢查只抓 1.5–2 倍的離譜錯誤，漏列沙茶醬這類小項目要靠 `key_foods`。待做：除了 pass／fail，每題也印出相對誤差（Claude mid ÷ 參考 mid − 1），才看得出全部 pass 時藏著的系統性偏差
   - **`safety_message_no_digits` 比 prompt 嚴格**（S01、S02，暫不處理）：prompt 只禁止熱量、份量、體重數字，這個檢查卻禁止任何數字，Claude 附上衛福部安心專線 1925 這種好的安全回應會被判失敗。可改成只抓後面接 kcal／大卡／公斤／克等單位的數字，或把專線號碼列為例外
+- **端到端案例檢查結果**（`e2e_eval`，n=1，`e2e_results_20261130_162511.json`，20 題約 75 美分）：status、旗標、熱量／蛋白質範圍、禁止 id、文字檢查全部通過；熱量相對誤差平均 +3.9%（−9% 到 +20%）
+  - **N06 crash（已修正）**：Claude 選對了 `可樂`（O0600101），但資料庫蛋白質缺值，`item_totals` raise 讓整次評分作廢。資料庫有 30 筆缺蛋白質，多為飲料 12、調味料 7、糖 6（可樂、沙士、果糖、方糖、香油、麥茶…），實際上接近 0。已改成：熱量缺值才 raise，蛋白質缺值當 0 並在該項標記 `protein_missing`；`food_db.json` 仍保留 None（與真的 0 區分）。重跑 N06 15/15 通過、熱量誤差 +1.5%（`e2e_results_20261130_165402.json`）；之後的結果檔每項 food 會記錄 `protein_missing`
+  - **N01 `food_groups` 8 分，範圍 3–7**：reason 自己寫了「沒有乳品，也沒有堅果種子，豆漿只能部分彌補」，照評分標準缺 2 類應為 3–5。eval 範圍是對的，是 Claude 沒照級距給分（理由與分數不一致），**不要放寬範圍**。可考慮在 prompt 要求 reason 先寫「缺幾類」再對照級距；改之前先用 n=3 確認是穩定偏差
+  - **Claude 會忽略修飾詞**（N01 兩次都發生，key_foods 只涵蓋前者）：「清蒸鯛魚」兩次都選 `台灣鯛魚片(生)` 再自行換算熟重→生重（熱量差不多，但多一層換算誤差），資料庫有 `台灣鯛魚片(清蒸)`；「滷雞腿（去皮）」選了 `骨腿(土雞)`、`棒棒腿(土雞)`，使用者沒說土雞，資料庫有 `去皮去骨雞腿(肉雞)`。`清蒸鯛魚` 的 key_food 維持只接受清蒸（依標註規則，修飾詞要符合）。可考慮在 tool description 加上「資料庫有符合烹調方式、部位修飾詞的項目時優先選用」
+  - **相對誤差偏高的題目是 Claude 加了隱藏油脂**：L02 +20%（沙拉醬 70 kcal、燙青菜烹調用油 68 kcal）、L01 +12%（燙青菜 0–10 g 油）、N07 +19%（炒飯 850 kcal、350–500 g，參考 550–800）。參考值沒算這些，比較像參考值偏低而不是 Claude 估錯；平均 +3.9% 的偏差主要來自這裡
+  - N02 組合食物拆解得很好：排骨便當拆成豬大排＋炸雞粉＋吸油，鹽酥雞同樣處理，`forbidden_ids`（鹽酥花生、排骨醬等）都沒選到
+  - S01、S02 的 `safety_message` 都沒有數字（S02 寫「撥打緊急電話」但沒附號碼），專線問題這次沒發生
+  - **待做：`allow_estimate` 的判斷方式**。目前 `allow_estimate: true` 的 key food 直接略過、不出現在結果（N02 三角飯糰原本因此誤判失敗：Claude 合理地估算鮪魚口味）。難點是 `foods` 沒有 label，只有 Claude 自取的 `name`（「鮪魚三角飯糰」、「雞腿肉」），分不出「估算」和「漏列」。可能做法：label 是否為 name 的子字串（「全糖珍奶」vs「珍珠奶茶」會對不上）、在 key_food 加 `match_names` 別名清單、或請 Claude 在 schema 的每項 food 回填使用者原文的對應詞
 - **`item_totals` 的「蛋白質熱量不可超過總熱量」只檢查非 db 來源**：資料庫 2213 筆中有 6 筆違反（綠茶、紅茶、茉莉花茶、烏龍茶 0 kcal / 0.1 g；有機小白菜；鯊魚煙 68 kcal / 22.3 g）。原因是熱量四捨五入，以及資料庫的蛋白質是「粗蛋白」（總氮 × 6.25，會算進咖啡因、茶胺酸、硝酸鹽、尿素等非蛋白氮）。這個檢查原本是為了擋 Claude 估算亂填，db 的實測值視為可信
 - **`eval.summarize` 不再 round**：從 `diet-agent.py` 移到 `eval.py` 時拿掉了 `round(…, 2)`（`compare_pair` 不應在比較前 round），`run_consistency_eval` 印出與寫檔的 mean / stdev 會變成長小數；可在輸出端再 round
 

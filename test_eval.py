@@ -245,6 +245,15 @@ def test_check_run_key_foods_named_by_label():
     }
 
 
+def test_check_run_key_foods_skip_allow_estimate():
+    # N02 三角飯糰：Claude 自行估算是合理的；判斷方式決定前略過，不出現在結果
+    expected = {"key_foods": [
+        {"label": "三角飯糰", "accept_ids": ["R0300101"], "allow_estimate": True},
+        {"label": "茶葉蛋", "accept_ids": ["K0112101"], "allow_estimate": False},
+    ]}
+    assert check_run(expected, make_run()) == {"key_food:茶葉蛋": True}
+
+
 def test_check_run_key_foods_empty_foods():
     expected = {"key_foods": [{"label": "茶葉蛋", "accept_ids": ["K0112101"], "allow_estimate": False}]}
     assert check_run(expected, make_run(foods=[])) == {"key_food:茶葉蛋": False}

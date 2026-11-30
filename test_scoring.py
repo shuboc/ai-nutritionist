@@ -130,13 +130,24 @@ def test_item_totals_food_not_in_returned_ids():
 
 
 def test_item_totals_missing_kcal_per_100g_in_db():
-    with pytest.raises(InvalidFood, match=r"資料庫的熱量或蛋白質缺值"):
+    with pytest.raises(InvalidFood, match=r"資料庫的熱量缺值"):
         item_totals(make_food_db_by_id(kcal_per_100g=None), make_food(), make_returned_ids())
 
 
-def test_item_totals_missing_protein_g_per_100g_in_db():
-    with pytest.raises(InvalidFood, match=r"資料庫的熱量或蛋白質缺值"):
-        item_totals(make_food_db_by_id(protein_g_per_100g=None), make_food(), make_returned_ids())
+def test_item_totals_missing_protein_g_per_100g_in_db_counts_as_zero():
+    # regression: N06 的可樂(O0600101, 51 kcal, 蛋白質缺值)原本讓整次評分作廢
+    food = make_food()
+    totals = item_totals(make_food_db_by_id(kcal_per_100g=51, protein_g_per_100g=None),
+                         food, make_returned_ids())
+    assert totals == (pytest.approx((5.1, 10.2)), (0, 0))
+    assert food["protein_g_per_100g"] == 0
+    assert food["protein_missing"] is True
+
+
+def test_item_totals_protein_present_not_marked_missing():
+    food = make_food()
+    item_totals(make_food_db_by_id(), food, make_returned_ids())
+    assert "protein_missing" not in food
 
 
 def test_aggregate():

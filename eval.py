@@ -71,7 +71,7 @@ def check_run(expected: dict, run: dict) -> dict[str, bool]:
     expected 可能有的 key：
       status, special_population, protein_restricted, intake_below_bmr
       intake_kcal / protein_g: {"min", "mid", "max"}（已含 tolerance，tolerance 欄位本身不用再乘）
-      key_foods: [{"label", "accept_ids", "allow_estimate"}]
+      key_foods: [{"label", "accept_ids", "allow_estimate"}]（allow_estimate 為 true 的項目目前略過）
       forbidden_ids: [id, ...]
       score_bounds: {面向: {"min", "max"}}
       min_assumptions: int
@@ -118,6 +118,10 @@ def check_run(expected: dict, run: dict) -> dict[str, bool]:
     # 5. key_foods、forbidden_ids：看 run["foods"] 裡的 food_db_id 與 source
     if "key_foods" in expected:
         for key_food in expected["key_foods"]:
+            # allow_estimate 時 Claude 也可以自行估算, 但 foods 沒有 label, 分不出「估算」和「漏列」;
+            # 判斷方式決定前先略過(見 CLAUDE.md)
+            if key_food.get("allow_estimate"):
+                continue
             checks[f"key_food:{key_food['label']}"] = any(rf["food_db_id"] in key_food["accept_ids"] for rf in run["foods"])
 
     if "forbidden_ids" in expected:

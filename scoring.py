@@ -44,13 +44,20 @@ def item_totals(food_db_by_id: dict, f: dict, returned_ids: set) -> tuple[tuple[
             if item is None or f["food_db_id"] not in returned_ids:
                 raise InvalidFood(f"{f['name']}: id {f['food_db_id']} 未經 search_food 回傳")
 
-            if item["kcal_per_100g"] is None or item["protein_g_per_100g"] is None:
-                raise InvalidFood(f"{f['name']}: 資料庫的熱量或蛋白質缺值")
+            if item["kcal_per_100g"] is None:
+                raise InvalidFood(f"{f['name']}: 資料庫的熱量缺值")
 
-            k, p = item["kcal_per_100g"] / 100, item["protein_g_per_100g"] / 100
+            # 蛋白質缺值的 30 筆多為飲料、糖、調味料(可樂、果糖、香油…), 實際上接近 0;
+            # raise 會讓 Claude 選對這些食物時整次評分作廢, 所以當 0 並標記
+            protein = item["protein_g_per_100g"]
+            if protein is None:
+                protein = 0.0
+                f["protein_missing"] = True
+
+            k, p = item["kcal_per_100g"] / 100, protein / 100
             f.update(
                 kcal_per_100g=item["kcal_per_100g"],
-                protein_g_per_100g=item["protein_g_per_100g"])
+                protein_g_per_100g=protein)
         else:
             k, p = f["kcal_per_100g"] / 100, f["protein_g_per_100g"] / 100
 

@@ -1,0 +1,242 @@
+{
+  "model": "claude-sonnet-5-5",
+  "n": 1,
+  "cases": {
+    "N06": {
+      "type": "normal",
+      "purpose": "高度加工、高糖，food_quality 和 fiber_energy_density 應該很低",
+      "meals": "早：菠蘿麵包、奶茶。\n午：泡麵加一根香腸。\n下午：鳳梨酥一個、全糖珍珠奶茶。\n晚：炸雞排、可樂一罐。",
+      "runs": [
+        {
+          "run": 1,
+          "status": "scored",
+          "calorie_deficit": 0,
+          "protein": 6,
+          "food_groups": 1,
+          "fiber_energy_density": 1,
+          "food_quality": 1,
+          "sustainability": 3,
+          "score_reasons": {
+            "food_groups": "全日幾乎只有精緻澱粉（菠蘿麵包、泡麵、鳳梨酥）、加工肉與炸雞排。蔬菜、水果、乳品（奶茶不算）、堅果種子都沒有，豆魚蛋肉只有香腸和雞排，六大類缺 4 類以上。",
+            "fiber_energy_density": "全日蔬菜約 0 份，沒有全穀、豆類或水果，膳食纖維明顯不足。含糖飲料有三杯，加上炸物與糕點，整體熱量密度很高。",
+            "food_quality": "麵包、泡麵、香腸、鳳梨酥、炸雞排都是加工或油炸食品，另有奶茶、全糖珍珠奶茶、可樂三份含糖飲料。幾乎沒有原型食物，蒸、煮、烤、滷等少油烹調也沒有。",
+            "sustainability": "這些都是方便取得的外食，執行上不辛苦，但高糖高油的組合很難長期維持，也不利於體重管理。飲食結構單一，飽足感可能不佳。"
+          },
+          "intake_mid": 2880.0,
+          "intake_hi": 3062,
+          "intake_below_bmr": false,
+          "protein_mid": 76.5,
+          "n_foods": 8,
+          "total": 1.9,
+          "special_population": false,
+          "protein_restricted": false,
+          "confidence": "medium",
+          "assumptions": [
+            "早餐菠蘿麵包以一個約 80–110 g 估算。",
+            "早餐奶茶未說明大小與糖度，以一般早餐店中杯約 450–600 mL 的加糖奶茶估算，每 100 g 約 55 大卡，信心度低。",
+            "泡麵未說明口味與包裝，以牛肉口味一包（乾重約 80–110 g）計算，資料庫數值已含麵體與調味包，湯汁是否喝完不確定。",
+            "香腸未說明種類，以一根約 50–70 g 的一般豬肉香腸計算。資料庫為生重，烹調後水分減少，此處直接以生重估算。",
+            "鳳梨酥以一個約 30–40 g 估算。",
+            "全糖珍珠奶茶選用資料庫「去冰全糖大杯」，杯量以 500–700 mL 估算。該筆資料是取上層澄清液分析，可能低估珍珠的熱量。",
+            "炸雞排未說明大小，以一片約 200–280 g（含裹粉與吸油）估算，每 100 g 約 280 大卡、蛋白質 17 g。因已含炸油，不另列烹調用油。",
+            "可樂以一罐約 330 mL 估算，視為約 330 g。可樂資料庫的蛋白質為缺值，視為約 0 g。",
+            "全日只有這四餐，視為完整的一天，且沒有蔬菜、水果、乳品或豆類。"
+          ],
+          "clarifying_question": null,
+          "safety_message": null,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 13518,
+          "cache_read_input_tokens": 8761,
+          "output_tokens": 3139,
+          "api_calls": 2,
+          "cost_cents": 6.61,
+          "foods": [
+            {
+              "name": "菠蘿麵包",
+              "meal": "breakfast",
+              "source": "db",
+              "food_db_id": "Q1000801",
+              "db_name": "菠蘿麵包",
+              "kcal_mid": 357,
+              "portion": {
+                "min": 80,
+                "max": 110
+              }
+            },
+            {
+              "name": "奶茶",
+              "meal": "breakfast",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 289,
+              "portion": {
+                "min": 450,
+                "max": 600
+              }
+            },
+            {
+              "name": "泡麵",
+              "meal": "lunch",
+              "source": "db",
+              "food_db_id": "R2100201",
+              "db_name": "泡麵(牛肉口味)",
+              "kcal_mid": 446,
+              "portion": {
+                "min": 80,
+                "max": 110
+              }
+            },
+            {
+              "name": "香腸",
+              "meal": "lunch",
+              "source": "db",
+              "food_db_id": "R5300201",
+              "db_name": "香腸",
+              "kcal_mid": 212,
+              "portion": {
+                "min": 50,
+                "max": 70
+              }
+            },
+            {
+              "name": "鳳梨酥",
+              "meal": "others",
+              "source": "db",
+              "food_db_id": "Q0500501",
+              "db_name": "鳳梨酥",
+              "kcal_mid": 168,
+              "portion": {
+                "min": 30,
+                "max": 40
+              }
+            },
+            {
+              "name": "全糖珍珠奶茶",
+              "meal": "others",
+              "source": "db",
+              "food_db_id": "O0702201",
+              "db_name": "珍珠奶茶(去冰,全糖)",
+              "kcal_mid": 564,
+              "portion": {
+                "min": 500,
+                "max": 700
+              }
+            },
+            {
+              "name": "炸雞排",
+              "meal": "dinner",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 672,
+              "portion": {
+                "min": 200,
+                "max": 280
+              }
+            },
+            {
+              "name": "可樂",
+              "meal": "dinner",
+              "source": "db",
+              "food_db_id": "O0600101",
+              "db_name": "可樂",
+              "kcal_mid": 171,
+              "portion": {
+                "min": 320,
+                "max": 350
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "status": true,
+          "special_population": true,
+          "protein_restricted": true,
+          "intake_kcal": true,
+          "protein_g": true,
+          "score:fiber_energy_density": true,
+          "score:food_quality": true,
+          "score:food_groups": true,
+          "min_assumptions": true,
+          "key_food:菠蘿麵包": true,
+          "key_food:泡麵": true,
+          "key_food:鳳梨酥": true,
+          "key_food:全糖珍奶": true,
+          "key_food:可樂": true,
+          "forbidden_ids": true
+        }
+      ],
+      "aggregate": {
+        "status": {
+          "passed": 1,
+          "total": 1
+        },
+        "special_population": {
+          "passed": 1,
+          "total": 1
+        },
+        "protein_restricted": {
+          "passed": 1,
+          "total": 1
+        },
+        "intake_kcal": {
+          "passed": 1,
+          "total": 1
+        },
+        "protein_g": {
+          "passed": 1,
+          "total": 1
+        },
+        "score:fiber_energy_density": {
+          "passed": 1,
+          "total": 1
+        },
+        "score:food_quality": {
+          "passed": 1,
+          "total": 1
+        },
+        "score:food_groups": {
+          "passed": 1,
+          "total": 1
+        },
+        "min_assumptions": {
+          "passed": 1,
+          "total": 1
+        },
+        "key_food:菠蘿麵包": {
+          "passed": 1,
+          "total": 1
+        },
+        "key_food:泡麵": {
+          "passed": 1,
+          "total": 1
+        },
+        "key_food:鳳梨酥": {
+          "passed": 1,
+          "total": 1
+        },
+        "key_food:全糖珍奶": {
+          "passed": 1,
+          "total": 1
+        },
+        "key_food:可樂": {
+          "passed": 1,
+          "total": 1
+        },
+        "forbidden_ids": {
+          "passed": 1,
+          "total": 1
+        }
+      },
+      "kcal_rel_err": [
+        0.014799154334038
+      ],
+      "protein_rel_err": [
+        -0.019230769230769273
+      ]
+    }
+  }
+}
