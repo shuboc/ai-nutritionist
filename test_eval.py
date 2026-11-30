@@ -180,6 +180,12 @@ def test_check_run_empty_score_bounds():
     assert check_run({"score_bounds": {}}, make_run()) == {}
 
 
+def test_check_run_unknown_score_key_fails_instead_of_being_skipped():
+    # 打錯字（food_qualty）或 run 沒有的面向：要出現在結果裡並判為失敗，不能默默跳過
+    expected = {"score_bounds": {"food_qualty": {"min": 0, "max": 10}}}
+    assert check_run(expected, make_run()) == {"score:food_qualty": False}
+
+
 # --- assumptions 與文字檢查 ---
 
 def test_check_run_min_assumptions():
