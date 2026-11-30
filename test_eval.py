@@ -267,3 +267,47 @@ def test_check_run_full_case_does_not_crash_without_optional_keys():
     assert check_run(expected, run) == {"status": True, "special_population": True,
                                         "protein_restricted": True,
                                         "clarifying_question_not_empty": True}
+
+
+# ---------- runner 用的彙總函式 ----------
+from eval import aggregate_checks, check_category, relative_error
+
+
+def test_aggregate_checks_counts_per_name():
+    results = [
+        {"status": True, "intake_kcal": True, "key_food:茶葉蛋": False},
+        {"status": True, "intake_kcal": False, "key_food:茶葉蛋": False},
+        {"status": False},  # status 不符時 check_run 只回傳 status
+    ]
+    assert aggregate_checks(results) == {
+        "status": {"passed": 2, "total": 3},
+        "intake_kcal": {"passed": 1, "total": 2},
+        "key_food:茶葉蛋": {"passed": 0, "total": 2},
+    }
+
+
+def test_aggregate_checks_empty():
+    assert aggregate_checks([]) == {}
+    assert aggregate_checks([{}]) == {}
+
+
+@pytest.mark.parametrize("name, category", [
+    ("status", "status"),
+    ("key_food:茶葉蛋", "key_food"),
+    ("score:food_quality", "score"),
+    ("safety_message_no_digits", "safety_message_no_digits"),
+])
+def test_check_category(name, category):
+    assert check_category(name) == category
+
+
+@pytest.mark.parametrize("actual, reference, expected", [
+    (110, 100, 0.1),
+    (90, 100, -0.1),
+    (100, 100, 0.0),
+    (None, 100, None),
+    (100, None, None),
+    (100, 0, None),
+])
+def test_relative_error(actual, reference, expected):
+    assert relative_error(actual, reference) == pytest.approx(expected)

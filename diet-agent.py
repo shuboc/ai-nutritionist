@@ -18,7 +18,8 @@ import voyageai
 import numpy as np
 
 from build_food_index import MODEL, load_embeddings, to_text
-from eval import compare_pair, summarize
+from eval import (aggregate_checks, check_category, check_run, compare_pair,
+                  relative_error, summarize)
 from food_search import rrf_merge
 from retrieval_metrics import get_hit_at_k, get_rr
 from scoring import InvalidFood, aggregate, calc_bmr, calorie_score, protein_score
@@ -728,6 +729,87 @@ def run_metamorphic_testing(n: int = 3, out_path: str | None = None,
     return report
 
 
+def print_e2e_case_row(case_id: str, case_type: str, entry: dict):
+    agg = entry["aggregate"]
+    n_checks = sum(a["total"] for a in agg.values())
+    n_passed = sum(a["passed"] for a in agg.values())
+    # 列出有失敗過的檢查, 例如 key_food:茶葉蛋(1/3) 代表 3 次中通過 1 次
+    failed = [f"{name}({a['passed']}/{a['total']})" for name, a in agg.items()
+              if a["passed"] < a["total"]]
+    errs = [e for e in entry["kcal_rel_err"] if e is not None]
+    err = f"{sum(errs) / len(errs):+.0%}" if errs else "-"
+    print(f"{case_id:<6}{case_type:<20}{n_passed:>4}/{n_checks:<4}{err:>8}  {', '.join(failed) or 'all pass'}")
+
+
+def run_e2e_eval(n: int = 1, out_path: str | None = None,
+                 only: list[str] | None = None) -> dict:
+    """跑 e2e_eval.json 裡非 pair 的案例, 用 check_run 檢查每次評分。"""
+    with open("e2e_eval.json", "r", encoding="utf-8") as f:
+        cases = [c for c in json.load(f) if c["type"] != "pair"]
+    if only:
+        cases = [c for c in cases if c["case_id"] in only]
+
+    if out_path is None:
+        out_path = f"e2e_results_{datetime.now():%Y%m%d_%H%M%S}.json"
+    report = {"model": model, "n": n, "cases": {}}
+
+    def save():
+        # 每跑完一個 case 就覆寫一次, 中途中斷也保留已付費的結果
+        with open(out_path, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+
+    header = f"{'case':<6}{'type':<20}{'passed':>9}{'kcal誤差':>7}  failed checks (通過/次數)"
+    for case in cases:
+        print(f"\n=== {case['case_id']} ({case['type']}) ===")
+        expected = case["expected"]
+        runs = evaluate_n_times(case["profile"], case["meals"], n)
+        checks = [check_run(expected, run) for run in runs]
+        ref_kcal = (expected.get("intake_kcal") or {}).get("mid")
+        ref_prot = (expected.get("protein_g") or {}).get("mid")
+        entry = {
+            "type": case["type"],
+            "purpose": case["purpose"],
+            "meals": case["meals"],
+            "runs": runs,
+            "checks": checks,
+            "aggregate": aggregate_checks(checks),
+            # 相對誤差 = Claude mid / 參考 mid - 1;全部 pass 時看得出系統性偏差
+            "kcal_rel_err": [relative_error(r.get("intake_mid"), ref_kcal) for r in runs],
+            "protein_rel_err": [relative_error(r.get("protein_mid"), ref_prot) for r in runs],
+        }
+        report["cases"][case["case_id"]] = entry
+        save()
+        print(header)
+        print_e2e_case_row(case["case_id"], case["type"], entry)
+
+    print("\n===== Summary: 每個案例 =====")
+    print(header)
+    for case_id, entry in report["cases"].items():
+        print_e2e_case_row(case_id, entry["type"], entry)
+
+    # 依檢查類別彙總:哪一種檢查最常失敗
+    by_category: dict[str, dict] = {}
+    for entry in report["cases"].values():
+        for name, a in entry["aggregate"].items():
+            c = by_category.setdefault(check_category(name), {"passed": 0, "total": 0})
+            c["passed"] += a["passed"]
+            c["total"] += a["total"]
+    print("\n===== Summary: 每種檢查 =====")
+    print(f"{'category':<32}{'passed':>8}{'rate':>8}")
+    for cat, c in sorted(by_category.items(), key=lambda kv: kv[1]["passed"] / kv[1]["total"]):
+        print(f"{cat:<32}{c['passed']:>4}/{c['total']:<4}{c['passed'] / c['total']:>7.0%}")
+
+    all_errs = [e for entry in report["cases"].values() for e in entry["kcal_rel_err"] if e is not None]
+    if all_errs:
+        print(f"\n熱量相對誤差(所有 scored run, n={len(all_errs)}):"
+              f"平均 {mean(all_errs):+.1%}, 最小 {min(all_errs):+.1%}, 最大 {max(all_errs):+.1%}")
+    total_cents = sum(r.get("cost_cents", 0)
+                      for entry in report["cases"].values() for r in entry["runs"])
+    print(f"成功的評分共花費約 {total_cents:.1f} 美分(失敗的評分沒有記錄 usage)")
+    print(f"結果已寫入 {out_path}")
+    return report
+
+
 def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
                          out_path: str = "diet_eval_results.json") -> dict:
     runs = []
@@ -976,6 +1058,8 @@ if __name__ == "__main__":
     # python diet-agent.py retrieval_eval -> 比較各種搜尋方法的檢索品質
     # python diet-agent.py metamorphic_testing 3 -> 測試不同成對測試案例是否往想要的方向變化
     # python diet-agent.py metamorphic_testing 3 P03b -> 只跑指定的成對案例(逗號分隔)
+    # python diet-agent.py e2e_eval 1 -> 用 e2e_eval.json 的非 pair 案例檢查狀態、旗標、熱量、關鍵食物等
+    # python diet-agent.py e2e_eval 1 N01,S01 -> 只跑指定的案例(逗號分隔)
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)
@@ -1150,6 +1234,10 @@ if __name__ == "__main__":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 2
         only = sys.argv[3].split(",") if len(sys.argv) > 3 else None
         run_metamorphic_testing(n, only=only)
+    elif len(sys.argv) > 1 and sys.argv[1] == "e2e_eval":
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+        only = sys.argv[3].split(",") if len(sys.argv) > 3 else None
+        run_e2e_eval(n, only=only)
     else:
         final_result = evaluate_once(profile, meals_text)
         print(json.dumps(final_result, ensure_ascii=False, indent=2))

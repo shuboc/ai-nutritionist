@@ -99,11 +99,10 @@ def check_run(expected: dict, run: dict) -> dict[str, bool]:
 
     # 3. score_bounds：每個面向一個檢查，例如 "score:food_quality"
     if "score_bounds" in expected:
-        for score in expected["score_bounds"].keys():
-            if score in expected["score_bounds"]:
-                hi = expected["score_bounds"][score]["max"]
-                lo = expected["score_bounds"][score]["min"]
-                checks[f"score:{score}"] = run.get(score) is not None and (lo <= run.get(score) <= hi)
+        for score, bounds in expected["score_bounds"].items():
+            hi = bounds["max"]
+            lo = bounds["min"]
+            checks[f"score:{score}"] = run.get(score) is not None and (lo <= run.get(score) <= hi)
 
     # 4. min_assumptions、text_checks
     if "min_assumptions" in expected:
@@ -125,3 +124,31 @@ def check_run(expected: dict, run: dict) -> dict[str, bool]:
         checks["forbidden_ids"] = not any(food["food_db_id"] in expected["forbidden_ids"] for food in run["foods"])
 
     return checks
+
+
+def aggregate_checks(check_results: list[dict[str, bool]]) -> dict[str, dict]:
+    """把多次 check_run 的結果合併成 {檢查名稱: {"passed": 通過次數, "total": 檢查次數}}。
+
+    某次 run 沒有出現的檢查（例如 status 不符而提早返回）不計入該檢查的 total，
+    所以 status 失敗不會讓其他檢查的通過率看起來更差；status 本身會反映這次失敗。
+    順序依第一次出現的順序。
+    """
+    agg: dict[str, dict] = {}
+    for checks in check_results:
+        for name, passed in checks.items():
+            entry = agg.setdefault(name, {"passed": 0, "total": 0})
+            entry["total"] += 1
+            entry["passed"] += int(passed)
+    return agg
+
+
+def check_category(name: str) -> str:
+    """檢查名稱的類別：'key_food:茶葉蛋' -> 'key_food'，'status' -> 'status'。"""
+    return name.split(":", 1)[0]
+
+
+def relative_error(actual: float | None, reference: float | None) -> float | None:
+    """actual / reference - 1；任一邊缺值或 reference 為 0 時回傳 None。"""
+    if actual is None or not reference:
+        return None
+    return actual / reference - 1

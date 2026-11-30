@@ -15,3 +15,4 @@ food_db_embds.npz
 
 # metamorphic_testing 每次執行產生的結果(CLAUDE.md 引用的那份另外用 git add -f 加入)
 metamorphic_results_*.json
+e2e_results_*.json
