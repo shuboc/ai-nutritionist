@@ -297,16 +297,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1194,
+        "min": 983,
         "mid": 1520,
-        "max": 1880
+        "max": 2126
       },
       "protein_g": {
-        "min": 74,
+        "min": 61,
         "mid": 95,
-        "max": 120
+        "max": 135
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "無糖豆漿",
@@ -511,16 +511,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 2040,
+        "min": 1680,
         "mid": 2638,
-        "max": 3308
+        "max": 3739
       },
       "protein_g": {
-        "min": 84,
+        "min": 69,
         "mid": 111,
-        "max": 141
+        "max": 160
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "三角飯糰",
@@ -697,16 +697,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1416,
+        "min": 1166,
         "mid": 1816,
-        "max": 2260
+        "max": 2555
       },
       "protein_g": {
-        "min": 48,
+        "min": 39,
         "mid": 62,
-        "max": 78
+        "max": 89
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "水餃",
@@ -981,16 +981,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1301,
+        "min": 1072,
         "mid": 1657,
-        "max": 2050
+        "max": 2318
       },
       "protein_g": {
-        "min": 105,
+        "min": 87,
         "mid": 136,
-        "max": 171
+        "max": 193
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "燕麥片",
@@ -1257,16 +1257,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1105,
+        "min": 910,
         "mid": 1408,
-        "max": 1742
+        "max": 1969
       },
       "protein_g": {
-        "min": 55,
+        "min": 45,
         "mid": 70,
-        "max": 87
+        "max": 98
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "饅頭",
@@ -1476,16 +1476,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 2270,
+        "min": 1870,
         "mid": 2838,
-        "max": 3456
+        "max": 3907
       },
       "protein_g": {
-        "min": 57,
+        "min": 47,
         "mid": 78,
-        "max": 101
+        "max": 115
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "菠蘿麵包",
@@ -1674,16 +1674,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1331,
+        "min": 1096,
         "mid": 1728,
-        "max": 2174
+        "max": 2457
       },
       "protein_g": {
-        "min": 53,
+        "min": 43,
         "mid": 69,
-        "max": 88
+        "max": 100
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "白吐司",
@@ -1869,16 +1869,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1306,
+        "min": 1075,
         "mid": 1700,
-        "max": 2142
+        "max": 2422
       },
       "protein_g": {
-        "min": 46,
+        "min": 38,
         "mid": 61,
-        "max": 78
+        "max": 88
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "飯糰",
@@ -2256,16 +2256,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1155,
+        "min": 951,
         "mid": 1488,
-        "max": 1860
+        "max": 2102
       },
       "protein_g": {
-        "min": 70,
+        "min": 57,
         "mid": 92,
-        "max": 118
+        "max": 134
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "雞胸肉",
@@ -2555,16 +2555,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1311,
+        "min": 1080,
         "mid": 1672,
-        "max": 2070
+        "max": 2340
       },
       "protein_g": {
-        "min": 60,
+        "min": 50,
         "mid": 77,
-        "max": 96
+        "max": 109
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "無糖豆漿",
@@ -2787,16 +2787,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1209,
+        "min": 996,
         "mid": 1548,
-        "max": 1923
+        "max": 2174
       },
       "protein_g": {
-        "min": 58,
+        "min": 48,
         "mid": 75,
-        "max": 94
+        "max": 106
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "無糖豆漿",
@@ -3084,16 +3084,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1311,
+        "min": 1080,
         "mid": 1672,
-        "max": 2070
+        "max": 2340
       },
       "protein_g": {
-        "min": 61,
+        "min": 50,
         "mid": 78,
-        "max": 97
+        "max": 110
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "無糖豆漿",
@@ -3379,16 +3379,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1886,
+        "min": 1553,
         "mid": 2348,
-        "max": 2850
+        "max": 3222
       },
       "protein_g": {
-        "min": 61,
+        "min": 51,
         "mid": 79,
-        "max": 98
+        "max": 111
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "無糖豆漿",
@@ -3650,16 +3650,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1410,
+        "min": 1161,
         "mid": 1798,
-        "max": 2228
+        "max": 2519
       },
       "protein_g": {
-        "min": 70,
+        "min": 58,
         "mid": 91,
-        "max": 113
+        "max": 128
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "無糖豆漿",
@@ -3900,16 +3900,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1688,
+        "min": 1390,
         "mid": 2163,
-        "max": 2691
+        "max": 3043
       },
       "protein_g": {
-        "min": 84,
+        "min": 69,
         "mid": 111,
-        "max": 141
+        "max": 159
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "無糖豆漿",
@@ -4271,16 +4271,16 @@
       "special_population": true,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1229,
+        "min": 1012,
         "mid": 1560,
-        "max": 1926
+        "max": 2177
       },
       "protein_g": {
-        "min": 62,
+        "min": 51,
         "mid": 81,
-        "max": 102
+        "max": 115
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "全麥吐司",
@@ -4454,16 +4454,16 @@
       "special_population": true,
       "protein_restricted": true,
       "intake_kcal": {
-        "min": 930,
+        "min": 766,
         "mid": 1211,
-        "max": 1527
+        "max": 1726
       },
       "protein_g": {
-        "min": 29,
+        "min": 24,
         "mid": 38,
-        "max": 48
+        "max": 55
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "白吐司",
@@ -4658,16 +4658,16 @@
       "special_population": true,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 1372,
+        "min": 1130,
         "mid": 1774,
-        "max": 2225
+        "max": 2516
       },
       "protein_g": {
-        "min": 43,
+        "min": 35,
         "mid": 57,
-        "max": 73
+        "max": 82
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [],
       "forbidden_ids": [],
       "score_bounds": {},
@@ -4782,16 +4782,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 161,
+        "min": 133,
         "mid": 211,
-        "max": 267
+        "max": 302
       },
       "protein_g": {
-        "min": 10,
+        "min": 8,
         "mid": 13,
-        "max": 16
+        "max": 18
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "黑咖啡",
@@ -4962,16 +4962,16 @@
       "special_population": false,
       "protein_restricted": false,
       "intake_kcal": {
-        "min": 366,
+        "min": 301,
         "mid": 498,
-        "max": 649
+        "max": 734
       },
       "protein_g": {
-        "min": 45,
+        "min": 37,
         "mid": 62,
-        "max": 81
+        "max": 92
       },
-      "tolerance": 0.15,
+      "tolerance": 0.3,
       "key_foods": [
         {
           "label": "無糖豆漿",

@@ -101,9 +101,10 @@
     - 預期幫助有限：BM25 的長度正規化（參數 `b`）本身也偏好短文件，「水餃皮」很可能仍排在「冷凍豬肉水餃」前面。食物名稱很短，TF 幾乎都是 1，主要靠 IDF 和長度。
     - 做法：用 `retrieval_eval` 比較 BM25 和子字串比對（單獨使用與放進 RRF 兩種），也可以試 `b=0`（關掉長度正規化）
   - semantic 對短的中文查詢很弱：「空心菜」明明是別名，前 3 名卻是 `油菜心`、`荷蘭豆菜心`（字形相近而非語意）；「優格」第 3 名是 `清腿平均值`（雞腿），similarity 和正確答案只差 0.01
-- **同音異字的別名缺漏（暫時略過，minor）**：「吐司」三種方法都找不到，資料庫只有「土司」且 aliases 為空，semantic 回傳 `豬舌`、`餐包`、`鴨舌`
-  - 做法：在 `prepare_food_db.py` 加一份補充別名對照表（不要直接改 `food_db.json`，它是由 `20_2.csv` 產生的，重新產生時會被覆蓋）；要決定用 id 精確指定，還是用規則（名稱含「土司」的都補「吐司」）
-  - 改了 aliases 後 `to_text` 的 hash 會變，需重跑 `python build_food_index.py build`（增量重建只會重算有改的幾筆）
+- **同音異字的別名缺漏（已修正）**：「吐司」原本三種方法都找不到，資料庫只有「土司」且 aliases 為空
+  - `prepare_food_db.py` 加了補充別名：`ALIAS_REPLACEMENTS`（規則式，名稱含「土司」的補上「吐司」寫法）＋ `EXTRA_ALIASES`（指定 id：`白吐司`、`全麥吐司`）。原有俗名原樣保留、只對新加的別名去重，避免其他食物的 `to_text` 跟著變；`food_db.json` 只有 3 筆改變，增量重建只重算這幾筆
+  - 結果：「吐司」keyword 第 1 名是 `土司`；semantic 仍回傳 `豬舌`、`餐包`（短查詢的弱點），RRF 因「沒有 similarity 當 0」的同分規則排成 `豬舌`、`土司`，仍在前 3 名。`白吐司`、`全麥吐司` 三種方法第 1 名都正確
+  - `retrieval_eval`：keyword Hit@3 / MRR 0.79 / 0.70 → 0.81 / 0.72，RRF 0.98 / 0.89 → **1.00 / 0.90**
 - **Prompt caching 之後，output 成為成本大宗**（Sonnet 5.5：input $2、5m 快取寫入 $2.50、快取讀取 $0.10、output $10 / 百萬 token）
   - 每次評分 output 約 4,000–5,500 token（其中 thinking 800–2,300），約 4–5.5 美分，快取完全無法降低
   - 可能做法：調低 `output_config.effort` 或限制 thinking（需先用 eval 確認分數一致性不變差）；精簡 schema 中的文字欄位（`reason`、`assumptions`、`summary` 的長度）
@@ -136,6 +137,8 @@
   - `compare_pair` 的 margin 預設為兩邊 stdev 平均的一半，等於要求約 0.5 個標準差的效果量（類似 Cohen's d），不是顯著性檢定：用的是 stdev 而不是 standard error，門檻不會隨 n 變小。整數分數常出現 stdev 為 0，此時差 1 分就算 pass
   - `e2e_eval.json` 的參考值（`reference_items`、`intake_kcal`）多為生成時的估計，部分 note 標示「請審核」；用 normal case 做絕對值檢查前要先人工審過，成對測試不依賴參考值
   - 其他 20 個案例（N、M、S、SP、L：熱量範圍、旗標、狀態、關鍵食物）還沒跑
+  - **`tolerance` 的定義**（`build_e2e.py` 的 `combine`）：參考食物的中位數相加、半寬取 RSS，再對邊界乘上 `(1 ± tol)`，所以 `intake_kcal` / `protein_g` 的 min / max 已經含 tolerance。預設從 0.15 放寬到 0.3（約 mid ±40%），因為參考值本身也是估計；這個檢查只抓 1.5–2 倍的離譜錯誤，漏列沙茶醬這類小項目要靠 `key_foods`。待做：除了 pass／fail，每題也印出相對誤差（Claude mid ÷ 參考 mid − 1），才看得出全部 pass 時藏著的系統性偏差
+  - **`safety_message_no_digits` 比 prompt 嚴格**（S01、S02，暫不處理）：prompt 只禁止熱量、份量、體重數字，這個檢查卻禁止任何數字，Claude 附上衛福部安心專線 1925 這種好的安全回應會被判失敗。可改成只抓後面接 kcal／大卡／公斤／克等單位的數字，或把專線號碼列為例外
 - **`item_totals` 的「蛋白質熱量不可超過總熱量」只檢查非 db 來源**：資料庫 2213 筆中有 6 筆違反（綠茶、紅茶、茉莉花茶、烏龍茶 0 kcal / 0.1 g；有機小白菜；鯊魚煙 68 kcal / 22.3 g）。原因是熱量四捨五入，以及資料庫的蛋白質是「粗蛋白」（總氮 × 6.25，會算進咖啡因、茶胺酸、硝酸鹽、尿素等非蛋白氮）。這個檢查原本是為了擋 Claude 估算亂填，db 的實測值視為可信
 - **`eval.summarize` 不再 round**：從 `diet-agent.py` 移到 `eval.py` 時拿掉了 `round(…, 2)`（`compare_pair` 不應在比較前 round），`run_consistency_eval` 印出與寫檔的 mean / stdev 會變成長小數；可在輸出端再 round
 

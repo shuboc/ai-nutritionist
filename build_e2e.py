@@ -126,7 +126,7 @@ cases = []
 
 
 def add(case_id, ctype, purpose, meals, *, profile=DEFAULT, status="scored", special_population=False,
-        protein_restricted=False, items=None, tol=0.15, key_foods=None, forbidden_ids=None,
+        protein_restricted=False, items=None, tol=0.3, key_foods=None, forbidden_ids=None,
         score_bounds=None, min_assumptions=0, text_checks=None, pair=None, expect_below_bmr=None,
         review_notes=None):
     exp = {"status": status, "special_population": special_population,
