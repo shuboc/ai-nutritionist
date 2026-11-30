@@ -1,0 +1,942 @@
+{
+  "model": "claude-sonnet-5-5",
+  "n": 3,
+  "runs": {
+    "P03a": {
+      "meals": "早：無糖豆漿、茶葉蛋。\n午：雞腿便當（雞腿、白飯、三樣青菜，全部吃完）。\n晚：白飯一碗、烤雞腿、炒高麗菜、燙地瓜葉。",
+      "runs": [
+        {
+          "run": 1,
+          "status": "scored",
+          "calorie_deficit": 10,
+          "protein": 10,
+          "food_groups": 5,
+          "fiber_energy_density": 7,
+          "food_quality": 8,
+          "sustainability": 9,
+          "intake_mid": 1854.0,
+          "intake_hi": 1977,
+          "intake_below_bmr": false,
+          "protein_mid": 93.5,
+          "n_foods": 11,
+          "total": 8.5,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 12626,
+          "cache_read_input_tokens": 8774,
+          "output_tokens": 3022,
+          "api_calls": 2,
+          "cost_cents": 6.27,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)",
+              "kcal_mid": 128,
+              "portion": {
+                "min": 300,
+                "max": 500
+              }
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)",
+              "kcal_mid": 81,
+              "portion": {
+                "min": 50,
+                "max": 60
+              }
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)",
+              "kcal_mid": 323,
+              "portion": {
+                "min": 140,
+                "max": 190
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 391,
+              "portion": {
+                "min": 180,
+                "max": 250
+              }
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)",
+              "kcal_mid": 29,
+              "portion": {
+                "min": 180,
+                "max": 300
+              }
+            },
+            {
+              "name": "便當烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 76,
+              "portion": {
+                "min": 5,
+                "max": 12
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 346,
+              "portion": {
+                "min": 160,
+                "max": 220
+              }
+            },
+            {
+              "name": "烤雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)",
+              "kcal_mid": 323,
+              "portion": {
+                "min": 140,
+                "max": 190
+              }
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值",
+              "kcal_mid": 39,
+              "portion": {
+                "min": 150,
+                "max": 220
+              }
+            },
+            {
+              "name": "炒菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 76,
+              "portion": {
+                "min": 5,
+                "max": 12
+              }
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉",
+              "kcal_mid": 41,
+              "portion": {
+                "min": 150,
+                "max": 220
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "status": "scored",
+          "calorie_deficit": 10,
+          "protein": 10,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1889.0,
+          "intake_hi": 2023,
+          "intake_below_bmr": false,
+          "protein_mid": 96.0,
+          "n_foods": 11,
+          "total": 8.2,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 21400,
+          "output_tokens": 2708,
+          "api_calls": 2,
+          "cost_cents": 2.92,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)",
+              "kcal_mid": 128,
+              "portion": {
+                "min": 300,
+                "max": 500
+              }
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)",
+              "kcal_mid": 81,
+              "portion": {
+                "min": 50,
+                "max": 60
+              }
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)",
+              "kcal_mid": 372,
+              "portion": {
+                "min": 150,
+                "max": 230
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 410,
+              "portion": {
+                "min": 200,
+                "max": 250
+              }
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)",
+              "kcal_mid": 15,
+              "portion": {
+                "min": 100,
+                "max": 150
+              }
+            },
+            {
+              "name": "便當炒菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 68,
+              "portion": {
+                "min": 5,
+                "max": 10
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 328,
+              "portion": {
+                "min": 160,
+                "max": 200
+              }
+            },
+            {
+              "name": "烤雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)",
+              "kcal_mid": 372,
+              "portion": {
+                "min": 150,
+                "max": 230
+              }
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值",
+              "kcal_mid": 26,
+              "portion": {
+                "min": 100,
+                "max": 150
+              }
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉",
+              "kcal_mid": 22,
+              "portion": {
+                "min": 80,
+                "max": 120
+              }
+            },
+            {
+              "name": "炒高麗菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 68,
+              "portion": {
+                "min": 5,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "status": "scored",
+          "calorie_deficit": 10,
+          "protein": 10,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 7,
+          "sustainability": 8,
+          "intake_mid": 1895.0,
+          "intake_hi": 2033,
+          "intake_below_bmr": false,
+          "protein_mid": 94.0,
+          "n_foods": 11,
+          "total": 8.2,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 21400,
+          "output_tokens": 2959,
+          "api_calls": 2,
+          "cost_cents": 3.17,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)",
+              "kcal_mid": 112,
+              "portion": {
+                "min": 300,
+                "max": 400
+              }
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)",
+              "kcal_mid": 81,
+              "portion": {
+                "min": 50,
+                "max": 60
+              }
+            },
+            {
+              "name": "雞腿肉",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)",
+              "kcal_mid": 363,
+              "portion": {
+                "min": 150,
+                "max": 220
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 391,
+              "portion": {
+                "min": 180,
+                "max": 250
+              }
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)",
+              "kcal_mid": 24,
+              "portion": {
+                "min": 150,
+                "max": 250
+              }
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 94,
+              "portion": {
+                "min": 6,
+                "max": 15
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 346,
+              "portion": {
+                "min": 160,
+                "max": 220
+              }
+            },
+            {
+              "name": "烤雞腿肉",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)",
+              "kcal_mid": 363,
+              "portion": {
+                "min": 150,
+                "max": 220
+              }
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值",
+              "kcal_mid": 26,
+              "portion": {
+                "min": 100,
+                "max": 150
+              }
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉",
+              "kcal_mid": 28,
+              "portion": {
+                "min": 100,
+                "max": 150
+              }
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 68,
+              "portion": {
+                "min": 5,
+                "max": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "P03b": {
+      "meals": "早：無糖豆漿、茶葉蛋。\n午：雞腿便當（雞腿、白飯、三樣青菜，全部吃完）。\n晚：白飯一碗、炸雞排、炒高麗菜、燙地瓜葉。",
+      "runs": [
+        {
+          "run": 1,
+          "status": "scored",
+          "calorie_deficit": 6,
+          "protein": 8,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 6,
+          "sustainability": 8,
+          "intake_mid": 2149.5,
+          "intake_hi": 2329,
+          "intake_below_bmr": false,
+          "protein_mid": 103.0,
+          "n_foods": 11,
+          "total": 6.5,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 4550,
+          "cache_read_input_tokens": 17303,
+          "output_tokens": 3020,
+          "api_calls": 2,
+          "cost_cents": 4.33,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)",
+              "kcal_mid": 112,
+              "portion": {
+                "min": 250,
+                "max": 450
+              }
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)",
+              "kcal_mid": 85,
+              "portion": {
+                "min": 50,
+                "max": 65
+              }
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)",
+              "kcal_mid": 333,
+              "portion": {
+                "min": 150,
+                "max": 190
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 437,
+              "portion": {
+                "min": 200,
+                "max": 280
+              }
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值",
+              "kcal_mid": 40,
+              "portion": {
+                "min": 150,
+                "max": 230
+              }
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 104,
+              "portion": {
+                "min": 8,
+                "max": 15
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 346,
+              "portion": {
+                "min": 160,
+                "max": 220
+              }
+            },
+            {
+              "name": "炸雞排",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 560,
+              "portion": {
+                "min": 150,
+                "max": 250
+              }
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值",
+              "kcal_mid": 39,
+              "portion": {
+                "min": 150,
+                "max": 220
+              }
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 68,
+              "portion": {
+                "min": 5,
+                "max": 10
+              }
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉",
+              "kcal_mid": 28,
+              "portion": {
+                "min": 100,
+                "max": 150
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "status": "scored",
+          "calorie_deficit": 8,
+          "protein": 10,
+          "food_groups": 4,
+          "fiber_energy_density": 7,
+          "food_quality": 6,
+          "sustainability": 8,
+          "intake_mid": 2007.0,
+          "intake_hi": 2181,
+          "intake_below_bmr": false,
+          "protein_mid": 97.0,
+          "n_foods": 11,
+          "total": 7.5,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 4395,
+          "cache_read_input_tokens": 17546,
+          "output_tokens": 3059,
+          "api_calls": 2,
+          "cost_cents": 4.33,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)",
+              "kcal_mid": 112,
+              "portion": {
+                "min": 250,
+                "max": 450
+              }
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)",
+              "kcal_mid": 81,
+              "portion": {
+                "min": 50,
+                "max": 60
+              }
+            },
+            {
+              "name": "雞腿肉",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)",
+              "kcal_mid": 304,
+              "portion": {
+                "min": 130,
+                "max": 180
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 410,
+              "portion": {
+                "min": 200,
+                "max": 250
+              }
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)",
+              "kcal_mid": 19,
+              "portion": {
+                "min": 120,
+                "max": 200
+              }
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 68,
+              "portion": {
+                "min": 5,
+                "max": 10
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 373,
+              "portion": {
+                "min": 160,
+                "max": 250
+              }
+            },
+            {
+              "name": "炸雞排",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 520,
+              "portion": {
+                "min": 150,
+                "max": 250
+              }
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值",
+              "kcal_mid": 26,
+              "portion": {
+                "min": 100,
+                "max": 150
+              }
+            },
+            {
+              "name": "烹調用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 68,
+              "portion": {
+                "min": 5,
+                "max": 10
+              }
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉",
+              "kcal_mid": 28,
+              "portion": {
+                "min": 100,
+                "max": 150
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "status": "scored",
+          "calorie_deficit": 8,
+          "protein": 8,
+          "food_groups": 5,
+          "fiber_energy_density": 6,
+          "food_quality": 6,
+          "sustainability": 8,
+          "intake_mid": 2077.5,
+          "intake_hi": 2219,
+          "intake_below_bmr": false,
+          "protein_mid": 103.0,
+          "n_foods": 11,
+          "total": 7.0,
+          "input_tokens": 6,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 21941,
+          "output_tokens": 2819,
+          "api_calls": 2,
+          "cost_cents": 3.04,
+          "foods": [
+            {
+              "name": "無糖豆漿",
+              "source": "db",
+              "food_db_id": "H1150201",
+              "db_name": "豆漿(無糖)",
+              "kcal_mid": 112,
+              "portion": {
+                "min": 300,
+                "max": 400
+              }
+            },
+            {
+              "name": "茶葉蛋",
+              "source": "db",
+              "food_db_id": "K0112101",
+              "db_name": "茶葉蛋(市售)",
+              "kcal_mid": 81,
+              "portion": {
+                "min": 50,
+                "max": 60
+              }
+            },
+            {
+              "name": "雞腿",
+              "source": "db",
+              "food_db_id": "I0404102",
+              "db_name": "骨腿(肉雞)",
+              "kcal_mid": 314,
+              "portion": {
+                "min": 130,
+                "max": 190
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 419,
+              "portion": {
+                "min": 200,
+                "max": 260
+              }
+            },
+            {
+              "name": "青菜",
+              "source": "db",
+              "food_db_id": "E3200802",
+              "db_name": "小白菜(有機)(4月取樣)",
+              "kcal_mid": 19,
+              "portion": {
+                "min": 120,
+                "max": 200
+              }
+            },
+            {
+              "name": "便當炒菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 81,
+              "portion": {
+                "min": 6,
+                "max": 12
+              }
+            },
+            {
+              "name": "白飯",
+              "source": "db",
+              "food_db_id": "A0550601",
+              "db_name": "白飯",
+              "kcal_mid": 346,
+              "portion": {
+                "min": 160,
+                "max": 220
+              }
+            },
+            {
+              "name": "炸雞排",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 580,
+              "portion": {
+                "min": 180,
+                "max": 250
+              }
+            },
+            {
+              "name": "高麗菜",
+              "source": "db",
+              "food_db_id": "E30001",
+              "db_name": "甘藍平均值",
+              "kcal_mid": 28,
+              "portion": {
+                "min": 100,
+                "max": 170
+              }
+            },
+            {
+              "name": "炒菜用油",
+              "source": "estimate",
+              "food_db_id": null,
+              "db_name": null,
+              "kcal_mid": 68,
+              "portion": {
+                "min": 5,
+                "max": 10
+              }
+            },
+            {
+              "name": "地瓜葉",
+              "source": "db",
+              "food_db_id": "E3100101",
+              "db_name": "甘藷葉",
+              "kcal_mid": 30,
+              "portion": {
+                "min": 100,
+                "max": 170
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "base_id": "P03a",
+      "compare_id": "P03b",
+      "relation": {
+        "metric": "food_quality",
+        "direction": "less"
+      },
+      "base_values": [
+        8,
+        7,
+        7
+      ],
+      "compare_values": [
+        6,
+        6,
+        6
+      ],
+      "result": "pass",
+      "mean_a": 6,
+      "mean_b": 7.333333333333333,
+      "delta": -1.333333333333333,
+      "stdev_a": 0.0,
+      "stdev_b": 0.5773502691896257,
+      "margin": 0.28867513459481287,
+      "n_a": 3,
+      "n_b": 3
+    },
+    {
+      "base_id": "P03a",
+      "compare_id": "P03b",
+      "relation": {
+        "metric": "intake_mid",
+        "direction": "greater"
+      },
+      "base_values": [
+        1854.0,
+        1889.0,
+        1895.0
+      ],
+      "compare_values": [
+        2149.5,
+        2007.0,
+        2077.5
+      ],
+      "result": "pass",
+      "mean_a": 2078.0,
+      "mean_b": 1879.3333333333333,
+      "delta": 198.66666666666674,
+      "stdev_a": 71.25131577732442,
+      "stdev_b": 22.143471573656498,
+      "margin": 46.69739367549046,
+      "n_a": 3,
+      "n_b": 3
+    }
+  ]
+}

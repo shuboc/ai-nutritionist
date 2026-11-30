@@ -613,7 +613,10 @@ def extract_metrics(result: dict) -> dict:
     # 每項食物對應到哪一筆資料庫資料(估算的為 None), 用來檢查 Claude 有沒有選對
     metrics["foods"] = [
         {"name": f["name"], "source": f["source"], "food_db_id": f.get("food_db_id"),
-         "db_name": food_db_by_id[f["food_db_id"]]["name"] if f.get("food_db_id") else None}
+         "db_name": food_db_by_id[f["food_db_id"]]["name"] if f.get("food_db_id") else None,
+         # 每項的熱量與份量, 用來分辨熱量差異來自哪一項、是份量還是每單位熱量
+         "kcal_mid": round(f["kcal_mid"]) if f.get("kcal_mid") is not None else None,
+         "portion": f.get("portion_g") or f.get("portion_count")}
         for f in result["foods"] or []
     ]
     return metrics
@@ -662,7 +665,8 @@ def print_comparison_table(comparisons: list[dict]):
               f"{c['relation']['direction']:<9}{fmt(c.get('mean_b')):>9}{fmt(c.get('mean_a')):>9}"
               f"{fmt(c.get('delta')):>9}{fmt(c.get('margin')):>9}  {c['result']}")
 
-def run_metamorphic_testing(n: int = 3, out_path: str | None = None) -> dict:
+def run_metamorphic_testing(n: int = 3, out_path: str | None = None,
+                            only: list[str] | None = None) -> dict:
     with open("e2e_eval.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
@@ -680,6 +684,9 @@ def run_metamorphic_testing(n: int = 3, out_path: str | None = None) -> dict:
     cases_by_id = {item["case_id"]: item for item in cases}
     for compare_case in cases:
         if "pair" not in compare_case:
+            continue
+        # only=["P03b"]：只跑指定的成對案例（以 compare 端的 case_id 指定）
+        if only and compare_case["case_id"] not in only:
             continue
         base_case = cases_by_id[compare_case["pair"]["with"]]
 
@@ -960,6 +967,7 @@ if __name__ == "__main__":
     # python diet-agent.py compare "雞胸肉,白飯" 3 -> 比較各種搜尋方法的結果
     # python diet-agent.py retrieval_eval -> 比較各種搜尋方法的檢索品質
     # python diet-agent.py metamorphic_testing 3 -> 測試不同成對測試案例是否往想要的方向變化
+    # python diet-agent.py metamorphic_testing 3 P03b -> 只跑指定的成對案例(逗號分隔)
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)
@@ -1132,7 +1140,8 @@ if __name__ == "__main__":
             print(row)
     elif len(sys.argv) > 1 and sys.argv[1] == "metamorphic_testing":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 2
-        run_metamorphic_testing(n)
+        only = sys.argv[3].split(",") if len(sys.argv) > 3 else None
+        run_metamorphic_testing(n, only=only)
     else:
         final_result = evaluate_once(profile, meals_text)
         print(json.dumps(final_result, ensure_ascii=False, indent=2))

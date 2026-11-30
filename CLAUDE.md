@@ -125,7 +125,13 @@
     | P03 烤雞腿→炸雞排 | food_quality | 7.00 → 5.67 | −1.33 | 0.29 |
     | P03 | intake_mid | 1884 → 2001 | +117 | 75 |
   - **P01 總分掉 1.3 不是 Claude 過度反應**：`food_quality` 7.0 → 7.0 完全沒變；扣分主要來自 Python 規則的階梯（`calorie_deficit` 8.7 → 6.7、`protein` 7 → 6，見上面兩條）。分析時要把 LLM 判斷的單項分數和 Python 規則分數分開看
-  - **P03 熱量只多 117 kcal，偏小**（參考資料預期約 +365）：3 次都自行估算炸雞排（有查 `雞胸`、`炸雞排` 但沒選用），烤雞腿用 `骨腿(肉雞)`。`extract_metrics` 的 `foods` 沒記錄每項熱量，分不出是炸雞排估太低還是烤雞腿估太高。待做：`foods` 加上 `kcal_mid`（`aggregate` 已算好）後重跑 P03
+  - **P03 熱量只多 117 kcal，偏小**（參考資料預期約 +365）：3 次都自行估算炸雞排（有查 `雞胸`、`炸雞排` 但沒選用），烤雞腿用 `骨腿(肉雞)`
+    - `extract_metrics` 的 `foods` 已加上每項的 `kcal_mid` 與 `portion`；`metamorphic_testing` 可用第三個參數只跑指定 pair（`python diet-agent.py metamorphic_testing 3 P03b`）
+    - 重跑（`metamorphic_results_20261129_125426.json`，6 次約 24 美分）：Δ 變成 **+199**，上次的 117 有一部分是雜訊（n=3 時 Δ 本身也會跳動，margin 只保證方向）
+    - 差距幾乎都來自換掉的那道菜：烤雞腿 323／372／363 kcal（`骨腿(肉雞)` 140–230 g）→ 炸雞排 560／520／580 kcal（3 次都自行估算），約 +200。參考資料是 260 → 625（+365），落差兩邊各占約一半：烤雞腿估得比參考高、炸雞排估得比參考低
+    - `骨腿(肉雞)` 是生、去骨、帶皮（196 kcal/100g）；若 Claude 估的是含骨熟重，帶骨會高估、熟重失水會低估，淨效果不明
+    - 參考值本身也是「我的估計」，結論是兩個估計不一致，不能直接說 Claude 錯；要判斷需外部資料（例如連鎖店雞排的營養標示）
+    - 同一次評分中午餐「雞腿」與晚餐「烤雞腿」的熱量完全相同，Claude 在單一回答內是自洽的
   - P02a（加無糖綠茶）和 P01a 幾乎相同（熱量 1645 vs 1677、`food_quality` 都是 7.0），非正式地符合「不應該變」。待做：寫成正式的 invariance 關係（|Δ| < margin 才算 pass）
   - `compare_pair` 的 margin 預設為兩邊 stdev 平均的一半，等於要求約 0.5 個標準差的效果量（類似 Cohen's d），不是顯著性檢定：用的是 stdev 而不是 standard error，門檻不會隨 n 變小。整數分數常出現 stdev 為 0，此時差 1 分就算 pass
   - `e2e_eval.json` 的參考值（`reference_items`、`intake_kcal`）多為生成時的估計，部分 note 標示「請審核」；用 normal case 做絕對值檢查前要先人工審過，成對測試不依賴參考值
