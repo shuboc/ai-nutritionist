@@ -600,6 +600,8 @@ SCORE_KEYS = ["calorie_deficit", "protein", "food_groups", "fiber_energy_density
 def extract_metrics(result: dict) -> dict:
     scores = result["scores"] or {}
     metrics = {k: scores[k]["score"] if k in scores else None for k in SCORE_KEYS}
+    # 各面向的評分理由(只有 Claude 評的四個面向有), 分數超出預期範圍時用來判斷原因
+    metrics["score_reasons"] = {k: v["reason"] for k, v in scores.items()}
     metrics["calorie_deficit"] = result["calorie_deficit_score"]
     metrics["protein"] = result["protein_score"]
     kcal, prot = result["intake_kcal"], result["protein_g"]
