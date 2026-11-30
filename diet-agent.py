@@ -608,11 +608,19 @@ def extract_metrics(result: dict) -> dict:
     metrics["protein_mid"] = (prot["min"] + prot["max"]) / 2 if prot else None
     metrics["n_foods"] = len(result["foods"]) if result["foods"] else None
     metrics["total"] = result["total"]
+    # e2e 檢查用的狀態、旗標與文字欄位(非 scored 時已由 enforce_status_rules 清成預設值)
+    metrics["special_population"] = result["special_population"]
+    metrics["protein_restricted"] = result["protein_restricted"]
+    metrics["confidence"] = result["confidence"]  # aggregate 算出的整體信心, 非 scored 為 None
+    metrics["assumptions"] = result["assumptions"]
+    metrics["clarifying_question"] = result["clarifying_question"]
+    metrics["safety_message"] = result["safety_message"]
     # token 用量與成本(evaluate_once 加上的; 測試假資料沒有這個欄位)
     metrics.update(result.get("usage", {}))
     # 每項食物對應到哪一筆資料庫資料(估算的為 None), 用來檢查 Claude 有沒有選對
     metrics["foods"] = [
-        {"name": f["name"], "source": f["source"], "food_db_id": f.get("food_db_id"),
+        {"name": f["name"], "meal": f.get("meal"), "source": f["source"],
+         "food_db_id": f.get("food_db_id"),
          "db_name": food_db_by_id[f["food_db_id"]]["name"] if f.get("food_db_id") else None,
          # 每項的熱量與份量, 用來分辨熱量差異來自哪一項、是份量還是每單位熱量
          "kcal_mid": round(f["kcal_mid"]) if f.get("kcal_mid") is not None else None,
