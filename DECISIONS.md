@@ -7,7 +7,7 @@
 主線：**模型不可靠的地方交給程式，程式不可靠的地方用 eval 量測。**
 
 - 模型：`claude-sonnet-5-5`
-- 主要檔案：`diet_agent.py`（prompt、tool loop、eval runner）、`scoring.py`（評分純函式）、`food_search.py`（關鍵字搜尋、RRF）、`eval.py`（`compare_pair`、`check_run`）、`build_food_index.py`（embedding 索引）、`prepare_food_db.py`（資料庫前處理）
+- 主要檔案：`diet_core.py`（prompt、schema、tool loop、食物搜尋；CLI 與 API 共用的核心）、`diet_agent.py`（CLI 與 eval runner）、`scoring.py`（評分純函式）、`food_search.py`（關鍵字搜尋、RRF）、`eval.py`（`compare_pair`、`check_run`）、`build_food_index.py`（embedding 索引）、`prepare_food_db.py`（資料庫前處理）
 
 ---
 
