@@ -21,6 +21,9 @@ from build_food_index import FOOD_DB_PATH, MODEL, load_embeddings, to_text
 from food_search import rrf_merge
 from scoring import aggregate, calc_bmr, calorie_score, protein_score
 
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
 # client 在 import 時建立、會讀環境變數, 所以要先載入 .env
 load_dotenv()
 
@@ -31,6 +34,22 @@ WEIGHTS = {"calorie_deficit": 0.30, "protein": 0.20, "food_groups": 0.15,
            "fiber_energy_density": 0.15, "food_quality": 0.10, "sustainability": 0.10}
 
 MAX_STRENGTHS, MAX_IMPROVEMENTS = 2, 3
+
+
+Sex = Literal["male", "female"]
+Activity = Literal["sedentary", "light", "moderate", "active", "very_active"]
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")   # 對應 additionalProperties: false
+
+class Profile(Strict):
+    sex: Sex
+    age: int = Field(gt=0, le=130)
+    # 下限只擋「不可能是真人」的值(例如 72 漏打成 7), 不擋少見的值:
+    # 未成年(prompt 標記 special_population)與嚴重過輕的成人(可能觸發 safety_stop)必須能送到 Claude
+    weight: float = Field(description="體重（公斤）", ge=20, le=300)
+    height: float = Field(description="身高（公分）", gt=100, le=250)
+    activity: Activity
 
 # DEBUG=1 python diet_agent.py ... 時印出每次 API 呼叫的 usage
 DEBUG = bool(os.environ.get("DEBUG"))
