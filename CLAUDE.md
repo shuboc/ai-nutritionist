@@ -49,9 +49,9 @@
 | `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
 | `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
 | `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
-| `diet-agent.py`（進行中） | 減重營養師評分：structured outputs、LLM 判斷 + Python 計算、tool use（`search_food`）、prompt caching、手刻 retry、RAG hybrid search（Voyage + RRF）、檢索品質量測（`retrieval_eval`）、單元測試（`pytest`）、一致性 eval、metamorphic 測試（`metamorphic_testing`）、端到端案例檢查（`e2e_eval`）。設計決策與 eval 結果見 **`DECISIONS.md`**。執行：`python diet-agent.py retrieval_eval`、`metamorphic_testing 3 [P03b]`、`e2e_eval 1 [N01,S01]`（結果寫入 `metamorphic_results_*.json`、`e2e_results_*.json`）；`python -m pytest` |
+| `diet_agent.py`（進行中） | 減重營養師評分：structured outputs、LLM 判斷 + Python 計算、tool use（`search_food`）、prompt caching、手刻 retry、RAG hybrid search（Voyage + RRF）、檢索品質量測（`retrieval_eval`）、單元測試（`pytest`）、一致性 eval、metamorphic 測試（`metamorphic_testing`）、端到端案例檢查（`e2e_eval`）。設計決策與 eval 結果見 **`DECISIONS.md`**。執行：`python diet_agent.py retrieval_eval`、`metamorphic_testing 3 [P03b]`、`e2e_eval 1 [N01,S01]`（結果寫入 `metamorphic_results_*.json`、`e2e_results_*.json`）；`python -m pytest` |
 
-### `diet-agent.py` 的待辦事項
+### `diet_agent.py` 的待辦事項
 
 **討論 diet-agent 的改進、挑下一步、或修改下列相關程式前，先讀 `TODO.md`**（細節、真實案例與可能做法都在那裡）。已做的決策與 eval 結果在 `DECISIONS.md`。標註規則在 `.claude/rules/eval-labeling.md`（讀寫 `retrieval_eval.json`、`e2e_eval.json`、`build_e2e.py` 時自動載入）。
 
@@ -74,6 +74,8 @@
 - multi-turn 反問：後端保存對話狀態，Claude 可反問份量（對應 TODO.md 份量處理的 A／C 方案）
 - 結構化輸出的呈現：分數卡、食物清單、`assumptions`；`intake_below_bmr` 的安全警示
 - 成本與濫用：API key 只在後端、rate limit
+- 技術選擇：後端 FastAPI；前端 React / Next.js；**本機執行＋README 放 demo 影片／截圖**，不部署公開網址（避免濫用與帳單風險）
+- 階段：0 拆出可 import 的核心模組 → 1 最小 API（`POST /evaluate` 回傳 JSON）→ 2 最小前端（表單＋分數卡）→ 3 SSE 串流進度 → 4 multi-turn 反問 → 5 README 與 demo
 
 其他主題（之後再決定）：
 

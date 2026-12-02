@@ -34,7 +34,7 @@ WEIGHTS = {"calorie_deficit": 0.30, "protein": 0.20, "food_groups": 0.15,
 
 MAX_STRENGTHS, MAX_IMPROVEMENTS = 2, 3
 
-# DEBUG=1 python diet-agent.py ... 時印出每次 API 呼叫的 usage
+# DEBUG=1 python diet_agent.py ... 時印出每次 API 呼叫的 usage
 DEBUG = bool(os.environ.get("DEBUG"))
 
 # claude-sonnet-5-5 價格(USD / 百萬 token), 見 https://platform.claude.com/docs/en/about-claude/pricing
@@ -1048,22 +1048,22 @@ with open("food_db.json", "r", encoding="utf-8") as f:
 doc_embds = load_embeddings(food_database, to_text)
 
 if __name__ == "__main__":
-    # python diet-agent.py          -> 單次評分
-    # python diet-agent.py eval 10  -> 一致性 eval, 跑 10 次
-    # python diet-agent.py search_food "雞胸肉" 5 -> 搜尋食物
-    # python diet-agent.py run_search_food_tool "雞胸肉,白飯" 3 -> 搜尋多個食物
-    # python diet-agent.py postprocess valid|invalid -> 用假資料測試，包含一筆 db 項目、一筆 estimate 項目和一筆不存在的 id
-    # python diet-agent.py count_tokens -> 測試 tools + system 有多少 tokens
-    # python diet-agent.py retry_test -> 測試 max_retries=0 的情況
-    # python diet-agent.py semantic_search_food "雞胸肉" 5 -> 語意搜尋食物
-    # python diet-agent.py semantic_search_food "雞胸肉,白飯" 3 -> 語意搜尋多個食物
-    # python diet-agent.py rrf "雞胸肉,白飯" 3 -> 用 RRF 結合 search_food 與 semantic_search_food 的結果
-    # python diet-agent.py compare "雞胸肉,白飯" 3 -> 比較各種搜尋方法的結果
-    # python diet-agent.py retrieval_eval -> 比較各種搜尋方法的檢索品質
-    # python diet-agent.py metamorphic_testing 3 -> 測試不同成對測試案例是否往想要的方向變化
-    # python diet-agent.py metamorphic_testing 3 P03b -> 只跑指定的成對案例(逗號分隔)
-    # python diet-agent.py e2e_eval 1 -> 用 e2e_eval.json 的非 pair 案例檢查狀態、旗標、熱量、關鍵食物等
-    # python diet-agent.py e2e_eval 1 N01,S01 -> 只跑指定的案例(逗號分隔)
+    # python diet_agent.py          -> 單次評分
+    # python diet_agent.py eval 10  -> 一致性 eval, 跑 10 次
+    # python diet_agent.py search_food "雞胸肉" 5 -> 搜尋食物
+    # python diet_agent.py run_search_food_tool "雞胸肉,白飯" 3 -> 搜尋多個食物
+    # python diet_agent.py postprocess valid|invalid -> 用假資料測試，包含一筆 db 項目、一筆 estimate 項目和一筆不存在的 id
+    # python diet_agent.py count_tokens -> 測試 tools + system 有多少 tokens
+    # python diet_agent.py retry_test -> 測試 max_retries=0 的情況
+    # python diet_agent.py semantic_search_food "雞胸肉" 5 -> 語意搜尋食物
+    # python diet_agent.py semantic_search_food "雞胸肉,白飯" 3 -> 語意搜尋多個食物
+    # python diet_agent.py rrf "雞胸肉,白飯" 3 -> 用 RRF 結合 search_food 與 semantic_search_food 的結果
+    # python diet_agent.py compare "雞胸肉,白飯" 3 -> 比較各種搜尋方法的結果
+    # python diet_agent.py retrieval_eval -> 比較各種搜尋方法的檢索品質
+    # python diet_agent.py metamorphic_testing 3 -> 測試不同成對測試案例是否往想要的方向變化
+    # python diet_agent.py metamorphic_testing 3 P03b -> 只跑指定的成對案例(逗號分隔)
+    # python diet_agent.py e2e_eval 1 -> 用 e2e_eval.json 的非 pair 案例檢查狀態、旗標、熱量、關鍵食物等
+    # python diet_agent.py e2e_eval 1 N01,S01 -> 只跑指定的案例(逗號分隔)
     if len(sys.argv) > 1 and sys.argv[1] == "eval":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
         run_consistency_eval(profile, meals_text, n=n)

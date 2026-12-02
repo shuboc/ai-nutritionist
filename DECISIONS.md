@@ -1,13 +1,13 @@
 # diet-agent 設計決策紀錄
 
-`diet-agent.py` 是減重營養師評分 agent：使用者描述一天的三餐，Claude 拆解食物、查台灣食品營養資料庫、估份量，Python 計算熱量／蛋白質與分數。
+`diet_agent.py` 是減重營養師評分 agent：使用者描述一天的三餐，Claude 拆解食物、查台灣食品營養資料庫、估份量，Python 計算熱量／蛋白質與分數。
 
 這份文件記錄**做過的重大決策、原因、證據與取捨**，方便日後回想或面試說明。尚未處理的問題與待辦事項在 `TODO.md`。
 
 主線：**模型不可靠的地方交給程式，程式不可靠的地方用 eval 量測。**
 
 - 模型：`claude-sonnet-5-5`
-- 主要檔案：`diet-agent.py`（prompt、tool loop、eval runner）、`scoring.py`（評分純函式）、`food_search.py`（關鍵字搜尋、RRF）、`eval.py`（`compare_pair`、`check_run`）、`build_food_index.py`（embedding 索引）、`prepare_food_db.py`（資料庫前處理）
+- 主要檔案：`diet_agent.py`（prompt、tool loop、eval runner）、`scoring.py`（評分純函式）、`food_search.py`（關鍵字搜尋、RRF）、`eval.py`（`compare_pair`、`check_run`）、`build_food_index.py`（embedding 索引）、`prepare_food_db.py`（資料庫前處理）
 
 ---
 

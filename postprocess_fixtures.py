@@ -32,7 +32,7 @@ VALID_FOODS = [
      "kcal_per_portion": 120, "protein_g_per_portion": 25, "confidence": "high"},
 ]
 
-# VALID_FOODS 的預期加總(中心 ± RSS 半寬), 由下方 _expected() 獨立計算, 不依賴 diet-agent.py
+# VALID_FOODS 的預期加總(中心 ± RSS 半寬), 由下方 _expected() 獨立計算, 不依賴 diet_agent.py
 EXPECTED_VALID = None  # 檔案載入時填入
 
 # ---- 邊界情況:各自在 VALID_FOODS 之外「多加一筆」, 預期行為由你決定 ----
