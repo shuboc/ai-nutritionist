@@ -66,6 +66,19 @@
 
 ### 可能的下一步（供參考，由我決定）
 
+**方向（2026-11-30）**：目標是對 AI agent 有基本概念，近期不打算轉職 AI agent engineer。diet-agent 的 eval 已有可用的第一版，**先暫停優化 eval**（TODO.md 的項目多屬領域調校，學習報酬低、每輪 eval 要花錢），改學還沒碰過的 agent 概念。
+
+**決定（2026-12-02）：先把 diet-agent 做成可展示的端到端作品**（前端介面 + 後端 API）。範圍控制在「薄全端」，重點放在 AI 產品才有的問題，一般 web 開發（登入、資料庫、複雜前端框架）盡量從簡：
+
+- 串流進度：tool loop 的中間步驟（例如「正在查詢：雞腿…」）用 SSE 即時推到前端
+- multi-turn 反問：後端保存對話狀態，Claude 可反問份量（對應 TODO.md 份量處理的 A／C 方案）
+- 結構化輸出的呈現：分數卡、食物清單、`assumptions`；`intake_below_bmr` 的安全警示
+- 成本與濫用：API key 只在後端、rate limit
+
+其他主題（之後再決定）：
+
+- **MCP**：把 `search_food` 包成 MCP server，接到 Claude Code／Claude Desktop 使用
+- 用 Agent SDK 寫小 agent 連這個 MCP server，和手刻的 tool loop 比較
 - 完整的 tool use loop（多個 tool、多輪呼叫直到 `stop_reason != "tool_use"`）
 - RAG 進階：chunking 長文件（例如營養指南）、reranker
 - 用 Tool Runner 或 Agent SDK 取代手刻 loop，並比較差異
