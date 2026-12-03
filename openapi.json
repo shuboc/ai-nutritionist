@@ -1,0 +1,690 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FastAPI",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/evaluate": {
+      "post": {
+        "summary": "Evaluate",
+        "operationId": "evaluate_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScoredResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NeedMoreInfoResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SafetyStopResponse"
+                    }
+                  ],
+                  "title": "Response Evaluate Evaluate Post",
+                  "discriminator": {
+                    "propertyName": "status",
+                    "mapping": {
+                      "scored": "#/components/schemas/ScoredResponse",
+                      "need_more_info": "#/components/schemas/NeedMoreInfoResponse",
+                      "safety_stop": "#/components/schemas/SafetyStopResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DimensionScore": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "score"
+        ],
+        "title": "DimensionScore"
+      },
+      "EvaluationRequestBody": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "meals_text": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Meals Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "meals_text"
+        ],
+        "title": "EvaluationRequestBody"
+      },
+      "FoodItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "db",
+              "estimate"
+            ],
+            "title": "Source"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "per_100g",
+              "per_portion"
+            ],
+            "title": "Basis"
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "others"
+            ],
+            "title": "Meal"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
+          "food_db_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Db Id"
+          },
+          "portion_g": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "portion_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portion Unit"
+          },
+          "portion_count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kcal_per_100g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal Per 100G"
+          },
+          "protein_g_per_100g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G Per 100G"
+          },
+          "kcal_per_portion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal Per Portion"
+          },
+          "protein_g_per_portion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G Per Portion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "source",
+          "basis",
+          "meal",
+          "confidence"
+        ],
+        "title": "FoodItem",
+        "description": "三種來源統一成同一個形狀，前端不必再分支處理。"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Improvement": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "expected_effect": {
+            "type": "string",
+            "title": "Expected Effect"
+          },
+          "affects": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "calorie_deficit",
+                "protein",
+                "food_groups",
+                "fiber_energy_density",
+                "food_quality",
+                "sustainability",
+                "none"
+              ]
+            },
+            "type": "array",
+            "title": "Affects"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "expected_effect",
+          "affects"
+        ],
+        "title": "Improvement"
+      },
+      "NeedMoreInfoResponse": {
+        "properties": {
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "status": {
+            "type": "string",
+            "const": "need_more_info",
+            "title": "Status"
+          },
+          "clarifying_question": {
+            "type": "string",
+            "title": "Clarifying Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usage",
+          "status",
+          "clarifying_question"
+        ],
+        "title": "NeedMoreInfoResponse"
+      },
+      "Profile": {
+        "properties": {
+          "sex": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "title": "Sex"
+          },
+          "age": {
+            "type": "integer",
+            "maximum": 130.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Age"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 300.0,
+            "minimum": 20.0,
+            "title": "Weight",
+            "description": "體重（公斤）"
+          },
+          "height": {
+            "type": "number",
+            "maximum": 250.0,
+            "exclusiveMinimum": 100.0,
+            "title": "Height",
+            "description": "身高（公分）"
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "sedentary",
+              "light",
+              "moderate",
+              "active",
+              "very_active"
+            ],
+            "title": "Activity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sex",
+          "age",
+          "weight",
+          "height",
+          "activity"
+        ],
+        "title": "Profile"
+      },
+      "ProteinByMeal": {
+        "properties": {
+          "breakfast": {
+            "type": "number",
+            "title": "Breakfast",
+            "default": 0.0
+          },
+          "lunch": {
+            "type": "number",
+            "title": "Lunch",
+            "default": 0.0
+          },
+          "dinner": {
+            "type": "number",
+            "title": "Dinner",
+            "default": 0.0
+          },
+          "others": {
+            "type": "number",
+            "title": "Others",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "ProteinByMeal"
+      },
+      "Range": {
+        "properties": {
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "min",
+          "max"
+        ],
+        "title": "Range"
+      },
+      "SafetyStopResponse": {
+        "properties": {
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "status": {
+            "type": "string",
+            "const": "safety_stop",
+            "title": "Status"
+          },
+          "safety_message": {
+            "type": "string",
+            "title": "Safety Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usage",
+          "status",
+          "safety_message"
+        ],
+        "title": "SafetyStopResponse"
+      },
+      "ScoredResponse": {
+        "properties": {
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "status": {
+            "type": "string",
+            "const": "scored",
+            "title": "Status"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "special_population": {
+            "type": "boolean",
+            "title": "Special Population"
+          },
+          "protein_restricted": {
+            "type": "boolean",
+            "title": "Protein Restricted"
+          },
+          "foods": {
+            "items": {
+              "$ref": "#/components/schemas/FoodItem"
+            },
+            "type": "array",
+            "title": "Foods"
+          },
+          "scores": {
+            "$ref": "#/components/schemas/Scores"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "improvements": {
+            "items": {
+              "$ref": "#/components/schemas/Improvement"
+            },
+            "type": "array",
+            "title": "Improvements"
+          },
+          "intake_kcal": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "protein_g": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "protein_by_meal": {
+            "$ref": "#/components/schemas/ProteinByMeal"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
+          "calorie_deficit_score": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Calorie Deficit Score"
+          },
+          "protein_score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein Score"
+          },
+          "intake_below_bmr": {
+            "type": "boolean",
+            "title": "Intake Below Bmr"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usage",
+          "status",
+          "assumptions",
+          "special_population",
+          "protein_restricted",
+          "foods",
+          "scores",
+          "summary",
+          "strengths",
+          "improvements",
+          "intake_kcal",
+          "protein_g",
+          "protein_by_meal",
+          "confidence",
+          "calorie_deficit_score",
+          "protein_score",
+          "intake_below_bmr",
+          "total"
+        ],
+        "title": "ScoredResponse"
+      },
+      "Scores": {
+        "properties": {
+          "food_groups": {
+            "$ref": "#/components/schemas/DimensionScore"
+          },
+          "fiber_energy_density": {
+            "$ref": "#/components/schemas/DimensionScore"
+          },
+          "food_quality": {
+            "$ref": "#/components/schemas/DimensionScore"
+          },
+          "sustainability": {
+            "$ref": "#/components/schemas/DimensionScore"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "food_groups",
+          "fiber_energy_density",
+          "food_quality",
+          "sustainability"
+        ],
+        "title": "Scores"
+      },
+      "Usage": {
+        "properties": {
+          "input_tokens": {
+            "type": "integer",
+            "title": "Input Tokens"
+          },
+          "cache_creation_input_tokens": {
+            "type": "integer",
+            "title": "Cache Creation Input Tokens"
+          },
+          "cache_read_input_tokens": {
+            "type": "integer",
+            "title": "Cache Read Input Tokens"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "title": "Output Tokens"
+          },
+          "api_calls": {
+            "type": "integer",
+            "title": "Api Calls"
+          },
+          "cost_cents": {
+            "type": "number",
+            "title": "Cost Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "input_tokens",
+          "cache_creation_input_tokens",
+          "cache_read_input_tokens",
+          "output_tokens",
+          "api_calls",
+          "cost_cents"
+        ],
+        "title": "Usage"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

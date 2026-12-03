@@ -222,6 +222,14 @@ def test_evaluate_response_violating_contract_returns_json_500(client, fake_eval
     assert "Response validation failed" in caplog.text
 
 
+def test_openapi_json_is_up_to_date():
+    # openapi.json 是前端產生 TypeScript 型別的來源; 改了 request/response model 卻沒重新產生,
+    # 前端的型別就會和後端不一致(編譯會過, 執行時才出錯)
+    from export_openapi import OPENAPI_PATH, render_openapi
+    assert OPENAPI_PATH.read_text(encoding="utf-8") == render_openapi(), \
+        "後端 schema 變了：請執行 cd web && npm run gen:api, 並一起 commit openapi.json 與 api-types.ts"
+
+
 def test_evaluate_unexpected_error_returns_500(client, fake_evaluate):
     # 沒列在 except 裡的錯誤(例如 400 BadRequest、程式 bug)由 FastAPI 回 500, 不會讓伺服器掛掉
     _, state = fake_evaluate

@@ -1,0 +1,412 @@
+{
+  "status": "scored",
+  "clarifying_question": null,
+  "safety_message": null,
+  "scope": "full_day",
+  "assumptions": [
+    "使用者未提供份量，皆以一般份量估計並放寬範圍。",
+    "希臘式優格資料庫查無相符項目，以無糖希臘式優格一般參考值自行估算（約 100 大卡、9g 蛋白質／100g），份量以 100–170g 計。",
+    "荷包蛋以雞蛋（黃殼）生重計算，蛋重約 50–60g，另列煎蛋用油約 3–5g。",
+    "豆漿以一杯約 250–350g 計。",
+    "糙米飯半碗熟重約 80–120g，資料庫為糙米生重，換算為生重約 35–50g。",
+    "雞胸肉熟重約 80–120g，換算為生重約 100–150g；未說明是水煮或煎烤，以水煮、不另加油計。",
+    "Poke 中的生菜以資料庫「不結球萵苣」計算，confidence 為 medium。",
+    "玉米粒未說明是冷凍或罐頭，以玉米粒罐頭計算；毛豆仁、木耳、櫛瓜（以綠櫛瓜計）、南瓜（以台灣南瓜計）皆以生重計算，份量視為小配料。",
+    "Poke 醬油以 10–15g 估算；若另有麻油、美乃滋等醬料未列出，熱量可能被低估。",
+    "火龍果未說明果肉顏色，以紅肉種計算，拳頭大小約 150–250g。",
+    "晚餐白飯一碗以熟重 160–220g 計。",
+    "小白菜以土植小白菜計算；竹筍未說明種類，以綠竹筍計算；肉絲未說明部位，以豬後腿肉計算；炒菜用油各以 5–10g 估算。",
+    "各食材的生熟重換算已寫在上述假設中；實際烹調方式可能使熱量略有差異。"
+  ],
+  "special_population": false,
+  "protein_restricted": false,
+  "foods": [
+    {
+      "name": "無糖希臘式優格",
+      "source": "estimate",
+      "basis": "per_100g",
+      "meal": "breakfast",
+      "portion_g": {
+        "min": 100,
+        "max": 170
+      },
+      "kcal_per_100g": 100,
+      "protein_g_per_100g": 9,
+      "confidence": "medium",
+      "kcal_mid": 135
+    },
+    {
+      "name": "藍莓",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "D5000101",
+      "meal": "breakfast",
+      "portion_g": {
+        "min": 30,
+        "max": 60
+      },
+      "confidence": "high",
+      "kcal_per_100g": 51,
+      "protein_g_per_100g": 0.5,
+      "kcal_mid": 22.950000000000003
+    },
+    {
+      "name": "無糖豆漿",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "H1150201",
+      "meal": "breakfast",
+      "portion_g": {
+        "min": 250,
+        "max": 350
+      },
+      "confidence": "high",
+      "kcal_per_100g": 32,
+      "protein_g_per_100g": 3.6,
+      "kcal_mid": 96
+    },
+    {
+      "name": "荷包蛋",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "K0100102",
+      "meal": "breakfast",
+      "portion_g": {
+        "min": 50,
+        "max": 60
+      },
+      "confidence": "high",
+      "kcal_per_100g": 132,
+      "protein_g_per_100g": 12.5,
+      "kcal_mid": 72.6
+    },
+    {
+      "name": "煎蛋用油",
+      "source": "estimate",
+      "basis": "per_100g",
+      "meal": "breakfast",
+      "portion_g": {
+        "min": 3,
+        "max": 5
+      },
+      "kcal_per_100g": 900,
+      "protein_g_per_100g": 0,
+      "confidence": "medium",
+      "kcal_mid": 36
+    },
+    {
+      "name": "雞胸肉",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "I0402402",
+      "meal": "lunch",
+      "portion_g": {
+        "min": 100,
+        "max": 150
+      },
+      "confidence": "high",
+      "kcal_per_100g": 117,
+      "protein_g_per_100g": 23.3,
+      "kcal_mid": 146.25
+    },
+    {
+      "name": "糙米飯",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "A0501201",
+      "meal": "lunch",
+      "portion_g": {
+        "min": 35,
+        "max": 50
+      },
+      "confidence": "medium",
+      "kcal_per_100g": 352,
+      "protein_g_per_100g": 7.3,
+      "kcal_mid": 149.6
+    },
+    {
+      "name": "生菜",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "E53001",
+      "meal": "lunch",
+      "portion_g": {
+        "min": 50,
+        "max": 100
+      },
+      "confidence": "medium",
+      "kcal_per_100g": 13,
+      "protein_g_per_100g": 1.1,
+      "kcal_mid": 9.75
+    },
+    {
+      "name": "毛豆仁",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "H1100101",
+      "meal": "lunch",
+      "portion_g": {
+        "min": 30,
+        "max": 50
+      },
+      "confidence": "high",
+      "kcal_per_100g": 116,
+      "protein_g_per_100g": 14.6,
+      "kcal_mid": 46.39999999999999
+    },
+    {
+      "name": "玉米粒",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "R1600101",
+      "meal": "lunch",
+      "portion_g": {
+        "min": 20,
+        "max": 40
+      },
+      "confidence": "medium",
+      "kcal_per_100g": 83,
+      "protein_g_per_100g": 2.3,
+      "kcal_mid": 24.9
+    },
+    {
+      "name": "木耳",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "G0100101",
+      "meal": "lunch",
+      "portion_g": {
+        "min": 20,
+        "max": 40
+      },
+      "confidence": "high",
+      "kcal_per_100g": 24,
+      "protein_g_per_100g": 0.9,
+      "kcal_mid": 7.199999999999999
+    },
+    {
+      "name": "櫛瓜",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "E7100201",
+      "meal": "lunch",
+      "portion_g": {
+        "min": 30,
+        "max": 60
+      },
+      "confidence": "high",
+      "kcal_per_100g": 11,
+      "protein_g_per_100g": 2.2,
+      "kcal_mid": 4.949999999999999
+    },
+    {
+      "name": "南瓜",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "E6300102",
+      "meal": "lunch",
+      "portion_g": {
+        "min": 30,
+        "max": 60
+      },
+      "confidence": "medium",
+      "kcal_per_100g": 46,
+      "protein_g_per_100g": 1.7,
+      "kcal_mid": 20.700000000000003
+    },
+    {
+      "name": "醬油",
+      "source": "estimate",
+      "basis": "per_100g",
+      "meal": "lunch",
+      "portion_g": {
+        "min": 10,
+        "max": 15
+      },
+      "kcal_per_100g": 60,
+      "protein_g_per_100g": 8,
+      "confidence": "medium",
+      "kcal_mid": 7.5
+    },
+    {
+      "name": "火龍果",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "D0700201",
+      "meal": "others",
+      "portion_g": {
+        "min": 150,
+        "max": 250
+      },
+      "confidence": "high",
+      "kcal_per_100g": 48,
+      "protein_g_per_100g": 1.1,
+      "kcal_mid": 96
+    },
+    {
+      "name": "小白菜",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "E3200602",
+      "meal": "dinner",
+      "portion_g": {
+        "min": 100,
+        "max": 150
+      },
+      "confidence": "high",
+      "kcal_per_100g": 11,
+      "protein_g_per_100g": 1.2,
+      "kcal_mid": 13.75
+    },
+    {
+      "name": "炒青菜用油",
+      "source": "estimate",
+      "basis": "per_100g",
+      "meal": "dinner",
+      "portion_g": {
+        "min": 5,
+        "max": 10
+      },
+      "kcal_per_100g": 900,
+      "protein_g_per_100g": 0,
+      "confidence": "medium",
+      "kcal_mid": 67.5
+    },
+    {
+      "name": "白飯",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "A0550601",
+      "meal": "dinner",
+      "portion_g": {
+        "min": 160,
+        "max": 220
+      },
+      "confidence": "high",
+      "kcal_per_100g": 182,
+      "protein_g_per_100g": 3.1,
+      "kcal_mid": 345.8
+    },
+    {
+      "name": "竹筍",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "E1500101",
+      "meal": "dinner",
+      "portion_g": {
+        "min": 60,
+        "max": 100
+      },
+      "confidence": "medium",
+      "kcal_per_100g": 22,
+      "protein_g_per_100g": 1.7,
+      "kcal_mid": 17.6
+    },
+    {
+      "name": "豬肉絲",
+      "source": "db",
+      "basis": "per_100g",
+      "food_db_id": "I0302201",
+      "meal": "dinner",
+      "portion_g": {
+        "min": 50,
+        "max": 80
+      },
+      "confidence": "medium",
+      "kcal_per_100g": 123,
+      "protein_g_per_100g": 20.4,
+      "kcal_mid": 79.95
+    },
+    {
+      "name": "炒肉絲用油",
+      "source": "estimate",
+      "basis": "per_100g",
+      "meal": "dinner",
+      "portion_g": {
+        "min": 5,
+        "max": 10
+      },
+      "kcal_per_100g": 900,
+      "protein_g_per_100g": 0,
+      "confidence": "medium",
+      "kcal_mid": 67.5
+    }
+  ],
+  "scores": {
+    "food_groups": {
+      "reason": "乳品（優格、豆漿）、水果（藍莓、火龍果）、蔬菜（午晚餐）、全穀雜糧（糙米、白飯）、豆魚蛋肉（雞胸、毛豆、蛋、豬肉）都有，六大類大致齊全；僅缺堅果種子類，且晚餐白飯偏多、肉量偏少，比例略偏離餐盤。",
+      "score": 8
+    },
+    "fiber_energy_density": {
+      "reason": "午餐生菜、櫛瓜、南瓜、木耳、毛豆合計約 1.5–2 份蔬菜，晚餐小白菜加竹筍約 2 份，且有糙米、毛豆等高纖來源；早餐幾乎沒有蔬菜，晚餐主食用白飯，故稍微扣分。",
+      "score": 8
+    },
+    "food_quality": {
+      "reason": "整天以原型食物為主，如無糖優格、無糖豆漿、雞胸、蔬菜、水果；只有荷包蛋與兩道炒菜用油，沒有油炸、含糖飲料或加工食品，醬油用量不多。",
+      "score": 9
+    },
+    "sustainability": {
+      "reason": "早餐、Poke、炒菜加白飯都是外食或家常容易取得的選擇，種類多樣、不需極端限制，也有下午茶水果，可長期執行；Poke 食材多，備料或外食選擇稍費心。",
+      "score": 8
+    }
+  },
+  "summary": "整天以原型食物為主、蔬果與優質蛋白質來源多樣，只有早餐缺蔬菜、晚餐主食偏精緻且肉量偏少。",
+  "strengths": [
+    "午餐 Poke 用雞胸肉、毛豆、糙米與多種蔬菜（櫛瓜、南瓜、木耳、生菜），蛋白質與纖維都有顧到。",
+    "早餐選無糖希臘式優格、無糖豆漿與藍莓，避開含糖飲品，同時有乳品、豆類與水果。"
+  ],
+  "improvements": [
+    {
+      "action": "晚餐的白飯改成半碗白飯加半碗糙米飯，並把肉絲增加到約 80–100g 熟重，或加一塊豆腐。",
+      "expected_effect": "增加纖維與蛋白質（約多 5–8g），有助飽足感並更接近蛋白質目標。",
+      "affects": [
+        "protein",
+        "fiber_energy_density",
+        "food_groups"
+      ]
+    },
+    {
+      "action": "早餐加一份蔬菜，例如把荷包蛋搭配小番茄或燙青菜約 100g。",
+      "expected_effect": "早餐多約 25 大卡與纖維，讓三餐蔬菜分布更平均。",
+      "affects": [
+        "fiber_energy_density",
+        "food_groups"
+      ]
+    },
+    {
+      "action": "加一茶匙（約 5g）堅果或無調味杏仁果，可放進優格或下午茶，並把炒菜用油控制在每道約 1 茶匙內。",
+      "expected_effect": "補足堅果種子類，增加優質脂肪，約多 45 大卡。",
+      "affects": [
+        "food_groups",
+        "food_quality"
+      ]
+    }
+  ],
+  "intake_kcal": {
+    "min": 1376,
+    "max": 1560
+  },
+  "protein_g": {
+    "min": 89,
+    "max": 105
+  },
+  "protein_by_meal": {
+    "breakfast": 30,
+    "lunch": 42.6,
+    "others": 2.2,
+    "dinner": 22
+  },
+  "confidence": "high",
+  "calorie_deficit_score": 6,
+  "protein_score": 10,
+  "intake_below_bmr": true,
+  "total": 7.9,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 9613,
+    "cache_read_input_tokens": 17666,
+    "output_tokens": 5109,
+    "api_calls": 2,
+    "cost_cents": 7.69
+  }
+}
