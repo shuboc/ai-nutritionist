@@ -48,6 +48,9 @@ export default function ScoredView({ result }: { result: ScoredResponse }) {
 
   return (
     <article className="space-y-12">
+      {/* 安全警示放在總分前面：分數可能不低，但要先看到這個 */}
+      <BmrWarning result={result} />
+
       {/* 總分：像營養師的手寫批改 */}
       <div className="grid items-end gap-6 sm:grid-cols-[auto_1fr]">
         <p className="font-hand leading-none text-jade">
@@ -62,8 +65,6 @@ export default function ScoredView({ result }: { result: ScoredResponse }) {
           </p>
         </div>
       </div>
-
-      <BmrWarning result={result} />
 
       {/* 六個面向 */}
       <section>
