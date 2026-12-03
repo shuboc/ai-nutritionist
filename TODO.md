@@ -6,7 +6,7 @@
   - A. 嚴格反問：沒寫份量就回 `need_more_info`，需要 multi-turn 接回對話
   - C. 混合：只有份量對結果影響大時才問（例如飯量），其餘用預設值；需在 prompt 定義「影響大」的標準
 - `single_meal` 模式：Python 端需跳過赤字計算與 BMR 上限（目前只有全日邏輯）
-- **低於 BMR 的前端警示**：BMR 已不影響分數，只輸出 `intake_below_bmr` flag（背景見 `DECISIONS.md` §3）。待做：前端用這個 flag 顯示過度節食警示
+- **BMR 警示顯示差距**：前端 `BmrWarning` 已依 `intake_below_bmr` 顯示警示（2026-12-03），但 response 沒有 `bmr` 值，無法告訴使用者「還差多少」。可考慮在 `ScoredResponse` 加 `bmr`
 - **`calorie_score` 的級距斷崖**：目前剩下的主要變異來源。赤字 623 得 8 分、626 得 6 分；觸發 BMR 的幾次赤字落在 701–744，離 750（6→4）也很近。每階 2 分 × 權重 0.30 ≈ 總分跳 0.6。可考慮改成連續函數（例如線性內插），與 `protein_score` 的階梯問題相同
   - metamorphic 測試的真實案例（P01）：午餐青菜沒吃，熱量 1677 → 1527，赤字變大跨過級距，`calorie_deficit` 8.7 → 6.7。**少吃青菜反而讓熱量分數變差**，照規則是對的（赤字超過理想範圍），但使用者會覺得反直覺
 - **`protein_score` 的「平均分配」定義**（為了先做出 prototype、練習 tool use，暫不處理）：

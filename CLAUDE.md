@@ -35,7 +35,7 @@
 
 ## 專案現況
 
-- 語言：主要是 Python（`anthropic` SDK + `python-dotenv`），另有一個 TypeScript 範例 `hello-agent.ts`。
+- 語言：主要是 Python（`anthropic` SDK + `python-dotenv`，用 uv 管理：`uv run pytest`、`uv add`），另有一個 TypeScript 範例 `hello-agent.ts`；diet-agent 的前端在 `web/`（Next.js）。
 - API key 放在 `.env`，**不要讀取、印出或提交 `.env` 的內容**。
 - 每個檔案是一個獨立的練習，直接用 `python <file>.py` 執行。
 - 多數檔案共用類似的 helper：`add_user_message`、`add_assistant_message`、`chat`。
@@ -49,13 +49,14 @@
 | `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
 | `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
 | `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
-| `diet_core.py` + `diet_agent.py`（進行中） | 減重營養師評分：structured outputs、LLM 判斷 + Python 計算、tool use（`search_food`）、prompt caching、手刻 retry、RAG hybrid search（Voyage + RRF）、檢索品質量測（`retrieval_eval`）、單元測試（`pytest`）、一致性 eval、metamorphic 測試（`metamorphic_testing`）、端到端案例檢查（`e2e_eval`）。設計決策與 eval 結果見 **`DECISIONS.md`**。執行：`python diet_agent.py retrieval_eval`、`metamorphic_testing 3 [P03b]`、`e2e_eval 1 [N01,S01]`（結果寫入 `metamorphic_results_*.json`、`e2e_results_*.json`）；`python -m pytest` |
+| `diet_core.py` + `diet_agent.py`（進行中） | 減重營養師評分：structured outputs、LLM 判斷 + Python 計算、tool use（`search_food`）、prompt caching、手刻 retry、RAG hybrid search（Voyage + RRF）、檢索品質量測（`retrieval_eval`）、單元測試（`pytest`）、一致性 eval、metamorphic 測試（`metamorphic_testing`）、端到端案例檢查（`e2e_eval`）。設計決策與 eval 結果見 **`DECISIONS.md`**。執行：`python diet_agent.py retrieval_eval`、`metamorphic_testing 3 [P03b]`、`e2e_eval 1 [N01,S01]`（結果寫入 `metamorphic_results_*.json`、`e2e_results_*.json`）；`uv run pytest` |
+| `api.py` + `schema.py` + `web/`（進行中） | diet-agent 的薄全端：FastAPI `POST /evaluate`（request 驗證、例外對應 422/500/503）、response model（依 `status` 的 discriminated union，同時過濾內部欄位）、OpenAPI → TypeScript 型別、Next.js 前端（分數卡、三種 status、BMR 警示、成本顯示）。執行：`uv run fastapi dev` + `cd web && npm run dev`；網址加 `?mock=scored\|need_more_info\|safety_stop` 用假資料不花錢。**改了 request/response model 後要 `cd web && npm run gen:api`**（重新產生 `openapi.json` 與 `web/src/lib/api-types.ts`，`test_api.py` 的 snapshot 測試會檢查） |
 
 ### `diet_agent.py` 的待辦事項
 
 **討論 diet-agent 的改進、挑下一步、或修改下列相關程式前，先讀 `TODO.md`**（細節、真實案例與可能做法都在那裡）。已做的決策與 eval 結果在 `DECISIONS.md`。標註規則在 `.claude/rules/eval-labeling.md`（讀寫 `retrieval_eval.json`、`e2e_eval.json`、`build_e2e.py` 時自動載入）。
 
-- 份量不明的處理（A 反問／C 混合）、`single_meal` 模式、低於 BMR 的前端警示
+- 份量不明的處理（A 反問／C 混合）、`single_meal` 模式
 - 分數階梯：`calorie_score` 級距斷崖、`protein_score` 平均分配的分母與跳餐
 - RSS 低估系統性偏差
 - 資料庫候選有歧義、Claude 忽略修飾詞
@@ -76,6 +77,8 @@
 - 成本與濫用：API key 只在後端、rate limit
 - 技術選擇：後端 FastAPI；前端 React / Next.js；**本機執行＋README 放 demo 影片／截圖**，不部署公開網址（避免濫用與帳單風險）
 - 階段：0 拆出可 import 的核心模組 → 1 最小 API（`POST /evaluate` 回傳 JSON）→ 2 最小前端（表單＋分數卡）→ 3 SSE 串流進度 → 4 multi-turn 反問 → 5 README 與 demo
+- 進度（2026-12-03）：**階段 0–2 完成**，下一步是階段 3 SSE。前端分工：一般 UI 由 Claude 寫，AI 產品相關的部分（型別產生、API 錯誤處理、status 分支、安全警示、成本呈現）由我寫或由我決定
+- `web/` 的 Next.js 版本較新，寫前端程式前先依 `web/AGENTS.md` 讀 `web/node_modules/next/dist/docs/` 的對應文件
 
 其他主題（之後再決定）：
 
