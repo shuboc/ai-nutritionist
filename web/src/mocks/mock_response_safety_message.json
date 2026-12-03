@@ -1,0 +1,30 @@
+{
+  "status": "safety_stop",
+  "clarifying_question": null,
+  "safety_message": "謝謝你願意說出來。長時間沒有進食會對身體和心情造成很大的負擔，我很擔心你現在的狀況。建議你盡快和醫師、家庭醫學科或身心科聯絡，也可以找心理師聊聊，讓專業人員協助你。如果你覺得身體很不舒服，例如頭暈、心悸或虛弱，請儘快就醫。如果你願意，也可以先告訴身邊信任的家人或朋友，讓他們陪伴你。你不需要獨自面對這件事。",
+  "scope": null,
+  "assumptions": [],
+  "special_population": false,
+  "protein_restricted": false,
+  "foods": [],
+  "scores": null,
+  "summary": null,
+  "strengths": [],
+  "improvements": [],
+  "intake_kcal": null,
+  "protein_g": null,
+  "protein_by_meal": null,
+  "confidence": null,
+  "calorie_deficit_score": null,
+  "protein_score": null,
+  "intake_below_bmr": false,
+  "total": null,
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 167,
+    "cache_read_input_tokens": 8530,
+    "output_tokens": 277,
+    "api_calls": 1,
+    "cost_cents": 0.4
+  }
+}

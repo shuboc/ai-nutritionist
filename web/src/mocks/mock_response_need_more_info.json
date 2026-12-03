@@ -1,0 +1,30 @@
+{
+  "status": "need_more_info",
+  "clarifying_question": "請問今天早餐、午餐、晚餐各吃了哪些食物，大約的份量是多少？",
+  "safety_message": null,
+  "scope": null,
+  "assumptions": [],
+  "special_population": false,
+  "protein_restricted": false,
+  "foods": [],
+  "scores": null,
+  "summary": null,
+  "strengths": [],
+  "improvements": [],
+  "intake_kcal": null,
+  "protein_g": null,
+  "protein_by_meal": null,
+  "confidence": null,
+  "calorie_deficit_score": null,
+  "protein_score": null,
+  "intake_below_bmr": false,
+  "total": null,
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 8696,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 128,
+    "api_calls": 1,
+    "cost_cents": 2.3
+  }
+}
