@@ -46,7 +46,7 @@
 - **API 上線前的防護**（`api.py`，2026-12-03 安全檢查提出；目前決定只在本機 demo，暫不處理）：
   - `/evaluate` 沒有身分驗證、rate limit、花費上限，任何連得到的人都能讓我付 API 費用（每次約 4–8 美分）
   - **本機 demo 也要注意綁定位址**：`fastapi dev` 預設只綁 `127.0.0.1`；`fastapi run` 預設綁 `0.0.0.0`，同一個網路的人都能呼叫。展示時用 `fastapi dev` 或明確加 `--host 127.0.0.1`
-  - 回應包含 `usage`（token 與成本），公開時用 response model 過濾掉（見 (B) API response schema）
+  - 回應包含 `usage`（token 與成本）：目前刻意給前端顯示（`schema.py` 的 `Usage`），公開時要重新評估是否只留 `cost_cents` 或整個拿掉
   - 要公開時的做法：API key 或登入、依使用者 rate limit 與每日花費上限、整體請求逾時
 - **Metamorphic 測試的待做**（結果與分析見 `DECISIONS.md` §9、§10）：
   - P02a（加無糖綠茶）和 P01a 幾乎相同（熱量 1645 vs 1677、`food_quality` 都是 7.0），非正式地符合「不應該變」。待做：寫成正式的 invariance 關係（|Δ| < margin 才算 pass）

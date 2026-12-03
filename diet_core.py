@@ -19,10 +19,12 @@ import numpy as np
 
 from build_food_index import FOOD_DB_PATH, MODEL, load_embeddings, to_text
 from food_search import rrf_merge
+from pydantic import Field
+
+from schema import Strict
 from scoring import aggregate, calc_bmr, calorie_score, protein_score
 
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 # client 在 import 時建立、會讀環境變數, 所以要先載入 .env
 load_dotenv()
@@ -39,8 +41,6 @@ MAX_STRENGTHS, MAX_IMPROVEMENTS = 2, 3
 Sex = Literal["male", "female"]
 Activity = Literal["sedentary", "light", "moderate", "active", "very_active"]
 
-class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")   # 對應 additionalProperties: false
 
 class Profile(Strict):
     sex: Sex

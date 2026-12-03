@@ -2,7 +2,9 @@
 
 全部不呼叫 Claude：驗證只用 model_validate；endpoint 測試把 api.evaluate_once 換成假的函式。
 """
+import copy
 import json
+from pathlib import Path
 
 import anthropic
 import httpx2
@@ -12,8 +14,11 @@ from pydantic import ValidationError
 
 import api
 from api import EvaluationRequestBody, app
-from diet_core import InvalidEvaluation
+from diet_core import InvalidEvaluation, postprocess
 from scoring import InvalidFood
+
+# 一次真實的 evaluate_once 輸出(scored), 各情境以它為基礎複製後修改
+MOCK_RESPONSE = json.loads((Path(__file__).parent / "mock_response.json").read_text(encoding="utf-8"))
 
 PROFILE = {"sex": "male", "age": 37, "weight": 72, "height": 168, "activity": "light"}
 
@@ -93,13 +98,14 @@ def client():
 def fake_evaluate(monkeypatch):
     """把 api 模組裡的 evaluate_once 換掉, 記錄收到的參數; 測試可以指定要丟的例外。"""
     calls = []
-    state = {"raise": None}
+    # result 預設是真實輸出; 測試可以換成修改過的版本
+    state = {"raise": None, "result": copy.deepcopy(MOCK_RESPONSE)}
 
     def fake(profile, meals_text):
         calls.append((profile, meals_text))
         if state["raise"] is not None:
             raise state["raise"]
-        return {"status": "scored", "total": 8.1}
+        return state["result"]
 
     # 要 patch「被使用的地方」(api.evaluate_once), 不是 diet_core.evaluate_once：
     # api.py 用 from import, 呼叫的是自己命名空間裡的名稱
@@ -111,9 +117,64 @@ def test_evaluate_success_passes_validated_input(client, fake_evaluate):
     calls, _ = fake_evaluate
     res = client.post("/evaluate", json=make_body("  早餐：茶葉蛋  "))
     assert res.status_code == 200
-    assert res.json() == {"status": "scored", "total": 8.1}
+    data = res.json()
+    assert data["status"] == "scored"
+    assert data["total"] == MOCK_RESPONSE["total"]
+    assert data["usage"]["cost_cents"] == MOCK_RESPONSE["usage"]["cost_cents"]
     # evaluate_once 收到的是 dict(不是 Pydantic 物件)與去掉空白的文字
     assert calls == [(PROFILE, "早餐：茶葉蛋")]
+
+
+def test_evaluate_response_filters_internal_fields(client, fake_evaluate):
+    # response model 只放行有宣告的欄位：內部計算用的 kcal_mid、非 scored 才有意義的欄位都不回給前端
+    res = client.post("/evaluate", json=make_body())
+    data = res.json()
+    assert "kcal_mid" not in data["foods"][0]
+    assert "clarifying_question" not in data
+    assert "safety_message" not in data
+
+
+# ---------- response model：少見但合法的輸出不能變成 500 ----------
+
+def test_evaluate_protein_restricted_has_null_protein_score(client, fake_evaluate):
+    # 限制蛋白質攝取的使用者(例如腎臟病)：protein_score 刻意是 None, 總分不計入蛋白質
+    _, state = fake_evaluate
+    state["result"].update(protein_restricted=True, protein_score=None)
+    res = client.post("/evaluate", json=make_body())
+    assert res.status_code == 200
+    assert res.json()["protein_restricted"] is True
+    assert res.json()["protein_score"] is None
+
+
+def test_evaluate_without_snacks_fills_missing_meal(client, fake_evaluate):
+    # aggregate 的 protein_by_meal 是 defaultdict 轉成的 dict, 只有出現過的餐別才有 key
+    _, state = fake_evaluate
+    result = state["result"]
+    result["foods"] = [f for f in result["foods"] if f["meal"] != "others"]
+    del result["protein_by_meal"]["others"]
+    res = client.post("/evaluate", json=make_body())
+    assert res.status_code == 200
+    assert res.json()["protein_by_meal"]["others"] == 0
+
+
+@pytest.mark.parametrize("status, message_field", [
+    ("need_more_info", "clarifying_question"),
+    ("safety_stop", "safety_message"),
+], ids=["need_more_info", "safety_stop"])
+def test_evaluate_non_scored_returns_message_and_usage(client, fake_evaluate, status, message_field):
+    # 用真的 postprocess 產生非 scored 的輸出, 避免手寫的假資料和實際形狀不一致
+    _, state = fake_evaluate
+    raw = copy.deepcopy(MOCK_RESPONSE)
+    raw.update(status=status, **{message_field: "請問晚餐的飯大約吃了幾碗？"})
+    result = postprocess({}, raw, bmr=None, tdee=None, weight=None, returned_ids=set())
+    result["usage"] = MOCK_RESPONSE["usage"]  # evaluate_once 在所有 status 下都會附上 usage
+    state["result"] = result
+
+    res = client.post("/evaluate", json=make_body())
+    assert res.status_code == 200
+    # 反問／安全訊息也有花錢, 所以要帶 usage; 其他被清空的欄位(foods、total…)不回給前端
+    assert res.json() == {"status": status, message_field: "請問晚餐的飯大約吃了幾碗？",
+                          "usage": MOCK_RESPONSE["usage"]}
 
 
 def test_evaluate_invalid_body_returns_422_without_calling_claude(client, fake_evaluate):
@@ -149,6 +210,16 @@ def test_evaluate_transient_anthropic_error_returns_503(client, fake_evaluate, e
     res = client.post("/evaluate", json=make_body())
     assert res.status_code == 503
     assert res.json() == {"detail": "Anthropic API error"}
+
+
+def test_evaluate_response_violating_contract_returns_json_500(client, fake_evaluate, caplog):
+    # postprocess 輸出不符合 response model(後端 bug)：回 JSON 格式的 500, 並留下 log
+    _, state = fake_evaluate
+    state["result"] = {"status": "scored", "total": 8.1}
+    res = client.post("/evaluate", json=make_body())
+    assert res.status_code == 500
+    assert res.json() == {"detail": "Internal Error"}
+    assert "Response validation failed" in caplog.text
 
 
 def test_evaluate_unexpected_error_returns_500(client, fake_evaluate):

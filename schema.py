@@ -1,0 +1,121 @@
+from typing import Annotated, Literal, Optional, Union
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+Meal = Literal["breakfast", "lunch", "dinner", "others"]
+Confidence = Literal["low", "medium", "high"]
+Score = Annotated[int, Field(ge=0, le=10)]
+Dimension = Literal["calorie_deficit", "protein", "food_groups", "fiber_energy_density",
+                    "food_quality", "sustainability", "none"]
+
+class Strict(BaseModel):
+    """對應 schema 的 additionalProperties: false。"""
+    model_config = ConfigDict(extra="forbid")
+
+
+class Range(Strict):
+    min: float
+    max: float
+
+    @model_validator(mode="after")
+    def _ordered(self):
+        # structured outputs 無法保證 min <= max，這裡統一排好，下游不用再處理
+        if self.min > self.max:
+            self.min, self.max = self.max, self.min
+        return self
+
+
+class DimensionScore(Strict):
+    reason: str
+    score: Optional[Score]
+
+
+class Scores(Strict):
+    food_groups: DimensionScore
+    fiber_energy_density: DimensionScore
+    food_quality: DimensionScore
+    sustainability: DimensionScore
+
+
+class Improvement(Strict):
+    action: str
+    expected_effect: str
+    affects: list[Dimension]
+
+
+
+# ======================= API 回傳給前端的格式 =======================
+
+class FoodItem(BaseModel):
+    """三種來源統一成同一個形狀，前端不必再分支處理。"""
+    name: str
+    source: Literal["db", "estimate"]
+    basis: Literal["per_100g", "per_portion"]
+    meal: Meal
+    confidence: Confidence
+    food_db_id: Optional[str] = None
+    # db_name: Optional[str] = None          # TODO: 資料庫中的正式名稱，例如「去皮清肉(肉雞)」
+    portion_g: Optional[Range] = None      # basis 為 per_100g 時
+    portion_unit: Optional[str] = None     # basis 為 per_portion 時
+    portion_count: Optional[Range] = None
+    kcal_per_100g: Optional[float] = None
+    protein_g_per_100g: Optional[float] = None
+    kcal_per_portion: Optional[float] = None
+    protein_g_per_portion: Optional[float] = None
+
+
+class ProteinByMeal(BaseModel):
+    breakfast: float = 0.0
+    lunch: float = 0.0
+    dinner: float = 0.0
+    others: float = 0.0
+
+
+class Usage(BaseModel):
+    input_tokens: int
+    cache_creation_input_tokens: int
+    cache_read_input_tokens: int
+    output_tokens: int
+    api_calls: int
+    cost_cents: float
+
+
+class BaseResponse(BaseModel):
+    usage: Usage
+
+
+class ScoredResponse(BaseResponse):
+    status: Literal["scored"]
+    assumptions: list[str]
+    special_population: bool
+    protein_restricted: bool
+    foods: list[FoodItem]
+    scores: Scores                         # 模型評的四個面向
+    summary: str
+    strengths: list[str]
+    improvements: list[Improvement]
+    intake_kcal: Range
+    protein_g: Range
+    protein_by_meal: ProteinByMeal
+    confidence: Confidence
+    calorie_deficit_score: Score
+    protein_score: Optional[Score] # 當 protein_restricted 為 True 時，protein_score 回傳 None。這是特別設計的安全行為
+    intake_below_bmr: bool
+    total: float
+
+
+class NeedMoreInfoResponse(BaseResponse):
+    status: Literal["need_more_info"]
+    clarifying_question: str
+
+
+class SafetyStopResponse(BaseResponse):
+    status: Literal["safety_stop"]
+    safety_message: str
+
+
+EvaluationResponse = Annotated[
+    Union[ScoredResponse, NeedMoreInfoResponse, SafetyStopResponse],
+    Field(discriminator="status"),
+]
