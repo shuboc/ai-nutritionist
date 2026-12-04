@@ -119,3 +119,40 @@ EvaluationResponse = Annotated[
     Union[ScoredResponse, NeedMoreInfoResponse, SafetyStopResponse],
     Field(discriminator="status"),
 ]
+
+# ---------- /evaluate/stream 的 SSE 事件 ----------
+# 每個事件是一個 SSE 的 data: 行; 前端依 type 分支。
+# 串流的約定：最後一個事件一定是 result 或 error, 沒收到就代表串流中途斷了
+
+class ChatEvent(BaseModel):
+    """開始第 round 次呼叫 Claude。"""
+    type: Literal["chat"]
+    round: int
+
+
+class SearchEvent(BaseModel):
+    """Claude 呼叫 search_food 查詢這些食物。"""
+    type: Literal["search"]
+    queries: list[str]
+
+
+class ResultEvent(BaseModel):
+    """最終結果; data 與 POST /evaluate 的回應相同(同樣過濾掉內部欄位)。"""
+    type: Literal["result"]
+    data: EvaluationResponse
+
+
+# internal_error：我們這邊的問題(模型輸出不合格、程式 bug); anthropic_error：上游暫時性錯誤, 稍後再試可能成功
+ErrorCode = Literal["internal_error", "anthropic_error"]
+
+
+class ErrorEvent(BaseModel):
+    type: Literal["error"]
+    code: ErrorCode
+    detail: str
+
+
+StreamEvent = Annotated[
+    Union[ChatEvent, SearchEvent, ResultEvent, ErrorEvent],
+    Field(discriminator="type"),
+]

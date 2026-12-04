@@ -38,16 +38,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/evaluate/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stream Evaluation */
+        post: operations["stream_evaluation_evaluate_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ChatEvent
+         * @description 開始第 round 次呼叫 Claude。
+         */
+        ChatEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "chat";
+            /** Round */
+            round: number;
+        };
         /** DimensionScore */
         DimensionScore: {
             /** Reason */
             reason: string;
             /** Score */
             score: number | null;
+        };
+        /** ErrorEvent */
+        ErrorEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "error";
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "internal_error" | "anthropic_error";
+            /** Detail */
+            detail: string;
         };
         /** EvaluationRequestBody */
         EvaluationRequestBody: {
@@ -177,6 +222,19 @@ export interface components {
             /** Max */
             max: number;
         };
+        /**
+         * ResultEvent
+         * @description 最終結果; data 與 POST /evaluate 的回應相同(同樣過濾掉內部欄位)。
+         */
+        ResultEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "result";
+            /** Data */
+            data: components["schemas"]["ScoredResponse"] | components["schemas"]["NeedMoreInfoResponse"] | components["schemas"]["SafetyStopResponse"];
+        };
         /** SafetyStopResponse */
         SafetyStopResponse: {
             usage: components["schemas"]["Usage"];
@@ -234,6 +292,19 @@ export interface components {
             fiber_energy_density: components["schemas"]["DimensionScore"];
             food_quality: components["schemas"]["DimensionScore"];
             sustainability: components["schemas"]["DimensionScore"];
+        };
+        /**
+         * SearchEvent
+         * @description Claude 呼叫 search_food 查詢這些食物。
+         */
+        SearchEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "search";
+            /** Queries */
+            queries: string[];
         };
         /** Usage */
         Usage: {
@@ -312,6 +383,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScoredResponse"] | components["schemas"]["NeedMoreInfoResponse"] | components["schemas"]["SafetyStopResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_evaluation_evaluate_stream_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationRequestBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
                 };
             };
             /** @description Validation Error */

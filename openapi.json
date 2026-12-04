@@ -77,10 +77,113 @@
           }
         }
       }
+    },
+    "/evaluate/stream": {
+      "post": {
+        "summary": "Stream Evaluation",
+        "operationId": "stream_evaluation_evaluate_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "string",
+                      "contentMediaType": "application/json",
+                      "contentSchema": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/ChatEvent"
+                          },
+                          {
+                            "$ref": "#/components/schemas/SearchEvent"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ResultEvent"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ErrorEvent"
+                          }
+                        ],
+                        "discriminator": {
+                          "propertyName": "type",
+                          "mapping": {
+                            "chat": "#/components/schemas/ChatEvent",
+                            "search": "#/components/schemas/SearchEvent",
+                            "result": "#/components/schemas/ResultEvent",
+                            "error": "#/components/schemas/ErrorEvent"
+                          }
+                        },
+                        "title": "Streamitem Stream Evaluation Evaluate Stream Post"
+                      }
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ChatEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "chat",
+            "title": "Type"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "round"
+        ],
+        "title": "ChatEvent",
+        "description": "開始第 round 次呼叫 Claude。"
+      },
       "DimensionScore": {
         "properties": {
           "reason": {
@@ -108,6 +211,34 @@
           "score"
         ],
         "title": "DimensionScore"
+      },
+      "ErrorEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "error",
+            "title": "Type"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "internal_error",
+              "anthropic_error"
+            ],
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "code",
+          "detail"
+        ],
+        "title": "ErrorEvent"
       },
       "EvaluationRequestBody": {
         "properties": {
@@ -437,6 +568,44 @@
         ],
         "title": "Range"
       },
+      "ResultEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "result",
+            "title": "Type"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ScoredResponse"
+              },
+              {
+                "$ref": "#/components/schemas/NeedMoreInfoResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SafetyStopResponse"
+              }
+            ],
+            "title": "Data",
+            "discriminator": {
+              "propertyName": "status",
+              "mapping": {
+                "need_more_info": "#/components/schemas/NeedMoreInfoResponse",
+                "safety_stop": "#/components/schemas/SafetyStopResponse",
+                "scored": "#/components/schemas/ScoredResponse"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "data"
+        ],
+        "title": "ResultEvent",
+        "description": "最終結果; data 與 POST /evaluate 的回應相同(同樣過濾掉內部欄位)。"
+      },
       "SafetyStopResponse": {
         "properties": {
           "usage": {
@@ -606,6 +775,29 @@
           "sustainability"
         ],
         "title": "Scores"
+      },
+      "SearchEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "search",
+            "title": "Type"
+          },
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Queries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "queries"
+        ],
+        "title": "SearchEvent",
+        "description": "Claude 呼叫 search_food 查詢這些食物。"
       },
       "Usage": {
         "properties": {

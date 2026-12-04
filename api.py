@@ -1,13 +1,15 @@
 import json
 import logging
+from collections.abc import Iterable
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import ResponseValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, StringConstraints
-from diet_core import InvalidEvaluation, Profile, evaluate_once
-from schema import EvaluationResponse
+from fastapi.sse import EventSourceResponse
+from pydantic import BaseModel, Field, StringConstraints, TypeAdapter
+from diet_core import InvalidEvaluation, Profile, evaluate_once, evaluate_stream
+from schema import ErrorEvent, EvaluationResponse, StreamEvent
 from scoring import InvalidFood
 from anthropic import RateLimitError, InternalServerError, APIConnectionError, APITimeoutError
 
@@ -21,6 +23,9 @@ class EvaluationRequestBody(BaseModel):
 
 
 app = FastAPI()
+
+# StreamEvent 是 Annotated union, 不是 BaseModel, 沒有 model_validate; 用 TypeAdapter 驗證。建一次重複使用
+stream_event_adapter = TypeAdapter(StreamEvent)
 
 
 @app.exception_handler(ResponseValidationError)
@@ -46,3 +51,23 @@ def evaluate(body: EvaluationRequestBody):
     except (RateLimitError, InternalServerError, APIConnectionError, APITimeoutError) as e:
         logging.exception(e)
         raise HTTPException(status_code=503, detail="Anthropic API error")
+
+
+@app.post("/evaluate/stream", response_class=EventSourceResponse)
+def stream_evaluation(body: EvaluationRequestBody) -> Iterable[StreamEvent]:
+    try:
+        for event in evaluate_stream(body.profile.model_dump(), body.meals_text):
+            # 在 generator 裡自己驗證：FastAPI 依 return type 的驗證發生在 yield 之後(generator 外面),
+            # 失敗時串流只會默默斷掉; 在這裡驗證, ValidationError 才會被下面的 except 轉成 error 事件。
+            # 驗證同時過濾掉 postprocess 的內部欄位(ResultEvent.data 是 EvaluationResponse)
+            yield stream_event_adapter.validate_python(event)
+    except (InvalidEvaluation, InvalidFood, json.JSONDecodeError) as e:
+        logging.exception(e)
+        yield ErrorEvent(type="error", code="internal_error", detail="Internal Error")
+    except (RateLimitError, InternalServerError, APIConnectionError, APITimeoutError) as e:
+        logging.exception(e)
+        yield ErrorEvent(type="error", code="anthropic_error", detail="Anthropic API error")
+    except Exception as e:
+        logging.exception(e)
+        yield ErrorEvent(type="error", code="internal_error", detail="Internal Error")
+
