@@ -184,11 +184,23 @@ def test_evaluate_invalid_body_returns_422_without_calling_claude(client, fake_e
     assert calls == []  # 驗證失敗時不能花錢呼叫 Claude
 
 
-@pytest.mark.parametrize("error", [
+# 模型輸出不合格 → /evaluate 回 500、串流回 internal_error
+MODEL_OUTPUT_ERRORS = pytest.mark.parametrize("error", [
     InvalidEvaluation("status=scored 但 foods 缺漏"),
     InvalidFood("雞腿: id X 未經 search_food 回傳"),
     json.JSONDecodeError("Expecting value", "", 0),
 ], ids=["invalid_evaluation", "invalid_food", "json_decode"])
+
+# 上游暫時性錯誤 → /evaluate 回 503、串流回 anthropic_error
+TRANSIENT_ANTHROPIC_ERRORS = pytest.mark.parametrize("error", [
+    anthropic.RateLimitError("rate limited", response=httpx2.Response(429, request=REQUEST), body=None),
+    anthropic.InternalServerError("overloaded", response=httpx2.Response(529, request=REQUEST), body=None),
+    anthropic.APIConnectionError(request=REQUEST),
+    anthropic.APITimeoutError(request=REQUEST),
+], ids=["rate_limit_429", "overloaded_529", "connection", "timeout"])
+
+
+@MODEL_OUTPUT_ERRORS
 def test_evaluate_invalid_model_output_returns_500(client, fake_evaluate, error):
     _, state = fake_evaluate
     state["raise"] = error
@@ -198,12 +210,7 @@ def test_evaluate_invalid_model_output_returns_500(client, fake_evaluate, error)
     assert res.json() == {"detail": "Internal Error"}
 
 
-@pytest.mark.parametrize("error", [
-    anthropic.RateLimitError("rate limited", response=httpx2.Response(429, request=REQUEST), body=None),
-    anthropic.InternalServerError("overloaded", response=httpx2.Response(529, request=REQUEST), body=None),
-    anthropic.APIConnectionError(request=REQUEST),
-    anthropic.APITimeoutError(request=REQUEST),
-], ids=["rate_limit_429", "overloaded_529", "connection", "timeout"])
+@TRANSIENT_ANTHROPIC_ERRORS
 def test_evaluate_transient_anthropic_error_returns_503(client, fake_evaluate, error):
     _, state = fake_evaluate
     state["raise"] = error
@@ -237,3 +244,121 @@ def test_evaluate_unexpected_error_returns_500(client, fake_evaluate):
         "bad request", response=httpx2.Response(400, request=REQUEST), body=None)
     res = client.post("/evaluate", json=make_body())
     assert res.status_code == 500
+
+
+# ---------- /evaluate/stream：用假的 evaluate_stream, 不花錢 ----------
+# 串流一開始就送出 200, 錯誤只能用最後一個 error 事件表達; 所以這組測試檢查的是「事件序列」, 不是 status code。
+# 共同的約定：最後一個事件一定是 result 或 error
+
+PROGRESS_EVENTS = [{"type": "chat", "round": 1},
+                   {"type": "search", "queries": ["茶葉蛋"]},
+                   {"type": "chat", "round": 2}]
+
+
+@pytest.fixture
+def fake_stream(monkeypatch):
+    """把 api.evaluate_stream 換掉：先送出 state["events"], 再丟 state["raise"](有設定的話)。"""
+    calls = []
+    state = {"events": [*PROGRESS_EVENTS, {"type": "result", "data": copy.deepcopy(MOCK_RESPONSE)}],
+             "raise": None}
+
+    def fake(profile, meals_text):
+        calls.append((profile, meals_text))
+        yield from state["events"]
+        if state["raise"] is not None:
+            raise state["raise"]
+
+    monkeypatch.setattr(api, "evaluate_stream", fake)
+    return calls, state
+
+
+def read_events(res) -> list[dict]:
+    """把 SSE 回應解析成事件 list：每個事件是一行 data: <json>, 事件之間空一行。"""
+    return [json.loads(line.removeprefix("data: "))
+            for line in res.text.splitlines() if line.startswith("data: ")]
+
+
+def post_stream(client, body=None):
+    return client.post("/evaluate/stream", json=body or make_body())
+
+
+def test_stream_success_sends_progress_then_result(client, fake_stream):
+    calls, _ = fake_stream
+    res = post_stream(client, make_body("  早餐：茶葉蛋  "))
+
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("text/event-stream")
+    events = read_events(res)
+    assert events[:-1] == PROGRESS_EVENTS
+    assert events[-1]["type"] == "result"
+    assert events[-1]["data"]["total"] == MOCK_RESPONSE["total"]
+    # 和 /evaluate 一樣收到驗證過的 dict 與去掉空白的文字
+    assert calls == [(PROFILE, "早餐：茶葉蛋")]
+
+
+def test_stream_result_matches_evaluate_response(client, fake_stream, fake_evaluate):
+    # 兩個 endpoint 共用 EvaluationResponse：同一份輸出, 串流的 result.data 要和 /evaluate 的回應完全相同,
+    # 包括內部欄位都被過濾掉
+    _, stream_state = fake_stream
+    _, eval_state = fake_evaluate
+    leaked = copy.deepcopy(MOCK_RESPONSE)
+    leaked["_internal_debug"] = {"returned_ids": ["X"]}
+    stream_state["events"] = [{"type": "result", "data": leaked}]
+    eval_state["result"] = leaked
+
+    result_data = read_events(post_stream(client))[-1]["data"]
+
+    assert "_internal_debug" not in result_data
+    assert result_data == client.post("/evaluate", json=make_body()).json()
+
+
+def test_stream_invalid_body_returns_422_without_calling_claude(client, fake_stream):
+    # 驗證 request body 發生在串流開始之前, 所以這裡還能回真正的 status code
+    calls, _ = fake_stream
+    res = post_stream(client, make_body(weight=720))
+    assert res.status_code == 422
+    assert calls == []
+
+
+def assert_ends_with_error(res, code, detail):
+    events = read_events(res)
+    assert res.status_code == 200  # 串流已經開始, status code 改不了
+    # 錯誤發生前送出的進度事件仍然保留; 錯誤之後不再有其他事件
+    assert events[:-1] == PROGRESS_EVENTS
+    assert events[-1] == {"type": "error", "code": code, "detail": detail}
+
+
+@MODEL_OUTPUT_ERRORS
+def test_stream_invalid_model_output_ends_with_internal_error(client, fake_stream, error):
+    _, state = fake_stream
+    state["events"] = PROGRESS_EVENTS
+    state["raise"] = error
+    # detail 是固定字串：不把例外內容(食物 id 等)送給前端
+    assert_ends_with_error(post_stream(client), "internal_error", "Internal Error")
+
+
+@TRANSIENT_ANTHROPIC_ERRORS
+def test_stream_transient_anthropic_error_ends_with_anthropic_error(client, fake_stream, error):
+    _, state = fake_stream
+    state["events"] = PROGRESS_EVENTS
+    state["raise"] = error
+    assert_ends_with_error(post_stream(client), "anthropic_error", "Anthropic API error")
+
+
+def test_stream_unexpected_error_ends_with_internal_error(client, fake_stream):
+    # /evaluate 遇到沒列出的錯誤會由 FastAPI 回 500; 串流沒有這層保護, 要靠 except Exception
+    # 否則串流會在 200 之後默默斷掉, 前端分不出「中途出錯」
+    _, state = fake_stream
+    state["events"] = PROGRESS_EVENTS
+    state["raise"] = anthropic.BadRequestError(
+        "bad request", response=httpx2.Response(400, request=REQUEST), body=None)
+    assert_ends_with_error(post_stream(client), "internal_error", "Internal Error")
+
+
+def test_stream_event_violating_contract_ends_with_internal_error(client, fake_stream, caplog):
+    # 事件不符合 StreamEvent(後端 bug)：在 generator 裡驗證, 才能轉成 error 事件並留下 log;
+    # 只靠 FastAPI 依 return type 的驗證的話, 串流會默默斷掉
+    _, state = fake_stream
+    state["events"] = [*PROGRESS_EVENTS, {"type": "result", "data": {"status": "scored", "total": 8.1}}]
+    assert_ends_with_error(post_stream(client), "internal_error", "Internal Error")
+    assert "ValidationError" in caplog.text
