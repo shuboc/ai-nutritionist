@@ -552,6 +552,15 @@ def postprocess(food_db_by_id: dict, result: dict, bmr: float | None, tdee: floa
             "total": round(total, 1) if total is not None else None}
 
 def evaluate_once(profile: dict, meals_text: str) -> dict:
+    for event in evaluate_stream(profile, meals_text):
+        if event["type"] == "result":
+            return event["data"]
+
+    # 正常流程不會走到這裡(evaluate_stream 不是 yield result 就是 raise); 走到代表程式有 bug
+    raise RuntimeError("evaluate_stream 結束但沒有產生 result")
+
+
+def evaluate_stream(profile: dict, meals_text: str):
     # 每次都用全新的 messages, 確保每次評分彼此獨立
     messages = []
     returned_ids = set()  # 用來驗證模型之後填的 food_id 是否在這次 tool call 回傳過
@@ -563,6 +572,7 @@ def evaluate_once(profile: dict, meals_text: str) -> dict:
     counter = 0
     MAX_API_CALLS = 5
     while counter < MAX_API_CALLS:
+        yield {"type": "chat", "round": counter + 1}
         response = chat_with_retry(messages, tools=[SEARCH_FOOD_TOOL], tool_choice={"type": "auto" if counter < MAX_API_CALLS - 1 else "none"}, system=system_prompt, output_config={"format": { "type": "json_schema", "schema": output_schema }}, cache_control={"type": "ephemeral"})
         for k in usage:
             usage[k] += getattr(response.usage, k) or 0
@@ -570,6 +580,12 @@ def evaluate_once(profile: dict, meals_text: str) -> dict:
             print(response.usage)
         add_assistant_message(messages, response)
         if response.stop_reason == "tool_use":
+            tool_requests = [block for block in response.content if block.type == "tool_use"]
+            for tool_request in tool_requests:
+                if tool_request.name == "search_food" and "queries" in tool_request.input:
+                    queries = tool_request.input["queries"]
+                    yield {"type": "search", "queries": queries}
+
             tool_results = run_tools(response, returned_ids)
             add_user_message(messages, tool_results)
         elif response.stop_reason == "end_turn":
@@ -580,7 +596,8 @@ def evaluate_once(profile: dict, meals_text: str) -> dict:
             # 用美分記錄: summarize 只取到小數點後 2 位, 用美元會被四捨五入成 0.06 這種看不出差異的數字
             usage["cost_cents"] = round(sum(usage[k] * p for k, p in PRICE_PER_MTOK.items()) / 10_000, 2)
             result["usage"] = usage
-            return result
+            yield {"type": "result", "data": result}
+            return
         else:
             raise InvalidEvaluation(f"stop_reason={response.stop_reason}")
         counter += 1
