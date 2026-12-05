@@ -296,6 +296,12 @@ def test_stream_success_sends_progress_then_result(client, fake_stream):
     assert calls == [(PROFILE, "早餐：茶葉蛋")]
 
 
+def test_stream_disables_proxy_compression(client, fake_stream):
+    # 沒有 no-transform 的話, Next.js rewrites 的 gzip 會把事件攢到串流結束才送出(進度顯示失去意義)
+    res = post_stream(client)
+    assert "no-transform" in res.headers["cache-control"]
+
+
 def test_stream_result_matches_evaluate_response(client, fake_stream, fake_evaluate):
     # 兩個 endpoint 共用 EvaluationResponse：同一份輸出, 串流的 result.data 要和 /evaluate 的回應完全相同,
     # 包括內部欄位都被過濾掉

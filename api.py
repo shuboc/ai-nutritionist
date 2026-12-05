@@ -3,7 +3,7 @@ import logging
 from collections.abc import Iterable
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import ResponseValidationError
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse
@@ -53,7 +53,21 @@ def evaluate(body: EvaluationRequestBody):
         raise HTTPException(status_code=503, detail="Anthropic API error")
 
 
-@app.post("/evaluate/stream", response_class=EventSourceResponse)
+def disable_proxy_transform(response: Response) -> None:
+    """SSE 回應加上 Cache-Control: no-transform, 告訴中間的 proxy 不要改寫內容。
+
+    Next.js 的 rewrites 會對代理的回應套用 gzip, zlib 會攢到約 16KB 或串流結束才送出,
+    進度事件就會全部擠到最後; compression middleware 只在看到 no-transform 時跳過。
+    FastAPI 已加上 Cache-Control: no-cache 與 X-Accel-Buffering: no(Nginx), 這裡設的 header 會附加在後面,
+    兩個 Cache-Control 依 RFC 9110 等同於用逗號合併。
+
+    必須用 dependency 設定, 不能寫在 endpoint 裡：endpoint 是 generator, body 要到開始迭代才執行,
+    那時 response header 已經組好了; dependency 在 endpoint 之前執行, 且共用同一個 Response。
+    """
+    response.headers["Cache-Control"] = "no-cache, no-transform"
+
+
+@app.post("/evaluate/stream", response_class=EventSourceResponse, dependencies=[Depends(disable_proxy_transform)])
 def stream_evaluation(body: EvaluationRequestBody) -> Iterable[StreamEvent]:
     try:
         for event in evaluate_stream(body.profile.model_dump(), body.meals_text):
