@@ -26,3 +26,6 @@ export type StreamEvent = ChatEvent | SearchEvent | ResultEvent | ErrorEvent;
 
 // 從產生的型別取出，而不是手寫字串 union：後端新增或改名 code 時，前端的 switch 會出現編譯錯誤
 export type ErrorCode = ErrorEvent["code"];
+
+// 評分過程中的進度事件（result / error 由 evaluateStream 另外處理，不會出現在進度裡）
+export type ProgressEvent = ChatEvent | SearchEvent;

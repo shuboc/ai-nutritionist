@@ -1,4 +1,5 @@
-import type { ErrorCode, EvaluationRequest, EvaluationResponse, StreamEvent } from "./types";
+import type { ErrorCode, EvaluationRequest, EvaluationResponse, StreamEvent, ErrorEvent } from "./types";
+import { mockStreamResponse } from "./mockStream";
 import scored from "@/mocks/mock_response.json";
 import needMoreInfo from "@/mocks/mock_response_need_more_info.json";
 import safetyStop from "@/mocks/mock_response_safety_message.json";
@@ -80,22 +81,29 @@ function streamErrorMessage(code: ErrorCode): string {
  */
 export async function evaluateStream(
   body: EvaluationRequest,
-  onEvent: (event: StreamEvent) => void,
+  onEvent: (event: Exclude<StreamEvent, ErrorEvent>) => void,
 ): Promise<void> {
   // 結束時（不論成功或失敗）abort：連線關閉後，後端的 generator 會收到 GeneratorExit，不再繼續呼叫 Claude
   const controller = new AbortController();
 
+  // 開發用：網址加 ?mock=<情境> 時用假的串流，不花錢（情境見 mockStream.ts）
+  const mockKey = new URLSearchParams(window.location.search).get("mock");
+
   let res: Response;
-  try {
-    res = await fetch("/api/evaluate/stream", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-  } catch {
-    // fetch 本身失敗（TypeError: Failed to fetch）：連 Next.js 都連不到，例如網路斷線或前端伺服器關了
-    throw new UserFacingError("無法連線到伺服器，請確認網路連線後再試一次。");
+  if (mockKey) {
+    res = mockStreamResponse(mockKey);
+  } else {
+    try {
+      res = await fetch("/api/evaluate/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch {
+      // fetch 本身失敗（TypeError: Failed to fetch）：連 Next.js 都連不到，例如網路斷線或前端伺服器關了
+      throw new UserFacingError("無法連線到伺服器，請確認網路連線後再試一次。");
+    }
   }
 
   // 422 等錯誤發生在串流開始之前，有真正的 status code，和 /evaluate 一樣處理

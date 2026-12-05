@@ -3,19 +3,29 @@
 import { useState } from "react";
 import ProfileForm from "@/components/ProfileForm";
 import Result from "@/components/Result";
-import { evaluate } from "@/lib/api";
-import type { EvaluationRequest, EvaluationResponse } from "@/lib/types";
+import { evaluateStream } from "@/lib/api";
+import type { EvaluationRequest, EvaluationResponse, ProgressEvent } from "@/lib/types";
+import StreamProgress from "@/components/StreamProgress";
 
 export default function Home() {
   const [result, setResult] = useState<EvaluationResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [events, setEvents] = useState<ProgressEvent[]>([]);
 
   async function handleSubmit(body: EvaluationRequest) {
     setLoading(true);
     setError(null);
+    setEvents([]);
+    setResult(null);
     try {
-      setResult(await evaluate(body));
+      await evaluateStream(body, event => {
+        if (event.type === "result") {
+          setResult(event.data);
+        } else {
+          setEvents(prev => [...prev, event]);
+        }
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "評分沒有完成，請再試一次。");
     } finally {
@@ -38,7 +48,7 @@ export default function Home() {
             {error}
           </p>
         )}
-        {!error && loading && <p className="text-muted">正在查詢食物資料並評分，通常需要 20–40 秒。</p>}
+        {!error && loading && <StreamProgress events={events} />}
         {!error && !loading && result && <Result result={result} />}
         {!error && !loading && !result && (
           <p className="text-muted">填好左邊的資料後按「開始評分」，結果會出現在這裡。</p>
