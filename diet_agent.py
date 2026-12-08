@@ -362,7 +362,7 @@ if __name__ == "__main__":
         }
 
         message = Message(content=[tool_use_block], id="test_message", stop_reason="tool_use", model=model, role="assistant", type="message", usage={ "input_tokens": 0, "output_tokens": 0, "total_tokens": 0 })
-        tool_results = run_tools(message, returned_ids)
+        tool_results, _ = run_tools(message, returned_ids)
         print(tool_results)
         print(f"Returned IDs: {returned_ids}")
     elif len(sys.argv) > 1 and sys.argv[1] == "postprocess":

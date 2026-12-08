@@ -7,7 +7,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import ResponseValidationError
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse
-from pydantic import BaseModel, Field, StringConstraints, TypeAdapter
+from pydantic import BaseModel, Field, StringConstraints, TypeAdapter, ValidationError
 from diet_core import InvalidEvaluation, Profile, evaluate_once, evaluate_stream
 from schema import ErrorEvent, EvaluationResponse, StreamEvent
 from scoring import InvalidFood
@@ -73,8 +73,16 @@ def stream_evaluation(body: EvaluationRequestBody) -> Iterable[StreamEvent]:
         for event in evaluate_stream(body.profile.model_dump(), body.meals_text):
             # 在 generator 裡自己驗證：FastAPI 依 return type 的驗證發生在 yield 之後(generator 外面),
             # 失敗時串流只會默默斷掉; 在這裡驗證, ValidationError 才會被下面的 except 轉成 error 事件。
-            # 驗證同時過濾掉 postprocess 的內部欄位(ResultEvent.data 是 EvaluationResponse)
-            yield stream_event_adapter.validate_python(event)
+            # 驗證同時過濾掉內部欄位(postprocess 的輸出、search_food 候選的 id / aliases 等)
+            try:
+                validated = stream_event_adapter.validate_python(event)
+            except ValidationError:
+                if event.get("type") == "result":
+                    raise
+                # 進度事件只是顯示用：跳過並留下 log, 評分繼續, 使用者仍拿得到結果
+                logging.exception("略過不符合 StreamEvent 的進度事件: %s", event.get("type"))
+                continue
+            yield validated
     except (InvalidEvaluation, InvalidFood, json.JSONDecodeError) as e:
         logging.exception(e)
         yield ErrorEvent(type="error", code="internal_error", detail="Internal Error")

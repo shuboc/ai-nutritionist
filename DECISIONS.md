@@ -85,6 +85,14 @@
   - exponential backoff + jitter + 次數上限；429 優先用 `retry-after`
   - SDK 設 `max_retries=0`，避免兩層重試次數相乘（例如 3 × 5 = 15 次），在服務過載時加重負擔
   - eval 遇到暫時性錯誤時跳過該 run，不讓整個 eval 中斷
+- **決策（2026-12-08）**：`/evaluate/stream` 的事件不符合 `StreamEvent` 時，依事件種類處理
+  - `result` 不合格 → 串流結束在 `internal_error`：結果本身有錯，不能交給使用者
+  - 進度事件（例如 `search_results` 的候選缺 `kcal`）不合格 → 跳過這個事件並留下 log，評分繼續
+  - 理由：進度事件只是顯示用，不該因此讓使用者拿不到已經花錢算出來的評分
+- **決策（2026-12-08）**：`search` 與 `search_results` 依 `tool_use_id` 配對，不依先後順序
+  - 同一輪的多個 `search_food` 會先全部送出 `search`，執行完才送結果；失敗的 tool 不送結果
+  - 依順序配對的話，前一個查詢失敗時，後一個查詢的候選會顯示在前一個查詢底下（mock `search_failed` 重現這個情境）
+  - 做法和 Messages API 用 `tool_use_id` 配對 `tool_use` / `tool_result` 相同
 
 ## 9. 測試策略（分層）
 

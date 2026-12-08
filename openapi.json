@@ -112,6 +112,9 @@
                             "$ref": "#/components/schemas/SearchEvent"
                           },
                           {
+                            "$ref": "#/components/schemas/SearchResultsEvent"
+                          },
+                          {
                             "$ref": "#/components/schemas/ResultEvent"
                           },
                           {
@@ -123,6 +126,7 @@
                           "mapping": {
                             "chat": "#/components/schemas/ChatEvent",
                             "search": "#/components/schemas/SearchEvent",
+                            "search_results": "#/components/schemas/SearchResultsEvent",
                             "result": "#/components/schemas/ResultEvent",
                             "error": "#/components/schemas/ErrorEvent"
                           }
@@ -776,12 +780,59 @@
         ],
         "title": "Scores"
       },
+      "SearchCandidate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "kcal_per_100g": {
+            "type": "number",
+            "title": "Kcal Per 100G"
+          },
+          "protein_g_per_100g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G Per 100G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "kcal_per_100g",
+          "protein_g_per_100g"
+        ],
+        "title": "SearchCandidate",
+        "description": "資料庫的一筆候選(每 100 g)。預設 extra=\"ignore\", id、aliases、matched_status 等內部欄位會被過濾掉。"
+      },
       "SearchEvent": {
         "properties": {
           "type": {
             "type": "string",
             "const": "search",
             "title": "Type"
+          },
+          "tool_use_id": {
+            "type": "string",
+            "title": "Tool Use Id"
           },
           "queries": {
             "items": {
@@ -794,10 +845,61 @@
         "type": "object",
         "required": [
           "type",
+          "tool_use_id",
           "queries"
         ],
         "title": "SearchEvent",
-        "description": "Claude 呼叫 search_food 查詢這些食物。"
+        "description": "Claude 呼叫 search_food 查詢這些食物。tool_use_id 是 tool_use block 的 id, 用來和 search_results 配對。"
+      },
+      "SearchResultGroup": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchCandidate"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query",
+          "results"
+        ],
+        "title": "SearchResultGroup",
+        "description": "一個 query 的候選, 依檢索名次排序; 可能是空的(資料庫沒有符合的項目)。"
+      },
+      "SearchResultsEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "search_results",
+            "title": "Type"
+          },
+          "tool_use_id": {
+            "type": "string",
+            "title": "Tool Use Id"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResultGroup"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "tool_use_id",
+          "results"
+        ],
+        "title": "SearchResultsEvent",
+        "description": "search_food 的結果, 在交給 Claude 之前送出。依 tool_use_id 對應到 search 事件; tool 失敗時不送。"
       },
       "Usage": {
         "properties": {

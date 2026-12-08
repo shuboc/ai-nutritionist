@@ -14,20 +14,86 @@ const sse = (event: object) => `data: ${JSON.stringify(event)}\n\n`;
 const PING = ": ping\n\n";
 
 const chat = (round: number) => sse({ type: "chat", round });
-const search = (...queries: string[]) => sse({ type: "search", queries });
+// 真實的 id 是 Messages API 的 tool_use block id（toolu_…），前端只用來配對 search 與 search_results
+const search = (toolUseId: string, ...queries: string[]) => sse({ type: "search", tool_use_id: toolUseId, queries });
+// 候選：[name, state, kcal, protein]，取自真實資料庫（food_db.json）
+type Candidate = [string, string | null, number, number | null];
+const searchResults = (toolUseId: string, groups: Record<string, Candidate[]>) =>
+  sse({
+    type: "search_results",
+    tool_use_id: toolUseId,
+    results: Object.entries(groups).map(([query, rows]) => ({
+      query,
+      results: rows.map(([name, state, kcal_per_100g, protein_g_per_100g]) => ({ name, state, kcal_per_100g, protein_g_per_100g })),
+    })),
+  });
 const result = (data: object) => sse({ type: "result", data });
+
+// scored 情境的候選清單，涵蓋前端要處理的情況：超過 3 筆（摺疊）、沒有候選、state / 蛋白質是 null、很長的 state
+const SCORED_RESULTS = searchResults("toolu_1", {
+  無糖希臘式優格: [
+    ["全脂凝態發酵乳", "全脂(3.0-3.8%)凝態發酵乳(生乳,乳酸菌等)", 97, 3.1],
+    ["脫脂凝態發酵乳(纖維強化)", "脫脂凝態發酵乳(脫脂生乳,蔗糖,果糖,寒天紅藻,明膠等)", 84, 4.1],
+  ],
+  藍莓: [["藍莓(台灣)", "冷藏盒裝", 51, 0.5]],
+  雞胸肉: [
+    ["去皮清肉(肉雞)", "生,雞胸部位", 117, 23.3],
+    ["去皮清肉(土雞)", "生,雞胸部位", 121, 23.4],
+  ],
+  糙米飯: [
+    ["糙秈米", "生", 352, 7.3],
+    ["糙稉米平均值", "生", 355, 7.4],
+    ["糙稉米(台稉9號)", "生", 355, 7.4],
+    ["糙稉米(台中194)", "生,袋裝", 357, 6.6],
+    ["糙米漿", "冷藏瓶裝(糙米,花生,水,蔗糖,芝麻,鹽,食用膠等)", 69, 1.3],
+  ],
+  小白菜: [
+    ["珍珠小白菜", "生", 8, 1.5],
+    ["小白菜(水耕)(1月取樣)", "生", 10, 1.5],
+    ["小白菜(土植)(3月取樣)", "生", 11, 1.2],
+    ["小白菜(有機)(1月取樣)", "生", 6, 1.8],
+  ],
+  豬肉絲: [],
+  香油: [
+    ["香油", null, 883, null],
+    ["豬油", null, 890, 0],
+  ],
+});
 const error = (code: string) => sse({ type: "error", code, detail: "mock error" });
 
 // 每種情境是依序送出的 SSE 片段
 const SCENARIOS: Record<string, string[]> = {
   // 成功：status 的三種分支
-  scored: [chat(1), search("無糖希臘式優格", "藍莓", "雞胸肉", "糙米飯", "小白菜", "豬肉絲"), PING, chat(2), result(scored)],
+  scored: [
+    chat(1),
+    search("toolu_1", "無糖希臘式優格", "藍莓", "雞胸肉", "糙米飯", "小白菜", "豬肉絲", "香油"),
+    SCORED_RESULTS,
+    PING,
+    chat(2),
+    result(scored),
+  ],
   need_more_info: [chat(1), result(needMoreInfo)],
   safety_stop: [chat(1), result(safetyStop)],
   // 失敗：後端回報的錯誤，以及沒有收到結束事件
   anthropic_error: [chat(1), error("anthropic_error")],
-  internal_error: [chat(1), search("雞腿便當"), chat(2), error("internal_error")],
-  connection_lost: [chat(1), search("雞腿便當")],
+  internal_error: [chat(1), search("toolu_1", "雞腿便當"), chat(2), error("internal_error")],
+  connection_lost: [chat(1), search("toolu_1", "雞腿便當")],
+  // 第 1 輪的查詢失敗（例如 Voyage 斷線）：後端不送 search_results，Claude 收到 is_error 後重查。
+  // 第 2 輪的結果要依 tool_use_id 配給第 2 輪的查詢，不能補進第 1 輪那個沒有結果的查詢
+  search_failed: [
+    chat(1),
+    search("toolu_1", "茶葉蛋"),
+    chat(2),
+    search("toolu_2", "滷蛋"),
+    searchResults("toolu_2", {
+      滷蛋: [
+        ["鵪鶉滷蛋", "熟,鵪鶉蛋製品,真空包裝(鵪鶉蛋,醬油,糖,鹽,調味料等)", 238, 16.2],
+        ["滷蛋平均值", "熟,雞蛋製品", 184, 16.4],
+      ],
+    }),
+    chat(3),
+    result(scored),
+  ],
 };
 
 const DELAY_MS = 2000;

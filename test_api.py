@@ -251,7 +251,9 @@ def test_evaluate_unexpected_error_returns_500(client, fake_evaluate):
 # 共同的約定：最後一個事件一定是 result 或 error
 
 PROGRESS_EVENTS = [{"type": "chat", "round": 1},
-                   {"type": "search", "queries": ["茶葉蛋"]},
+                   {"type": "search", "tool_use_id": "toolu_0", "queries": ["茶葉蛋"]},
+                   {"type": "search_results", "tool_use_id": "toolu_0", "results": [{"query": "茶葉蛋", "results": [
+                       {"name": "茶葉蛋", "state": "熟", "kcal_per_100g": 133.0, "protein_g_per_100g": 12.8}]}]},
                    {"type": "chat", "round": 2}]
 
 
@@ -318,6 +320,21 @@ def test_stream_result_matches_evaluate_response(client, fake_stream, fake_evalu
     assert result_data == client.post("/evaluate", json=make_body()).json()
 
 
+def test_stream_search_results_keep_display_fields_only(client, fake_stream):
+    # handle_search_food 的輸出(也是送給 Claude 的內容)有 id、aliases、matched_status 等內部欄位,
+    # 前端只拿得到顯示用的四個欄位; 資料庫裡 state / protein 可能是 null, 要保留成 null 而不是被丟掉
+    _, state = fake_stream
+    raw = {"type": "search_results", "tool_use_id": "toolu_0", "results": [{"query": "茶葉蛋", "results": [
+        {"id": "X01", "name": "茶葉蛋", "aliases": ["滷蛋"], "category": "蛋類", "state": None, "prep": "去殼",
+         "kcal_per_100g": 133.0, "protein_g_per_100g": None, "matched_status": "name_full"}]}]}
+    state["events"] = [raw, {"type": "result", "data": copy.deepcopy(MOCK_RESPONSE)}]
+
+    event = read_events(post_stream(client))[0]
+
+    assert event == {"type": "search_results", "tool_use_id": "toolu_0", "results": [{"query": "茶葉蛋", "results": [
+        {"name": "茶葉蛋", "state": None, "kcal_per_100g": 133.0, "protein_g_per_100g": None}]}]}
+
+
 def test_stream_invalid_body_returns_422_without_calling_claude(client, fake_stream):
     # 驗證 request body 發生在串流開始之前, 所以這裡還能回真正的 status code
     calls, _ = fake_stream
@@ -361,10 +378,25 @@ def test_stream_unexpected_error_ends_with_internal_error(client, fake_stream):
     assert_ends_with_error(post_stream(client), "internal_error", "Internal Error")
 
 
-def test_stream_event_violating_contract_ends_with_internal_error(client, fake_stream, caplog):
-    # 事件不符合 StreamEvent(後端 bug)：在 generator 裡驗證, 才能轉成 error 事件並留下 log;
+def test_stream_result_violating_contract_ends_with_internal_error(client, fake_stream, caplog):
+    # result 不符合 StreamEvent(後端 bug)：在 generator 裡驗證, 才能轉成 error 事件並留下 log;
     # 只靠 FastAPI 依 return type 的驗證的話, 串流會默默斷掉
     _, state = fake_stream
     state["events"] = [*PROGRESS_EVENTS, {"type": "result", "data": {"status": "scored", "total": 8.1}}]
     assert_ends_with_error(post_stream(client), "internal_error", "Internal Error")
+    assert "ValidationError" in caplog.text
+
+
+def test_stream_skips_progress_event_violating_contract(client, fake_stream, caplog):
+    # 進度事件只是顯示用：候選缺 kcal(例如資料庫重建出錯)時跳過這個事件並留下 log,
+    # 不能讓使用者因此拿不到已經花錢算出來的評分
+    _, state = fake_stream
+    bad = {"type": "search_results", "tool_use_id": "toolu_0", "results": [{"query": "x", "results": [
+        {"name": "x", "state": None, "protein_g_per_100g": 1.0}]}]}
+    state["events"] = [PROGRESS_EVENTS[0], PROGRESS_EVENTS[1], bad, PROGRESS_EVENTS[3],
+                       {"type": "result", "data": copy.deepcopy(MOCK_RESPONSE)}]
+
+    events = read_events(post_stream(client))
+
+    assert [e["type"] for e in events] == ["chat", "search", "chat", "result"]
     assert "ValidationError" in caplog.text

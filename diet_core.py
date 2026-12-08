@@ -438,9 +438,15 @@ def run_tool(tool_name, tool_input, returned_ids):
 
     # Add more tools as needed
 
-def run_tools(message: Message, returned_ids: set[str]) -> list[dict]:
+def run_tools(message: Message, returned_ids: set[str]) -> tuple[list[dict], list]:
+    """回傳 (tool_result blocks, 原始輸出)。
+
+    blocks 送給 Claude(content 是 JSON 字串); outputs 是同一份結果的原始物件, 和 tool_use blocks 一一對應,
+    失敗的 tool 是 None。分開回傳是為了讓進度事件不必解析送給 Claude 的字串。
+    """
     tool_requests = [block for block in message.content if block.type == "tool_use"]
     tool_result_blocks = []
+    outputs = []
 
     for tool_request in tool_requests:
         try:
@@ -451,6 +457,7 @@ def run_tools(message: Message, returned_ids: set[str]) -> list[dict]:
                 "content": json.dumps(tool_output, ensure_ascii=False),
                 "is_error": False
             }
+            outputs.append(tool_output)
         except Exception as e:
             traceback.print_exc()
             tool_result_block = {
@@ -459,10 +466,11 @@ def run_tools(message: Message, returned_ids: set[str]) -> list[dict]:
                 "content": f"Error: {e}",
                 "is_error": True
             }
+            outputs.append(None)
 
         tool_result_blocks.append(tool_result_block)
 
-    return tool_result_blocks
+    return tool_result_blocks, outputs
 
 def build_user_message(profile: dict | None, meals_text: str) -> str:
     if profile:
@@ -583,10 +591,16 @@ def evaluate_stream(profile: dict, meals_text: str):
             tool_requests = [block for block in response.content if block.type == "tool_use"]
             for tool_request in tool_requests:
                 if tool_request.name == "search_food" and "queries" in tool_request.input:
-                    queries = tool_request.input["queries"]
-                    yield {"type": "search", "queries": queries}
+                    # 和 handle_search_food 一樣只取前 MAX_QUERIES 個: 畫面上只顯示真的會查的 query
+                    queries = tool_request.input["queries"][:MAX_QUERIES]
+                    yield {"type": "search", "tool_use_id": tool_request.id, "queries": queries}
 
-            tool_results = run_tools(response, returned_ids)
+            tool_results, outputs = run_tools(response, returned_ids)
+            # 在結果交給 Claude 之前, 先讓前端看到資料庫的候選清單。失敗的 tool(output 是 None)不送;
+            # 前端依 tool_use_id 配對 search 與 search_results, 所以少送一個不會配錯
+            for tool_request, output in zip(tool_requests, outputs):
+                if tool_request.name == "search_food" and output is not None:
+                    yield {"type": "search_results", "tool_use_id": tool_request.id, "results": output}
             add_user_message(messages, tool_results)
         elif response.stop_reason == "end_turn":
             bmr = calc_bmr(profile["sex"], profile["weight"], profile["height"], profile["age"])

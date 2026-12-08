@@ -294,8 +294,22 @@ export interface components {
             sustainability: components["schemas"]["DimensionScore"];
         };
         /**
+         * SearchCandidate
+         * @description 資料庫的一筆候選(每 100 g)。預設 extra="ignore", id、aliases、matched_status 等內部欄位會被過濾掉。
+         */
+        SearchCandidate: {
+            /** Name */
+            name: string;
+            /** State */
+            state: string | null;
+            /** Kcal Per 100G */
+            kcal_per_100g: number;
+            /** Protein G Per 100G */
+            protein_g_per_100g: number | null;
+        };
+        /**
          * SearchEvent
-         * @description Claude 呼叫 search_food 查詢這些食物。
+         * @description Claude 呼叫 search_food 查詢這些食物。tool_use_id 是 tool_use block 的 id, 用來和 search_results 配對。
          */
         SearchEvent: {
             /**
@@ -303,8 +317,35 @@ export interface components {
              * @enum {string}
              */
             type: "search";
+            /** Tool Use Id */
+            tool_use_id: string;
             /** Queries */
             queries: string[];
+        };
+        /**
+         * SearchResultGroup
+         * @description 一個 query 的候選, 依檢索名次排序; 可能是空的(資料庫沒有符合的項目)。
+         */
+        SearchResultGroup: {
+            /** Query */
+            query: string;
+            /** Results */
+            results: components["schemas"]["SearchCandidate"][];
+        };
+        /**
+         * SearchResultsEvent
+         * @description search_food 的結果, 在交給 Claude 之前送出。依 tool_use_id 對應到 search 事件; tool 失敗時不送。
+         */
+        SearchResultsEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "search_results";
+            /** Tool Use Id */
+            tool_use_id: string;
+            /** Results */
+            results: components["schemas"]["SearchResultGroup"][];
         };
         /** Usage */
         Usage: {

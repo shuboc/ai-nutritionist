@@ -131,9 +131,31 @@ class ChatEvent(BaseModel):
 
 
 class SearchEvent(BaseModel):
-    """Claude 呼叫 search_food 查詢這些食物。"""
+    """Claude 呼叫 search_food 查詢這些食物。tool_use_id 是 tool_use block 的 id, 用來和 search_results 配對。"""
     type: Literal["search"]
+    tool_use_id: str
     queries: list[str]
+
+
+class SearchCandidate(BaseModel):
+    """資料庫的一筆候選(每 100 g)。預設 extra="ignore", id、aliases、matched_status 等內部欄位會被過濾掉。"""
+    name: str
+    state: str | None  # 生／熟等狀態; 資料庫約 1/4 的食物沒有
+    kcal_per_100g: float
+    protein_g_per_100g: float | None
+
+
+class SearchResultGroup(BaseModel):
+    """一個 query 的候選, 依檢索名次排序; 可能是空的(資料庫沒有符合的項目)。"""
+    query: str
+    results: list[SearchCandidate]
+
+
+class SearchResultsEvent(BaseModel):
+    """search_food 的結果, 在交給 Claude 之前送出。依 tool_use_id 對應到 search 事件; tool 失敗時不送。"""
+    type: Literal["search_results"]
+    tool_use_id: str
+    results: list[SearchResultGroup]
 
 
 class ResultEvent(BaseModel):
@@ -153,6 +175,6 @@ class ErrorEvent(BaseModel):
 
 
 StreamEvent = Annotated[
-    Union[ChatEvent, SearchEvent, ResultEvent, ErrorEvent],
+    Union[ChatEvent, SearchEvent, SearchResultsEvent, ResultEvent, ErrorEvent],
     Field(discriminator="type"),
 ]
