@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from statistics import mean
 
 from dotenv import load_dotenv
@@ -197,7 +198,7 @@ Given a job description, you will extract the following fields:
 
 # print("Explanation:", final_answer)
 
-with open("dataset.json", "r") as f:
+with open(Path(__file__).parent / "dataset.json", "r") as f:
     dataset = json.load(f)
 
 results = run_eval(dataset)

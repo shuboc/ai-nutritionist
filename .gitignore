@@ -8,14 +8,14 @@ __pycache__/
 .vscode/
 
 # 食藥署原始資料集(63MB, 可重新下載);前處理後的 food_db.json 另行決定
-20_2.csv
+data/20_2.csv
 
 # build_food_index.py 產生的 embedding 索引(可由 food_db.json 重新產生)
-food_db_embds.npz
+data/food_db_embds.npz
 
 # metamorphic_testing 每次執行產生的結果(CLAUDE.md 引用的那份另外用 git add -f 加入)
-metamorphic_results_*.json
-e2e_results_*.json
+evals/results/metamorphic_results_*.json
+evals/results/e2e_results_*.json
 
 # 指向 .venv 內 fastapi 套件的 skill symlink(clone 後會失效; 由 library-skills 在本機產生)
 .claude/skills/fastapi

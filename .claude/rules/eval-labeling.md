@@ -1,7 +1,7 @@
 ---
 paths:
-  - "retrieval_eval.json"
-  - "e2e_eval.json"
+  - "evals/retrieval_eval.json"
+  - "evals/e2e_eval.json"
   - "build_e2e.py"
 ---
 

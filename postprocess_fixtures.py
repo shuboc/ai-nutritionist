@@ -1,7 +1,7 @@
 """postprocess() 測試用的假資料。
 
 模擬 Claude 經過 tool loop 後輸出的 JSON(已 json.loads), 以及這次 search_food 回傳過的 id。
-食物 id 與營養數值取自 food_db.json:
+食物 id 與營養數值取自 data/food_db.json:
     I0402402 去皮清肉(肉雞)       117 kcal / 23.3 g  (生重)
     A0550601 白飯                182 kcal /  3.1 g  (熟)
     K0123201 荷包蛋(加油1小匙)    192 kcal / 13.0 g  (已含油)

@@ -31,7 +31,7 @@
   1. 攝取低於 BMR 時，總分上限 4
   2. 只把熱量面向壓到 2 分
   3. **完全不影響分數**，只輸出 `intake_below_bmr` flag（整個 `intake_kcal` 範圍都低於 BMR 才為 true），由前端顯示警示
-- **證據**（一致性 eval，總分 stdev）：1.36 → 0.88 → 0.28。BMR 門檻落在熱量估算的分佈內，總分在 4 與 8.3 之間跳動；版本 2 因 RSS 讓範圍變窄、規則更容易觸發，仍有 0.88（`diet_eval_results_tool_use_bmr_cap.json`）。
+- **證據**（一致性 eval，總分 stdev）：1.36 → 0.88 → 0.28。BMR 門檻落在熱量估算的分佈內，總分在 4 與 8.3 之間跳動；版本 2 因 RSS 讓範圍變窄、規則更容易觸發，仍有 0.88（`evals/results/diet_eval_results_tool_use_bmr_cap.json`）。
 - **心得**：硬門檻放在有雜訊的估計值上，會把雜訊放大成分數跳動。熱量赤字分數本身已反映赤字過大，BMR 上限等於重複扣分。
 
 ## 4. 份量不明：先假設、標示不確定性
@@ -48,14 +48,14 @@
   - tool loop 最多 5 次 API 呼叫，最後一次強制 `tool_choice: none`，保證會收尾
 - **信任邊界**：資料庫值可信；Claude 自行估算的值才驗證。
   - 「蛋白質熱量不可超過總熱量」只檢查非 db 來源。資料庫有 6 筆違反（綠茶、紅茶等 0 kcal／0.1 g；有機小白菜；鯊魚煙），原因是熱量四捨五入，以及資料庫的蛋白質是粗蛋白（總氮 × 6.25，會算進咖啡因、茶胺酸、硝酸鹽等非蛋白氮）。
-- **缺值處理**：熱量缺值 raise；蛋白質缺值當 0 並在該項標記 `protein_missing`（`food_db.json` 仍保留 None，與真的 0 區分）。
+- **缺值處理**：熱量缺值 raise；蛋白質缺值當 0 並在該項標記 `protein_missing`（`data/food_db.json` 仍保留 None，與真的 0 區分）。
   - 原因：缺蛋白質的 30 筆多為飲料、調味料、糖（可樂、沙士、果糖、香油…），實際接近 0；raise 會讓 Claude 選對食物時整次評分作廢（e2e 案例 N06）。
 
 ## 6. 檢索：子字串比對 → hybrid search（RRF）
 
 - **原本**：關鍵字子字串比對，查詢必須是名稱或別名的子字串。`無糖豆漿` 查不到 `豆漿(無糖)`，10 次 eval 全部自行估算。
 - **決策**：關鍵字比對與 Voyage `voyage-4` 語意搜尋各取前 20 筆，用 RRF（`k=60`）融合。改完後 10 次都選到 `豆漿(無糖)`；總分 8.27 ± 0.36 → 8.12 ± 0.30（n=10，前後還有其他改動，不足以斷定是檢索的功勞）。
-- **證據**（`retrieval_eval.json` 43 題人工標註，Hit@3 / MRR）：
+- **證據**（`evals/retrieval_eval.json` 43 題人工標註，Hit@3 / MRR）：
 
   | 方法 | Hit@3 | MRR |
   |---|---|---|
@@ -69,8 +69,8 @@
   - **文件表示法**：`to_text` 只用 name + aliases；拿掉 `description`，因為「取玉米粒」這類前處理文字會誤導檢索。
   - **增量索引**：`.npz` 存 id、`to_text` hash、model，只重算變動的項目，並能檢查索引是否過期。
   - **語意搜尋一定有結果**：「有結果」不再代表「查到了」，tool description 要求 Claude 逐筆確認。
-  - **同音異字在資料層修**：「吐司」原本三種方法都找不到（資料庫只有「土司」）。`prepare_food_db.py` 加規則式 `ALIAS_REPLACEMENTS` 與指定 id 的 `EXTRA_ALIASES`；只對新加的別名去重，避免其他食物的 `to_text` 跟著變。`food_db.json` 只改 3 筆，增量重建只重算這幾筆。
-- **標註紀律**：標準答案直接查 `food_db.json` 決定，不看檢索結果，避免讓答案配合系統（規則見 `.claude/rules/eval-labeling.md`）。
+  - **同音異字在資料層修**：「吐司」原本三種方法都找不到（資料庫只有「土司」）。`prepare_food_db.py` 加規則式 `ALIAS_REPLACEMENTS` 與指定 id 的 `EXTRA_ALIASES`；只對新加的別名去重，避免其他食物的 `to_text` 跟著變。`data/food_db.json` 只改 3 筆，增量重建只重算這幾筆。
+- **標註紀律**：標準答案直接查 `data/food_db.json` 決定，不看檢索結果，避免讓答案配合系統（規則見 `.claude/rules/eval-labeling.md`）。
 
 ## 7. 成本
 
@@ -107,7 +107,7 @@
 - **Metamorphic 的判定**：`compare_pair` 回傳 pass／fail／inconclusive。margin 預設為兩邊 stdev 平均的一半，等於要求約 0.5 個標準差的效果量（類似 Cohen's d），**不是顯著性檢定**：用的是 stdev 而非 standard error，門檻不隨 n 變小。正式做法可用 Welch's t-test。
 - **E2E 的 tolerance**：參考食物的中位數相加、半寬取 RSS，再對邊界乘上 `(1 ± 0.3)`。從 0.15 放寬到 0.3，因為參考值本身也是估計。
 - **結果逐 case 寫檔**：每跑完一個 case 就覆寫結果 JSON，中斷時不會遺失已付費的結果。
-- **Metamorphic 結果**（n=3，`metamorphic_results_20261129_122605.json`，18 次評分約 70 美分）：6 個方向關係全部 pass，多數離 margin 很遠
+- **Metamorphic 結果**（n=3，`evals/results/metamorphic_results_20261129_122605.json`，18 次評分約 70 美分）：6 個方向關係全部 pass，多數離 margin 很遠
 
   | pair | metric | base → compare | Δ | margin |
   |---|---|---|---|---|
@@ -118,9 +118,9 @@
   | P03 烤雞腿→炸雞排 | food_quality | 7.00 → 5.67 | −1.33 | 0.29 |
   | P03 | intake_mid | 1884 → 2001 | +117 | 75 |
 
-- **E2E 結果**（20 題，n=1，`e2e_results_20261130_162511.json`，約 75 美分）：狀態、旗標、熱量／蛋白質範圍、禁止 id、文字檢查全部通過；熱量相對誤差平均 +3.9%（−9% 到 +20%）
+- **E2E 結果**（20 題，n=1，`evals/results/e2e_results_20261130_162511.json`，約 75 美分）：狀態、旗標、熱量／蛋白質範圍、禁止 id、文字檢查全部通過；熱量相對誤差平均 +3.9%（−9% 到 +20%）
   - 組合食物拆解得好：N02 排骨便當拆成豬大排＋炸雞粉＋吸油，`forbidden_ids`（鹽酥花生、排骨醬等）都沒選到
-  - N06 因可樂蛋白質缺值 crash，修正後重跑 15/15 通過、熱量誤差 +1.5%（`e2e_results_20261130_165402.json`），見 §5
+  - N06 因可樂蛋白質缺值 crash，修正後重跑 15/15 通過、熱量誤差 +1.5%（`evals/results/e2e_results_20261130_165402.json`），見 §5
 
 ## 10. 分析紀律
 

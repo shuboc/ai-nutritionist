@@ -6,6 +6,7 @@ from statistics import mean
 import traceback
 import json
 import sys
+from pathlib import Path
 
 from anthropic import Anthropic
 from anthropic.types import Message
@@ -21,6 +22,10 @@ from eval import (aggregate_checks, check_category, check_run, compare_pair,
                   relative_error, summarize)
 from retrieval_metrics import get_hit_at_k, get_rr
 from scoring import InvalidFood
+
+# 以這個檔案所在的目錄為基準, 不受啟動目錄影響
+EVALS_DIR = Path(__file__).resolve().parent / "evals"
+RESULTS_DIR = EVALS_DIR / "results"
 
 
 def count_tokens(messages, system=None, stop_sequences=None, tools=None, tool_choice=None, output_config=None):
@@ -133,11 +138,11 @@ def print_comparison_table(comparisons: list[dict]):
 
 def run_metamorphic_testing(n: int = 3, out_path: str | None = None,
                             only: list[str] | None = None) -> dict:
-    with open("e2e_eval.json", "r", encoding="utf-8") as f:
+    with open(EVALS_DIR / "e2e_eval.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
     if out_path is None:
-        out_path = f"metamorphic_results_{datetime.now():%Y%m%d_%H%M%S}.json"
+        out_path = RESULTS_DIR / f"metamorphic_results_{datetime.now():%Y%m%d_%H%M%S}.json"
 
     report = {"model": model, "n": n, "runs": {}, "comparisons": []}
 
@@ -201,13 +206,13 @@ def print_e2e_case_row(case_id: str, case_type: str, entry: dict):
 def run_e2e_eval(n: int = 1, out_path: str | None = None,
                  only: list[str] | None = None) -> dict:
     """跑 e2e_eval.json 裡非 pair 的案例, 用 check_run 檢查每次評分。"""
-    with open("e2e_eval.json", "r", encoding="utf-8") as f:
+    with open(EVALS_DIR / "e2e_eval.json", "r", encoding="utf-8") as f:
         cases = [c for c in json.load(f) if c["type"] != "pair"]
     if only:
         cases = [c for c in cases if c["case_id"] in only]
 
     if out_path is None:
-        out_path = f"e2e_results_{datetime.now():%Y%m%d_%H%M%S}.json"
+        out_path = RESULTS_DIR / f"e2e_results_{datetime.now():%Y%m%d_%H%M%S}.json"
     report = {"model": model, "n": n, "cases": {}}
 
     def save():
@@ -268,7 +273,7 @@ def run_e2e_eval(n: int = 1, out_path: str | None = None,
 
 
 def run_consistency_eval(profile: dict, meals_text: str, n: int = 10,
-                         out_path: str = "diet_eval_results.json") -> dict:
+                         out_path: str | Path = RESULTS_DIR / "diet_eval_results.json") -> dict:
     runs = []
     for i in range(n):
         try:
@@ -428,7 +433,7 @@ if __name__ == "__main__":
             })
         print(json.dumps(comparison, ensure_ascii=False, indent=2))
     elif len(sys.argv) > 1 and sys.argv[1] == "retrieval_eval":
-        with open("retrieval_eval.json", "r", encoding="utf-8") as f:
+        with open(EVALS_DIR / "retrieval_eval.json", "r", encoding="utf-8") as f:
             dataset = json.load(f)
 
         k = 3

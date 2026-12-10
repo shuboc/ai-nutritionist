@@ -18,7 +18,7 @@ from diet_core import InvalidEvaluation, postprocess
 from scoring import InvalidFood
 
 # 一次真實的 evaluate_once 輸出(scored), 各情境以它為基礎複製後修改
-MOCK_RESPONSE = json.loads((Path(__file__).parent / "mock_response.json").read_text(encoding="utf-8"))
+MOCK_RESPONSE = json.loads((Path(__file__).parent / "web" / "src" / "mocks" / "mock_response.json").read_text(encoding="utf-8"))
 
 PROFILE = {"sex": "male", "age": 37, "weight": 72, "height": 168, "activity": "light"}
 

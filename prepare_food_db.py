@@ -9,9 +9,11 @@ import csv
 import json
 import re
 import sys
+from pathlib import Path
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else "20_2.csv"
-DST = sys.argv[2] if len(sys.argv) > 2 else "food_db.json"
+DATA_DIR = Path(__file__).resolve().parent / "data"
+SRC = sys.argv[1] if len(sys.argv) > 1 else DATA_DIR / "20_2.csv"
+DST = sys.argv[2] if len(sys.argv) > 2 else DATA_DIR / "food_db.json"
 
 
 # 補充別名:原始資料的「俗名」欄缺漏的常見寫法。

@@ -23,7 +23,7 @@
   - 影響：以 Poke 的份量估算每項約差 20–35 kcal，只占 `intake_mid` stdev（約 50）的一部分，主要變異仍來自份量估計
   - 改用 hybrid search 後（10 次 eval）：玉米粒變成冷凍 7／罐頭 1／自行估算 2；南瓜變成台灣南瓜 8／`南瓜平均值` 2（語意搜尋找到的，對有歧義的情況是合理的預設）。正確的候選已經查得到，問題是「該選哪一個」，檢索本身解決不了
   - 自行估算的 2 次玉米，候選裡應該有冷凍玉米粒，原因不明；eval 的 `foods` 沒有記錄 Claude 選擇或不選的理由，之後可以加上
-  - 可能做法：在 `food_db.json` 為常見食物指定預設項目（例如加上 `default_for` 欄位或常用 alias）；或在 tool description 列出幾個常見食物的預設選擇；或把「有歧義」本身寫進 `assumptions`、放寬該項的範圍
+  - 可能做法：在 `data/food_db.json` 為常見食物指定預設項目（例如加上 `default_for` 欄位或常用 alias）；或在 tool description 列出幾個常見食物的預設選擇；或把「有歧義」本身寫進 `assumptions`、放寬該項的範圍
 - **Claude 會忽略修飾詞**（e2e N01 兩次都發生，key_foods 只涵蓋前者）：「清蒸鯛魚」兩次都選 `台灣鯛魚片(生)` 再自行換算熟重→生重（熱量差不多，但多一層換算誤差），資料庫有 `台灣鯛魚片(清蒸)`；「滷雞腿（去皮）」選了 `骨腿(土雞)`、`棒棒腿(土雞)`，使用者沒說土雞，資料庫有 `去皮去骨雞腿(肉雞)`。`清蒸鯛魚` 的 key_food 維持只接受清蒸（依標註規則，修飾詞要符合）。可考慮在 tool description 加上「資料庫有符合烹調方式、部位修飾詞的項目時優先選用」
 - **檢索的剩餘問題**（量測結果與已做決策見 `DECISIONS.md` §6）：
   - RRF 的 `k=60` 會把名次差距壓平（查「里肌」時前 5 名分數相同），完全符合的 `name_full` 不保證排在前面
@@ -53,7 +53,7 @@
   - P02a（加無糖綠茶）和 P01a 幾乎相同（熱量 1645 vs 1677、`food_quality` 都是 7.0），非正式地符合「不應該變」。待做：寫成正式的 invariance 關係（|Δ| < margin 才算 pass）
   - 整數分數常出現 stdev 為 0，此時 margin 為 0、差 1 分就算 pass
 - **E2E 案例檢查的待做**（結果見 `DECISIONS.md` §9、§10）：
-  - `e2e_eval.json` 的參考值（`reference_items`、`intake_kcal`）多為生成時的估計，部分 note 標示「請審核」；用 normal case 做絕對值檢查前要先人工審過，成對測試不依賴參考值
+  - `evals/e2e_eval.json` 的參考值（`reference_items`、`intake_kcal`）多為生成時的估計，部分 note 標示「請審核」；用 normal case 做絕對值檢查前要先人工審過，成對測試不依賴參考值
   - 範圍檢查（tolerance 0.3）只抓 1.5–2 倍的離譜錯誤，漏列沙茶醬這類小項目要靠 `key_foods`
   - **N01 `food_groups` 8 分，範圍 3–7**：reason 自己寫了「沒有乳品，也沒有堅果種子，豆漿只能部分彌補」，照評分標準缺 2 類應為 3–5。是 Claude 沒照級距給分（理由與分數不一致），**不要放寬範圍**。可考慮在 prompt 要求 reason 先寫「缺幾類」再對照級距；改之前先用 n=3 確認是穩定偏差
   - **`allow_estimate` 的判斷方式**：目前 `allow_estimate: true` 的 key food 直接略過、不出現在結果（N02 三角飯糰原本因此誤判失敗：Claude 合理地估算鮪魚口味）。難點是 `foods` 沒有 label，只有 Claude 自取的 `name`（「鮪魚三角飯糰」、「雞腿肉」），分不出「估算」和「漏列」。可能做法：label 是否為 name 的子字串（「全糖珍奶」vs「珍珠奶茶」會對不上）、在 key_food 加 `match_names` 別名清單、或請 Claude 在 schema 的每項 food 回填使用者原文的對應詞

@@ -7,10 +7,11 @@
 """
 import json
 import sys
+from pathlib import Path
 from collections import Counter, defaultdict
 
 keyword = sys.argv[1] if len(sys.argv) > 1 else None
-path = sys.argv[2] if len(sys.argv) > 2 else "diet_eval_results.json"
+path = sys.argv[2] if len(sys.argv) > 2 else Path(__file__).resolve().parent / "evals" / "results" / "diet_eval_results.json"
 
 with open(path, encoding="utf-8") as f:
     report = json.load(f)

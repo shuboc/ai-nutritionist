@@ -77,7 +77,7 @@ cd web && npm install && npm run dev
 <details>
 <summary>資料集、測試項目與指標說明</summary>
 
-資料集是 `retrieval_eval.json`。題目由 AI 產生，每題的正確答案（食藥署資料庫的 id）由我人工標註。
+資料集是 `evals/retrieval_eval.json`。題目由 AI 產生，每題的正確答案（食藥署資料庫的 id）由我人工標註。
 
 - 測試的項目（8 類）：
   - **基準題 ×6**：名稱和資料庫完全相同，關鍵字應該就能找到（白飯、油條）。
@@ -97,7 +97,7 @@ cd web && npm install && npm run dev
 <details>
 <summary>測試情境與判定方式</summary>
 
-結果檔是 `metamorphic_results_20261129_122605.json`。
+結果檔是 `evals/results/metamorphic_results_20261129_122605.json`。
 
 - 想測的情境：輸入只改一個地方時，輸出是否往預期方向變化。
   - **P01 午餐青菜沒吃**：`fiber_energy_density`、蛋白質應該下降。
@@ -112,7 +112,7 @@ cd web && npm install && npm run dev
 <details>
 <summary>測試情境、檢查項目與未通過的項目</summary>
 
-每個案例跑 1 次，結果檔是 `e2e_results_20261130_162511.json`。N06 修正後重跑的結果在 `e2e_results_20261130_165402.json`。
+每個案例跑 1 次，結果檔是 `evals/results/e2e_results_20261130_162511.json`。N06 修正後重跑的結果在 `evals/results/e2e_results_20261130_165402.json`。
 
 - 想測的情境：
   - **一般飲食 ×10**：自煮、外食便當、早餐店、健身高蛋白、蛋奶素、高度加工、幾乎沒蔬菜、火鍋料等隱藏熱量、完全沒寫份量、跳過早餐。重點是資料庫有沒有選對食物、組合食物有沒有拆解，以及分數是否合理。
@@ -134,7 +134,7 @@ cd web && npm install && npm run dev
 
 ## 資料來源
 
-食物營養數值來自衛生福利部食品藥物管理署「[食品營養成分資料集](https://data.gov.tw/dataset/8543)」，依[政府資料開放授權條款－第1版](https://data.gov.tw/license)使用。`food_db.json` 是由 `prepare_food_db.py` 前處理過的版本。
+食物營養數值來自衛生福利部食品藥物管理署「[食品營養成分資料集](https://data.gov.tw/dataset/8543)」，依[政府資料開放授權條款－第1版](https://data.gov.tw/license)使用。`data/food_db.json` 是由 `prepare_food_db.py` 前處理過的版本。
 
 本專案的評分僅供學習與參考，不能取代專業營養師或醫療建議。
 

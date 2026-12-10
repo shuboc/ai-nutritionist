@@ -1,6 +1,6 @@
 """產生端到端評估資料集。
 
-用法：python build_e2e.py food_db.json e2e_eval.json
+用法：python build_e2e.py data/food_db.json evals/e2e_eval.json
 
 每個案例包含：
 - profile / meals：送進 agent 的輸入

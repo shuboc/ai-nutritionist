@@ -12,8 +12,8 @@ vo = voyageai.Client()
 MODEL = "voyage-4"
 # 以這個檔案所在的目錄為基準, 不受啟動目錄影響(例如從別的資料夾啟動 API 伺服器)
 BASE_DIR = Path(__file__).resolve().parent
-FOOD_DB_PATH = BASE_DIR / "food_db.json"
-EMB_PATH = BASE_DIR / "food_db_embds.npz"
+FOOD_DB_PATH = BASE_DIR / "data" / "food_db.json"
+EMB_PATH = BASE_DIR / "data" / "food_db_embds.npz"
 BATCH_SIZE = 1000
 
 def text_hash(text: str) -> str:
