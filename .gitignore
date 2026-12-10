@@ -19,3 +19,6 @@ evals/results/e2e_results_*.json
 
 # 指向 .venv 內 fastapi 套件的 skill symlink(clone 後會失效; 由 library-skills 在本機產生)
 .claude/skills/fastapi
+
+# macOS Finder 產生的中繼資料
+.DS_Store

@@ -35,20 +35,22 @@
 
 ## 專案現況
 
-- 語言：主要是 Python（`anthropic` SDK + `python-dotenv`，用 uv 管理：`uv run pytest`、`uv add`），另有一個 TypeScript 範例 `practice/hello-agent.ts`；diet-agent 的前端在 `web/`（Next.js）。
+- 語言：主要是 Python（`anthropic` SDK + `python-dotenv`，用 uv 管理：`uv run pytest`、`uv add`）；diet-agent 的前端在 `web/`（Next.js）。
 - API key 放在 `.env`，**不要讀取、印出或提交 `.env` 的內容**。
-- 早期的 Claude API 練習在 `practice/`，每個檔案是一個獨立的練習，直接用 `python practice/<file>.py` 執行。diet-agent 的程式在根目錄；食物資料庫在 `data/`，eval 資料集在 `evals/`，eval 結果在 `evals/results/`。
+- 早期的 Claude API 練習（含 TypeScript 範例 `hello-agent.ts`）已移到獨立專案 `~/Projects/claude-api-practice`。這個 repo 只放 diet-agent：程式在根目錄；食物資料庫在 `data/`，eval 資料集在 `evals/`，eval 結果在 `evals/results/`。
 - 多數檔案共用類似的 helper：`add_user_message`、`add_assistant_message`、`chat`。
 
 ### 已完成的練習（大致學習順序）
 
+前 5 項在 `~/Projects/claude-api-practice`，其餘在這個 repo。
+
 | 檔案 | 練習主題 |
 |------|----------|
-| `practice/multi-turn.py` | 基本呼叫、multi-turn 對話（手動維護 `messages` history） |
-| `practice/claude-api-client.py` | system prompt、temperature、streaming |
-| `practice/my-jd-extractor.py` + `practice/dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
-| `practice/tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
-| `practice/hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
+| `multi-turn.py` | 基本呼叫、multi-turn 對話（手動維護 `messages` history） |
+| `claude-api-client.py` | system prompt、temperature、streaming |
+| `my-jd-extractor.py` + `dataset.json` | prefill + stop sequences 取得 JSON、prompt evaluation（model grading + 語法驗證） |
+| `tool-use.py` | Tool use：定義 tool schema、處理 `tool_use` / `tool_result` |
+| `hello-managed-agent.py` | Managed Agents（server 端託管的 agent） |
 | `diet_core.py` + `diet_agent.py`（進行中） | 減重營養師評分：structured outputs、LLM 判斷 + Python 計算、tool use（`search_food`）、prompt caching、手刻 retry、RAG hybrid search（Voyage + RRF）、檢索品質量測（`retrieval_eval`）、單元測試（`pytest`）、一致性 eval、metamorphic 測試（`metamorphic_testing`）、端到端案例檢查（`e2e_eval`）。設計決策與 eval 結果見 **`DECISIONS.md`**。執行：`python diet_agent.py retrieval_eval`、`metamorphic_testing 3 [P03b]`、`e2e_eval 1 [N01,S01]`（結果寫入 `evals/results/metamorphic_results_*.json`、`evals/results/e2e_results_*.json`）；`uv run pytest` |
 | `api.py` + `schema.py` + `web/`（進行中） | diet-agent 的薄全端：FastAPI `POST /evaluate`（request 驗證、例外對應 422/500/503）與 `POST /evaluate/stream`（SSE 進度事件 chat/search/search_results/result/error，`diet_core.evaluate_stream` 的事件；search_results 是資料庫候選（API 層只留顯示用欄位），在交給 Claude 前送出，和 search 依 `tool_use_id` 配對、tool 失敗時不送；進度事件不合格時跳過，result 不合格才轉成 error；串流開始後錯誤只能用 error 事件表達）、response model（依 `status` 的 discriminated union，同時過濾內部欄位）、OpenAPI → TypeScript 型別、Next.js 前端（串流進度與資料庫候選、分數卡、三種 status、BMR 警示、成本顯示；前端用 `evaluateStream`）。執行：`uv run fastapi dev` + `cd web && npm run dev`；網址加 `?mock=scored\|need_more_info\|safety_stop\|anthropic_error\|internal_error\|connection_lost\|search_failed` 用假的串流不花錢（`web/src/lib/mockStream.ts`，在 fetch 層造假，解析與錯誤處理走真正的程式碼）。**改了 request/response model 後要 `cd web && npm run gen:api`**（重新產生 `openapi.json` 與 `web/src/lib/api-types.ts`，`test_api.py` 的 snapshot 測試會檢查） |
 
